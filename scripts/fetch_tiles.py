@@ -1,0 +1,98 @@
+"""Download and colour-grade the satellite tiles for the Lesotho sample.
+
+Sources
+- NASA GIBS "BlueMarble_ShadedRelief_Bathymetry" (public domain), zoom 2-8: wide views with sea-floor relief.
+- EOX "Sentinel-2 cloudless 2018" (CC BY-NC-SA 4.0, attribution required), zoom 9-11: close-ups.
+
+Output: data/tiles/{gibs,eox}/{z}/{x}_{y}.jpg (graded; git-ignored)
+"""
+import concurrent.futures as cf
+import io
+import math
+import pathlib
+import urllib.request
+
+import numpy as np
+from PIL import Image, ImageEnhance
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+OUT = ROOT / "data" / "tiles"
+
+GIBS = ("https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/"
+        "default/2004-08-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg")
+EOX = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2018_3857/default/g/{z}/{y}/{x}.jpg"
+
+
+def tile_range(z, lon0, lat0, lon1, lat1):
+    n = 2 ** z
+
+    def tx(lon):
+        return int((lon + 180) / 360 * n)
+
+    def ty(lat):
+        r = math.radians(lat)
+        return int((1 - math.log(math.tan(r) + 1 / math.cos(r)) / math.pi) / 2 * n)
+
+    xs = range(max(0, tx(lon0)), min(n - 1, tx(lon1)) + 1)
+    ys = range(max(0, ty(lat1)), min(n - 1, ty(lat0)) + 1)
+    return [(x, y) for x in xs for y in ys]
+
+
+def grade_gibs(img):
+    """Push the navy Blue Marble ocean toward the teal used in the genre, keep the relief."""
+    a = np.asarray(img.convert("RGB")).astype(np.float32) / 255
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    lum = 0.3 * r + 0.55 * g + 0.15 * b
+    water = np.clip((b - np.maximum(r, g) - 0.02) * 8, 0, 1)
+    shade = np.clip(lum * 2.6 + 0.12, 0, 1.3)[..., None]
+    deep = np.array([0.055, 0.25, 0.31])
+    shelf = np.array([0.16, 0.45, 0.50])
+    teal = deep + (shelf - deep) * np.clip(shade - 0.2, 0, 1)
+    teal = teal * (0.75 + 0.45 * shade)
+    out = a * (1 - water[..., None]) + teal * water[..., None]
+    img = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
+    img = ImageEnhance.Color(img).enhance(1.15)
+    return ImageEnhance.Contrast(img).enhance(1.05)
+
+
+def grade_eox(img):
+    img = img.convert("RGB")
+    img = ImageEnhance.Color(img).enhance(1.25)
+    img = ImageEnhance.Contrast(img).enhance(1.1)
+    return ImageEnhance.Brightness(img).enhance(1.04)
+
+
+def fetch(job):
+    src, z, x, y = job
+    path = OUT / src / str(z) / f"{x}_{y}.jpg"
+    if path.exists():
+        return 0
+    url = (GIBS if src == "gibs" else EOX).format(z=z, x=x, y=y)
+    req = urllib.request.Request(url, headers={"User-Agent": "map-animation-sample/0.1"})
+    for attempt in range(4):
+        try:
+            data = urllib.request.urlopen(req, timeout=30).read()
+            break
+        except Exception:
+            if attempt == 3:
+                raise
+    img = Image.open(io.BytesIO(data))
+    img = grade_gibs(img) if src == "gibs" else grade_eox(img)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path, quality=92)
+    return 1
+
+
+jobs = []
+for z in range(2, 6):
+    jobs += [("gibs", z, x, y) for x, y in tile_range(z, -20, -55, 70, 15)]
+jobs += [("gibs", 6, x, y) for x, y in tile_range(6, 0, -45, 50, -5)]
+jobs += [("gibs", 7, x, y) for x, y in tile_range(7, 8, -40, 42, -12)]
+jobs += [("gibs", 8, x, y) for x, y in tile_range(8, 15, -35.5, 35, -21)]
+jobs += [("eox", 9, x, y) for x, y in tile_range(9, 25.5, -31.5, 30.5, -27.8)]
+jobs += [("eox", 10, x, y) for x, y in tile_range(10, 26.2, -31, 29.8, -28.3)]
+jobs += [("eox", 11, x, y) for x, y in tile_range(11, 27.2, -29.9, 28.6, -28.8)]
+print(len(jobs), "tiles")
+with cf.ThreadPoolExecutor(6) as ex:
+    done = sum(ex.map(fetch, jobs))
+print("downloaded", done)

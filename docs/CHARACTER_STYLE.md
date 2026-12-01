@@ -1,0 +1,69 @@
+# Character Style — deep dive
+
+Second pass over the 8 reference reels, looking only at characters, from full-resolution frames of every character moment (Nauru skit, Dingo Fence, Brazil/Tordesillas, UK, New Orleans, Caspian). This is the rulebook our own **original** cast follows; nothing here copies a specific reference character.
+
+## 1. The five character families
+
+### A. Peg-doll people (the "hero" human style)
+Seen as: Nauru's president and police chief, the New Orleans statesmen and emperor, the Dingo Fence colonists and explorer.
+
+| Trait | Rule |
+|---|---|
+| Silhouette | One rounded **bell/peg body** with no legs and no separate neck. The head sits straight on the shoulders. |
+| Proportions | Head ≈ 40–45 % of total height. Head width ≈ body width. Overall about 1 : 1.6 (w : h). |
+| Face | Two **solid black dot eyes**, set wide and low on the head. Mouth is a single short line (neutral), a small "o" (surprise), or a tiny curve. No nose except an optional small arc. **Personality comes from props and brows, not facial detail.** |
+| Brows | Short thick strokes. Angry = slanted inward; worried = slanted outward; smug = raised arcs. |
+| Arms | Usually none. When needed, a **single black stroke** ending in a tiny hand, or just a prop that floats at the body edge (pointer, briefcase). |
+| Costume | Carries all the identity: hats (bicorne, tricorn, police cap, safari hat), uniforms with gold epaulettes and buttons, suits and floral shirts, sashes, beards and mustaches, sunglasses. |
+| Rendering | Flat base colour with **soft cel / airbrush shading** (darker on one side, highlight on the head). A **thin dark-brown outline** (not pure black, ≈2–3 px at 1080 p). A soft **contact shadow** ellipse under the base. |
+| Size on map | 6–10 % of frame height when standing on the map (map vignettes). 25–35 % in room / skit scenes. |
+| Animation | Minimal. Pop in (scale overshoot) or slide in from the frame edge. Swap expressions between beats. A slight idle bob or lean. Pose swaps (musket down → raised) as hard swaps at about 6 fps. No walk cycles: they glide. |
+
+### B. Personified places (the signature device)
+Seen as: angry Portugal, "Wait… that was an option?!" Wales, egg-throwing Ireland, Europe's eyes, flag cards with eyes, swords and gloves.
+
+- **Googly eyes** sit directly on the filled region or the flag card. Two big white ovals (taller than wide) with a thick black outline, black pupils (often with a tiny white catch-light), and thick black **brows that carry the mood**. Pair width ≈ 30–45 % of the region's on-screen width.
+- **Pupils move** (glance at the other character, look at the camera) while the camera drifts. The eyes stay **anchored to geography**.
+- **Rubber-hose arms**: a single black stroke with a slight bend, ending in a **white 4-finger cartoon glove** with a cuff. Gestures: wave, wag a finger, stop-palm, handshake, punch, throw.
+- **Props** attach to the place: crown, sword, egg, speech line.
+- **Speech** is rounded comic type (white, dark outline) with **no balloon**, just a short tail stroke.
+- Flags become characters by being shown as a **sticker card** (white border, drop shadow, slight tilt) with eyes and gloves added.
+
+### C. Photo-cutout "stickers"
+Photoreal animals, objects and people cut out with a **3–4 px white border + soft drop shadow**, tilted ±5°. They become characters by pasting **googly eyes + brows** onto them (kangaroo, wallaby). Animation is limited to slide, pop, pose swap and a run loop.
+
+### D. Painted / 3D props
+Semi-realistic galleons, a parchment treaty, an oil-portrait cutout, a 3D-rendered hand drawing a line with a pencil, glossy 3D icons (padlock, briefcase, passport, castles). They use the same entrance grammar (pop / slide / drop with bounce).
+
+### E. Pictograms and flat-comic extras
+- **White pictogram people** (round head + rounded body) for crowds and data. They spawn staggered, walk in queues and cluster.
+- **Flat comic figures with thin outlines** for one-off jokes (cave-people at the beach).
+- Cartoon sheep and dingoes, stylised like the peg-dolls (cel-shaded, outlined).
+
+## 2. Universal rules
+
+1. **Cute, readable, small.** Characters are seasoning on the map, not the main course. On a map they rarely exceed 10 % of frame height.
+2. **One outline weight, one shading model.** Thin dark outline + soft cel shading + contact shadow. Never mix in flat, unshaded vector people.
+3. **Expression = brows + eyes.** Mouths stay tiny.
+4. **Entrances:** pop (0 → 1.1 → 1 in 4–6 frames, often with −15° → +5° → 0° rotation), slide in from the frame edge with motion blur, drop with a bounce, or slam (stamps).
+5. **Exits:** shrink to a point, fly off with blur, or get left behind by the camera.
+6. **Layering:** characters sit **above captions**. Captions stay fixed and characters can overlap them.
+7. **Gag cadence:** a character beat every 10–15 s, 1–3 s long, often followed by a 0.3–0.5 s silence.
+8. **Continuity:** a recurring character keeps its look across scales. A large room close-up and a tiny map vignette are the same design.
+
+## 3. Our original cast (built in `engine/src/characters.js`)
+
+All are vector (SVG) so they stay sharp at any size and can be re-coloured or re-dressed in code.
+
+| Character | Family | Notes |
+|---|---|---|
+| Basotho king | A — peg-doll | Woven conical *mokorotlo* hat, blue blanket with yellow/red band and diamond motif, wooden staff, short beard. Expressions: neutral / smug / happy / worried |
+| Boer settler | A — peg-doll | Wide-brim hat, big brown beard, dark coat with brass buttons. Expressions: neutral / angry |
+| Ox-wagon | D — prop | Canvas-covered wagon, spoked wheels, cartoon ox |
+| Thaba Bosiu mesa | D — prop | Flat-topped sandstone mountain with a green top and layered strata |
+| Country characters | B — personified | `googlyEyes()` with moods neutral / angry / worried / happy / surprised and animated pupils; `hoseArm()` with white gloves (open palm, handshake) |
+| Flag cards | B — sticker | Generic flag card with white border + shadow; eyes and arms can be attached |
+| Pictogram people | E | White crowd icons with staggered pops and walk-ins |
+| Icon badges | D | Round white badge with an icon (lightbulb) |
+
+**The reusable recipe for a new peg-doll:** copy `boerSVG()`, then change the hat path, body fill/pattern, beard/hair and skin tone. Keep the head circle (r = 66 in a 220×330 viewBox), the body bell path, the outline colour `#26190f` and the 4.5 px stroke.

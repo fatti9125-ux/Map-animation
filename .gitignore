@@ -1,0 +1,5 @@
+engine/node_modules/
+data/raw/
+data/tiles/
+out/
+*.part*.mp4

@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Map Engine</title>
+<style>
+  @font-face { font-family: Roboto; font-weight: 500; src: url(node_modules/@fontsource/roboto/files/roboto-latin-500-normal.woff2); }
+  @font-face { font-family: Roboto; font-weight: 700; src: url(node_modules/@fontsource/roboto/files/roboto-latin-700-normal.woff2); }
+  @font-face { font-family: Roboto; font-weight: 900; src: url(node_modules/@fontsource/roboto/files/roboto-latin-900-normal.woff2); }
+  @font-face { font-family: Kalam; font-weight: 700; src: url(node_modules/@fontsource/kalam/files/kalam-latin-700-normal.woff2); }
+  @font-face { font-family: "Playfair Display"; font-weight: 700; src: url(node_modules/@fontsource/playfair-display/files/playfair-display-latin-700-normal.woff2); }
+  @font-face { font-family: "Playfair Display"; font-weight: 900; src: url(node_modules/@fontsource/playfair-display/files/playfair-display-latin-900-normal.woff2); }
+  @font-face { font-family: Fredoka; font-weight: 600; src: url(node_modules/@fontsource/fredoka/files/fredoka-latin-600-normal.woff2); }
+  html, body { margin: 0; background: #000; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+  const q = new URLSearchParams(location.search);
+  const W = +(q.get('w') || 1920), H = +(q.get('h') || 1080);
+  const canvas = document.getElementById('c');
+  canvas.width = W; canvas.height = H;
+  const fonts = ['500 40px Roboto', '700 40px Roboto', '900 40px Roboto', '700 40px Kalam',
+    '700 40px "Playfair Display"', '900 40px "Playfair Display"', '600 40px Fredoka'];
+  await Promise.all(fonts.map((f) => document.fonts.load(f)));
+  const mod = await import(`./samples/${q.get('sample') || 'lesotho'}.js`);
+  const scene = await mod.create(canvas, W, H);
+  window.SCENE = scene;
+  window.renderFrame = (t) => scene.render(t);
+  window.grab = (t, quality = 0.93) => { scene.render(t); return canvas.toDataURL('image/jpeg', quality); };
+  window.READY = true;
+  if (q.has('t')) scene.render(+q.get('t'));
+</script>
+</body>
+</html>
