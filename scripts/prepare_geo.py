@@ -36,6 +36,8 @@ def provinces(names):
 
 
 shapes = {
+    # land mask for the hand-drawn "relief" (historical) map style
+    "land": unary_union([country(c) for c in ["ZAF", "LSO", "SWZ", "NAM", "BWA", "ZWE", "MOZ", "AGO", "ZMB", "MWI", "MDG", "TZA", "COD"]]),
     "south_africa": country("ZAF"),
     "lesotho": country("LSO"),
     # The four British colonies that merged into the Union of South Africa in 1910
@@ -67,7 +69,7 @@ def to_polys(geom, tol):
     return out
 
 
-data = {k: to_polys(v, 0.004) for k, v in shapes.items()}
+data = {k: to_polys(v, 0.012 if k == "land" else 0.004) for k, v in shapes.items()}
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(data, separators=(",", ":")))
 for k, v in data.items():

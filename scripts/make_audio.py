@@ -38,13 +38,15 @@ def lowpass(x, cutoff):
     return y
 
 
-def sweep_noise(dur, f0, f1, amp):
+def sweep_noise(dur, f0, f1, amp, a=1.6, b=2.6):
     n = int(dur * SR)
     x = rng.standard_normal(n)
-    u = np.linspace(0, 1, n)
-    cut = f0 + (f1 - f0) * np.sin(np.pi * u) ** 1.5
-    y = lowpass(x, cut) - lowpass(x, cut * 0.25)
-    return amp * y * np.sin(np.pi * u) ** 2 / (np.abs(y).max() + 1e-9)
+    u = np.linspace(1e-4, 1 - 1e-4, n)
+    shape = u ** a * (1 - u) ** b
+    shape /= shape.max()
+    cut = f0 + (f1 - f0) * shape
+    y = lowpass(x, cut) - lowpass(x, cut * 0.3)
+    return amp * y * shape / (np.abs(y).max() + 1e-9)
 
 
 def tone(dur, f0, f1, amp, r=0.08, a=0.002):
@@ -73,10 +75,10 @@ def bell(amp=0.18):
 
 
 SFX = {
-    'whoosh': lambda: sweep_noise(0.45, 300, 3500, 0.22),
-    'wipe': lambda: sweep_noise(0.6, 120, 1500, 0.3),
-    'slide': lambda: sweep_noise(0.3, 600, 4000, 0.14),
-    'pop': lambda: tone(0.09, 420, 980, 0.3, r=0.03) + np.pad(click(0.05), (0, int(0.09 * SR) - int(0.012 * SR))),
+    'whoosh': lambda dur=0.9, amp=0.5: sweep_noise(max(0.5, dur), 500, 5500, 0.16 * amp),
+    'wipe': lambda: sweep_noise(0.7, 200, 2500, 0.2),
+    'slide': lambda: sweep_noise(0.45, 700, 5000, 0.09),
+    'pop': lambda: tone(0.07, 520, 900, 0.09, r=0.025),
     'drop': lambda: tone(0.25, 900, 300, 0.25, r=0.08),
     'draw': lambda: 0.06 * lowpass(rng.standard_normal(int(0.35 * SR)), 5000) * (0.5 + 0.5 * np.sin(np.linspace(0, 40, int(0.35 * SR)))),
     'scratch': lambda: 0.12 * lowpass(rng.standard_normal(int(0.18 * SR)), 6000) * env(int(0.18 * SR), 0.01, 0.08),
@@ -84,10 +86,10 @@ SFX = {
     'tick': lambda: ticks(12, 0.7, 0.07, 2600),
     'patter': lambda: ticks(16, 1.2, 0.05, 900),
     'rise': lambda: tone(0.4, 220, 520, 0.18, r=0.2, a=0.05),
-    'bonk': lambda: tone(0.18, 190, 85, 0.5, r=0.06) + np.pad(click(0.15), (0, int(0.18 * SR) - int(0.012 * SR))),
+    'bonk': lambda: tone(0.18, 190, 85, 0.3, r=0.06) + np.pad(click(0.15), (0, int(0.18 * SR) - int(0.012 * SR))),
     'rumble': lambda: 0.2 * lowpass(rng.standard_normal(int(1.4 * SR)), 180) * np.sin(np.linspace(0, np.pi, int(1.4 * SR))),
     'ding': lambda: bell(),
-    'stamp': lambda: tone(0.25, 75, 55, 0.8, r=0.08) + np.pad(0.35 * lowpass(rng.standard_normal(int(0.08 * SR)), 2500) * env(int(0.08 * SR), 0.001, 0.02), (0, int(0.25 * SR) - int(0.08 * SR))),
+    'stamp': lambda: tone(0.25, 75, 55, 0.55, r=0.08) + np.pad(0.35 * lowpass(rng.standard_normal(int(0.08 * SR)), 2500) * env(int(0.08 * SR), 0.001, 0.02), (0, int(0.25 * SR) - int(0.08 * SR))),
 }
 
 
@@ -99,7 +101,7 @@ def pad(dur):
         y += a * np.sin(2 * np.pi * f * t + np.sin(2 * np.pi * 0.2 * t) * 0.3) * (0.6 + 0.4 * np.sin(2 * np.pi * lfo * t))
     y = lowpass(y, 900)
     y *= np.minimum(1, t / 2.0) * np.minimum(1, (dur - t) / 1.5)
-    return 0.05 * y / np.abs(y).max()
+    return 0.035 * y / np.abs(y).max()
 
 
 def main():
@@ -109,9 +111,11 @@ def main():
     mix = pad(dur)
     # deliberate silence right before the first time-jump wipe (genre trick)
     t = np.arange(len(mix)) / SR
-    mix *= np.clip(np.abs(t - 12.0) / 0.25, 0, 1) ** 2 * 0.85 + 0.15 * (np.abs(t - 12.0) > 0.25)
-    for when, kind in meta['sfx']:
-        s = SFX[kind]()
+    gap = meta.get('silence', 12.0)
+    mix *= np.clip(np.abs(t - gap) / 0.25, 0, 1) ** 2 * 0.85 + 0.15 * (np.abs(t - gap) > 0.25)
+    for ev in meta['sfx']:
+        when, kind, *extra = ev
+        s = SFX[kind](*extra)
         i = int(when * SR)
         j = min(len(mix), i + len(s))
         mix[i:j] += s[: j - i]

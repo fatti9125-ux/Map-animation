@@ -26,12 +26,27 @@ A synthesis of a frame-by-frame study of 8 reference reels in the "map storytell
 
 - The whole video is **one virtual camera flying over one flat, top-down satellite map** (Mercator-like). Never a 3D globe, almost never tilted, no atmosphere glow. "Around the world" moves are a wrapping horizontal pan.
 - **Hard cuts are rare** (0–7 per video, median ≈2) and are always hidden: inside a zoom-blur, a lightning flash, a rack-focus, or giant text sweeping through the lens. Cuts are used almost only to enter/leave non-map inserts (cartoon skits, photos).
-- **The camera never stops.** During "holds" it drifts 1–3 % zoom per second (sometimes with a tiny rotation). A reframe every 2–3.5 s; something new appears at least every ~1.5 s.
+- **Camera motion (measured with optical flow on all 8 reels, `scripts/analyze_camera.py`):**
+  - **Typical move:** 0.5–1.5 zoom levels over 1.1–1.6 s, peak 1–2.5 levels/s. The velocity ramps up for ~38 % of the move, then decays in a long ~1 s tail (`ease.cam`).
+  - **Big crash moves** (2–3.7 levels, peak 4–9 levels/s): only 1–4 per video (openings, time jumps, reveals).
+  - **Pans:** median 0.01–0.02 frame-heights/s, 95th percentile 0.2–0.4 H/s. Fast whips (>1 H/s) are rare.
+  - **Between moves:** ~30 % of frames drift slowly (median 0.07 levels/s) and **15–37 % of frames are completely still**. An earlier version of this guide said "never still"; that was wrong.
+  - **Pacing:** a new move every ~2.5–4 s.
 - Overlays (labels, arrows, eyes, flags, icons) are **anchored to geography** and move with the map. On fast push-ins, labels scale faster than the map and **fly past the camera**.
 
 ### Camera move vocabulary
 | Move | Duration @30 fps | Notes |
 |---|---|---|
+| Still hold | 0.3–2 s | 20–30 % of all frames |
+| Slow drift | continuous | ~0.07 zoom levels/s |
+| Standard move | 33–48 f | 0.5–1.5 levels, peak 1–2.5 levels/s, asymmetric ease (fast start, long tail) |
+| Crash zoom | 25–45 f | 2–3.7 levels, peak 4–9 levels/s, light radial blur only at the peak |
+| Whip-pan | 10–15 f | only for jumps between places; directional blur |
+| 180° flip | ~10 f | gag hook only |
+| Zoom-through | ~10 f | through a lens, word or title into the next stage |
+| Camera shake | 5–8 f | on impacts |
+
+---|---|---|
 | Slow drift | continuous | 1–3 %/s zoom, slight pan/rotation |
 | Standard zoom / pan | 12–20 f | exponential zoom (constant perceived speed), ease-in-out |
 | Crash zoom | 8–12 f | ~8×, radial blur 3–6 f, ease-out landing 8–15 f |
@@ -194,7 +209,7 @@ Mixing styles is intentional. Recurring families:
 | VO speed | 165–205 wpm |
 | Caption changes | ≈11–12.5 per 10 s (≈0.8–0.9 s each) |
 | Visual beats | 7–14 animated events per 10 s; a story beat every 1.4–4 s |
-| Big camera move | every 3–3.7 s |
+| Camera move | every 2.5–4 s; 20–30 % of frames still |
 | Stage switch | every 15–25 s |
 | Max "nothing new" gap | ≈1.5 s |
 | First 10 s | 7–8 beats |
@@ -202,12 +217,12 @@ Mixing styles is intentional. Recurring families:
 
 ---
 
-## 10. Audio
+## 10. Audio (spectrogram check)
 
 - Single fast, dry, heavily compressed voice-over mastered to **≈−14 LUFS, LRA ≈2**.
 - Barely audible ambient pad/bed ≈20–25 dB under the voice (some videos have essentially none); no beat-driven editing.
 - **Deliberate silences** (0.35–0.6 s digital silence) before a key transition or after a gag; bed drops out completely during cartoon skits (sitcom timing).
-- Sparse, subtle SFX: whoosh on flips/spins/swipes/crash zooms, pops on stamps/fills; ambience (storm, waves, wind) under disaster beats.
+- Sparse, subtle SFX: **soft airy broadband whooshes of 0.6–1 s** on camera moves, flips and swipes, shaped like the move. Pops are barely audible. Ambience (storm, waves, wind) sits under disaster beats.
 
 ---
 

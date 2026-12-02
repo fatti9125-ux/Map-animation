@@ -14,7 +14,16 @@ export const ease = {
   outQuart: (u) => 1 - Math.pow(1 - u, 4),
   inOut: (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2),
   outBack: (u, s = 1.9) => 1 + (s + 1) * Math.pow(u - 1, 3) + s * Math.pow(u - 1, 2),
+  // Measured from the reference reels (optical flow): velocity ramps up for ~38% of the move,
+  // peaks, then decays in a long tail. v(u) ~ u^1.6 (1-u)^2.6, integrated -> position.
+  cam: null,
 };
+{
+  const N = 512, a = 1.6, b = 2.6, acc = [0];
+  for (let i = 1; i <= N; i++) { const u = (i - 0.5) / N; acc.push(acc[i - 1] + Math.pow(u, a) * Math.pow(1 - u, b)); }
+  const tot = acc[N];
+  ease.cam = (u) => { const x = clamp(u) * N, i = Math.floor(x); return i >= N ? 1 : lerp(acc[i], acc[i + 1], x - i) / tot; };
+}
 // 0 -> overshoot (~1.12) -> 1 pop used for every icon / sticker entrance
 export function pop(t, t0, dur = 0.2) {
   if (t < t0) return 0;
@@ -34,6 +43,11 @@ export const mix = (c1, c2, u) => {
   const a = hexToRgb(c1), b = hexToRgb(c2);
   return `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], u))).join(',')})`;
 };
+// lighten any '#rrggbb' or 'rgb(r,g,b)' colour toward white, return rgba string
+export function lighten(c, k, a = 1) {
+  const v = c[0] === '#' ? hexToRgb(c) : c.match(/\d+/g).slice(0, 3).map(Number);
+  return `rgba(${v.map((x) => Math.round(lerp(x, 255, k))).join(',')},${a})`;
+}
 // deterministic noise
 export function rand(seed) {
   const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
@@ -60,7 +74,7 @@ export class Camera {
     let i = 0;
     while (i < K.length - 2 && t > K[i + 1].t) i++;
     const a = K[i], b = K[i + 1];
-    const u = (ease[b.ease || 'inOut'] || ease.inOut)(inv(t, a.t, b.t));
+    const u = (ease[b.ease || 'cam'] || ease.cam)(inv(t, a.t, b.t));
     const cam = {
       x: lerp(a.m[0], b.m[0], u),
       y: lerp(a.m[1], b.m[1], u),
@@ -108,13 +122,14 @@ export class TileLayer {
     this.src = src; this.zmin = zmin; this.zmax = zmax;
     this.imgs = new Map();
     this.list = manifest.filter((k) => k.startsWith(src + '/'));
+    this.filter = null;
   }
   async load(base) {
     await Promise.all(this.list.map((k) => new Promise((res) => {
       const im = new Image();
-      im.onload = () => { this.imgs.set(k, im); res(); };
+      im.onload = () => { this.imgs.set(k.replace(/\.(jpg|png)$/, ''), im); res(); };
       im.onerror = res;
-      im.src = `${base}/${k}.jpg`;
+      im.src = `${base}/${k}`;
     })));
   }
   draw(ctx, view, alpha = 1) {
@@ -169,7 +184,7 @@ export function regionColor(track, t) {
   return { color: mix('#ffffff', cur, u), a: 1, w: 1 - u };
 }
 
-export function fillRegion(ctx, path, rc, { alpha = 0.8, outline = 'rgba(20,20,20,0.75)', lw = 2, glow = 0 } = {}) {
+export function fillRegion(ctx, path, rc, { alpha = 0.8, outline = 'rgba(20,20,20,0.75)', lw = 2, glow = 0, rim = null } = {}) {
   if (!rc || rc.a <= 0) return;
   ctx.save();
   // tint = multiply pass (keeps terrain texture) + normal pass (keeps saturation);
@@ -185,7 +200,8 @@ export function fillRegion(ctx, path, rc, { alpha = 0.8, outline = 'rgba(20,20,2
   ctx.globalAlpha = rc.a;
   if (glow) { ctx.shadowColor = rc.color; ctx.shadowBlur = glow; }
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = outline; ctx.lineWidth = lw;
+  ctx.strokeStyle = rim ? lighten(rc.color, 0.45, rim) : outline;
+  ctx.lineWidth = lw;
   ctx.stroke(path);
   ctx.restore();
 }
@@ -402,4 +418,29 @@ export function paperTexture(W, H) {
   }
   x.putImageData(img, 0, 0);
   return c;
+}
+
+
+// ---------- historical relief map (tan land + hillshade, flat teal-grey sea, paper grain) ----------
+export function drawRelief(ctx, view, landPolys, relief, paper, { land = '#d2bb8f', sea = '#6f939a', alpha = 1 } = {}) {
+  if (alpha <= 0) return;
+  const W = view.W, H = view.H;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = sea; ctx.fillRect(0, 0, W, H);
+  const lp = geoPath(view, landPolys);
+  // darker coastal halo in the sea
+  ctx.save(); ctx.filter = `blur(${Math.round(H * 0.008)}px)`;
+  ctx.strokeStyle = 'rgba(38,66,74,0.45)'; ctx.lineWidth = H * 0.012; ctx.stroke(lp); ctx.restore();
+  ctx.save(); ctx.clip(lp);
+  ctx.fillStyle = land; ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.filter = 'brightness(1.5) contrast(1.35)';
+  relief.draw(ctx, view);
+  ctx.filter = 'none';
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(70,55,35,0.55)'; ctx.lineWidth = Math.max(1, H * 0.0011); ctx.stroke(lp);
+  ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = 0.35 * alpha;
+  ctx.drawImage(paper, 0, 0, W, H);
+  ctx.restore();
 }

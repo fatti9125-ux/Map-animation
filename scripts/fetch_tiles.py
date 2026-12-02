@@ -21,6 +21,9 @@ OUT = ROOT / "data" / "tiles"
 GIBS = ("https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/"
         "default/2004-08-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg")
 EOX = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2018_3857/default/g/{z}/{y}/{x}.jpg"
+# NASA GIBS ASTER GDEM greyscale hillshade (public domain) -> historical relief map style
+RELIEF = ("https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/ASTER_GDEM_Greyscale_Shaded_Relief/"
+          "default/GoogleMapsCompatible_Level12/{z}/{y}/{x}.jpg")
 
 
 def tile_range(z, lon0, lat0, lon1, lat1):
@@ -57,17 +60,29 @@ def grade_gibs(img):
 
 def grade_eox(img):
     img = img.convert("RGB")
-    img = ImageEnhance.Color(img).enhance(1.25)
-    img = ImageEnhance.Contrast(img).enhance(1.1)
-    return ImageEnhance.Brightness(img).enhance(1.04)
+    img = ImageEnhance.Color(img).enhance(1.18)
+    img = ImageEnhance.Contrast(img).enhance(1.08)
+    img = ImageEnhance.Brightness(img).enhance(1.04)
+    # make open water transparent so the bathymetric Blue Marble ocean shows through
+    a = np.asarray(img).astype(np.float32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    water = (b > r + 6) & (b >= g - 4) & ((r + g + b) < 260)
+    alpha = np.where(water, 0, 255).astype(np.uint8)
+    out = Image.fromarray(np.dstack([a.astype(np.uint8), alpha]), "RGBA")
+    return out
+
+
+def grade_relief(img):
+    return img.convert("L")
 
 
 def fetch(job):
     src, z, x, y = job
-    path = OUT / src / str(z) / f"{x}_{y}.jpg"
+    ext = "png" if src == "eox" else "jpg"
+    path = OUT / src / str(z) / f"{x}_{y}.{ext}"
     if path.exists():
         return 0
-    url = (GIBS if src == "gibs" else EOX).format(z=z, x=x, y=y)
+    url = {"gibs": GIBS, "eox": EOX, "relief": RELIEF}[src].format(z=z, x=x, y=y)
     req = urllib.request.Request(url, headers={"User-Agent": "map-animation-sample/0.1"})
     for attempt in range(4):
         try:
@@ -77,9 +92,9 @@ def fetch(job):
             if attempt == 3:
                 raise
     img = Image.open(io.BytesIO(data))
-    img = grade_gibs(img) if src == "gibs" else grade_eox(img)
+    img = {"gibs": grade_gibs, "eox": grade_eox, "relief": grade_relief}[src](img)
     path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(path, quality=92)
+    img.save(path, quality=92) if ext == "jpg" else img.save(path, optimize=True)
     return 1
 
 
@@ -89,7 +104,12 @@ for z in range(2, 6):
 jobs += [("gibs", 6, x, y) for x, y in tile_range(6, 0, -45, 50, -5)]
 jobs += [("gibs", 7, x, y) for x, y in tile_range(7, 8, -40, 42, -12)]
 jobs += [("gibs", 8, x, y) for x, y in tile_range(8, 15, -35.5, 35, -21)]
+jobs += [("eox", 7, x, y) for x, y in tile_range(7, 14, -36, 35, -20)]
+jobs += [("eox", 8, x, y) for x, y in tile_range(8, 16, -35, 33.5, -22)]
 jobs += [("eox", 9, x, y) for x, y in tile_range(9, 25.5, -31.5, 30.5, -27.8)]
+for z, box in [(4, (-20, -55, 70, 15)), (5, (0, -45, 50, -5)), (6, (8, -40, 42, -12)), (7, (12, -36, 37, -20)),
+               (8, (19, -34.5, 33.5, -24)), (9, (25.2, -31.6, 30.8, -27.6)), (10, (26.4, -31, 29.8, -28.3))]:
+    jobs += [("relief", z, x, y) for x, y in tile_range(z, *box)]
 jobs += [("eox", 10, x, y) for x, y in tile_range(10, 26.2, -31, 29.8, -28.3)]
 jobs += [("eox", 11, x, y) for x, y in tile_range(11, 27.2, -29.9, 28.6, -28.8)]
 print(len(jobs), "tiles")

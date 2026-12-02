@@ -33,59 +33,109 @@ function face(expr, cx, cy, skin) {
     `<ellipse cx="${cx + 38}" cy="${cy + 18}" rx="9" ry="5" fill="#ff7a6a" opacity="0.25"/>`;
 }
 
-// Basotho king: woven mokorotlo hat, patterned wool blanket, staff.
-export function kingSVG(expr = 'neutral') {
-  const skin = '#8d5a3b';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 330" width="440" height="660">
+// ---------------------------------------------------------------------------------------------
+// PEG-DOLL people (reference construction): ONE continuous silhouette — round dome head flowing
+// straight into a slightly flared body, no neck, no legs. Face = flat soft skin, two small black
+// vertical-oval dot eyes at ~55% of the head, tiny line mouth, optional short brows. Costume,
+// hair and hat carry the identity. Thin warm-dark outline, soft painterly (airbrushed) shading,
+// faint paper grain. Optional arms are just black strokes on the body sides.
+// viewBox 0 -70 200 370 (silhouette 20..180 x 28..296)
+const SIL = 'M24 122 C24 60 58 28 100 28 C142 28 176 60 176 122 L181 256 C182 284 160 295 132 296 L68 296 C40 295 18 284 19 256 Z';
+const LINE = '#3a2a1f';
+
+function pegFace(expr) {
+  const ey = 112, ex = [79, 121];
+  const dot = (x) => `<ellipse cx="${x}" cy="${ey}" rx="5.6" ry="7.4" fill="#17110d"/>`;
+  let eyes = ex.map(dot).join('');
+  let brows = '', mouth = `<path d="M93 142 h14" stroke="#2a1c14" stroke-width="3.4" stroke-linecap="round"/>`;
+  if (expr === 'smug') {
+    eyes = ex.map((x) => `<path d="M${x - 7} ${ey - 1} h14" stroke="#17110d" stroke-width="3.6" stroke-linecap="round"/><path d="M${x - 5.5} ${ey} a5.5 5 0 0 0 11 0z" fill="#17110d"/>`).join('');
+    mouth = `<path d="M92 142 q9 5 17 -3" fill="none" stroke="#2a1c14" stroke-width="3.4" stroke-linecap="round"/>`;
+  }
+  if (expr === 'happy') {
+    mouth = `<path d="M90 138 q10 11 20 0" fill="none" stroke="#2a1c14" stroke-width="3.6" stroke-linecap="round"/>`;
+  }
+  if (expr === 'worried') {
+    brows = `<path d="M70 97 l14 -5 M130 97 l-14 -5" stroke="#2a1c14" stroke-width="4.2" stroke-linecap="round"/>`;
+    mouth = `<ellipse cx="100" cy="143" rx="4.5" ry="5.5" fill="#2a1c14"/>`;
+  }
+  if (expr === 'angry') {
+    brows = `<path d="M68 94 l17 7 M132 94 l-17 7" stroke="#2a1c14" stroke-width="4.8" stroke-linecap="round"/>`;
+    mouth = `<path d="M92 145 q8 -5 16 0" fill="none" stroke="#2a1c14" stroke-width="3.4" stroke-linecap="round"/>`;
+  }
+  return eyes + brows + mouth;
+}
+
+function pegDoll({ skin = '#f2cfae', skinHi = '#fbe3cc', skinLo = '#dcae88', outfit = '', hair = '', front = '', hat = '', expr = 'neutral', arms = false }) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -70 200 370" width="400" height="740">
   <defs>
-    <radialGradient id="sk" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#a9724f"/><stop offset="1" stop-color="${skin}"/></radialGradient>
-    <linearGradient id="bl" x1="0" x2="1"><stop offset="0" stop-color="#1f4f8f"/><stop offset="0.55" stop-color="#2a63ad"/><stop offset="1" stop-color="#173c70"/></linearGradient>
-    <linearGradient id="hat" x1="0" x2="1"><stop offset="0" stop-color="#e7c37a"/><stop offset="1" stop-color="#b98d45"/></linearGradient>
-    <clipPath id="body"><path d="M44 318 C40 250 48 196 110 190 C172 196 180 250 176 318 Q110 330 44 318 Z"/></clipPath>
+    <clipPath id="sil"><path d="${SIL}"/></clipPath>
+    <radialGradient id="skin" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="${skinHi}"/><stop offset="0.55" stop-color="${skin}"/><stop offset="1" stop-color="${skinLo}"/></radialGradient>
+    <linearGradient id="side" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.45" stop-color="#fff" stop-opacity="0"/><stop offset="0.75" stop-color="#000" stop-opacity="0.06"/><stop offset="1" stop-color="#000" stop-opacity="0.26"/></linearGradient>
+    <linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0.75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.22"/></linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.4  0 0 0 0 0.3  0 0 0 0.10 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
   </defs>
-  <line x1="186" y1="150" x2="194" y2="320" stroke="${OUT}" stroke-width="9" stroke-linecap="round"/>
-  <line x1="186" y1="150" x2="194" y2="320" stroke="#7a5230" stroke-width="5" stroke-linecap="round"/>
-  <path d="M44 318 C40 250 48 196 110 190 C172 196 180 250 176 318 Q110 330 44 318 Z" fill="url(#bl)"/>
-  <g clip-path="url(#body)">
-    <rect x="30" y="250" width="160" height="20" fill="#f2c230"/>
-    <rect x="30" y="274" width="160" height="6" fill="#c8312b"/>
-    ${[60, 92, 124, 156].map((x) => `<path d="M${x} 236 l10 -12 l10 12 l-10 12 z" fill="#f2c230"/>`).join('')}
-    ${[70, 110, 150].map((x) => `<circle cx="${x}" cy="300" r="6" fill="#f2c230"/>`).join('')}
-    <path d="M110 190 L96 330 L124 330 Z" fill="#000" opacity="0.18"/>
-    <rect x="130" y="190" width="60" height="140" fill="#000" opacity="0.12"/>
+  <g clip-path="url(#sil)">
+    <rect x="0" y="0" width="200" height="300" fill="url(#skin)"/>
+    ${hair}
+    ${outfit}
+    <ellipse cx="100" cy="172" rx="70" ry="9" fill="#000" opacity="0.16" filter="url(#soft)"/>
+    <rect x="0" y="0" width="200" height="300" fill="url(#side)"/>
+    <rect x="0" y="0" width="200" height="300" fill="url(#foot)"/>
+    <rect x="0" y="0" width="200" height="300" fill="#fff" filter="url(#grain)"/>
   </g>
-  <path d="M44 318 C40 250 48 196 110 190 C172 196 180 250 176 318 Q110 330 44 318 Z" fill="none" stroke="${OUT}" stroke-width="4.5"/>
-  <path d="M165 232 q16 -30 20 -70" fill="none" stroke="${OUT}" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="186" cy="160" r="9" fill="${skin}" stroke="${OUT}" stroke-width="4"/>
-  <circle cx="110" cy="140" r="66" fill="url(#sk)" stroke="${OUT}" stroke-width="4.5"/>
-  <path d="M86 188 q24 22 48 0 q-6 14 -24 16 q-18 -2 -24 -16z" fill="#2b211c" stroke="${OUT}" stroke-width="3"/>
-  ${face(expr, 110, 140, skin)}
-  <path d="M36 112 Q110 126 184 112 L118 22 Q110 12 102 22 Z" fill="url(#hat)" stroke="${OUT}" stroke-width="4.5" stroke-linejoin="round"/>
-  ${[44, 60, 76, 92].map((y, i) => `<path d="M${78 - i * 9 + 30 - (y - 44) * 0.35} ${y + 2} Q110 ${y + 10} ${142 + i * 9 - 30 + (y - 44) * 0.35} ${y + 2}" fill="none" stroke="#9c7536" stroke-width="3"/>`).join('')}
-  <path d="M98 22 q12 -22 24 0" fill="none" stroke="${OUT}" stroke-width="5"/>
-  <circle cx="110" cy="9" r="7" fill="url(#hat)" stroke="${OUT}" stroke-width="4"/>
+  ${pegFace(expr)}
+  ${front}
+  ${arms ? `<path d="M35 186 Q26 222 33 258 M165 186 Q174 222 167 258" fill="none" stroke="#18120e" stroke-width="6.5" stroke-linecap="round"/>` : ''}
+  <path d="${SIL}" fill="none" stroke="${LINE}" stroke-width="3"/>
+  ${hat}
   </svg>`;
 }
 
-// Boer settler: wide-brim hat, big beard, dark coat.
+// Basotho king — woven conical mokorotlo hat, patterned wool blanket, short grey beard.
+export function kingSVG(expr = 'neutral') {
+  const outfit = `
+    <path d="M0 168 Q50 158 80 164 L100 186 L120 164 Q150 158 200 168 L200 300 L0 300 Z" fill="#26457f"/>
+    <path d="M0 168 Q50 158 80 164 L100 186 L120 164 Q150 158 200 168 L200 182 Q150 172 122 178 L100 200 L78 178 Q50 172 0 182 Z" fill="#1c3566" opacity="0.9"/>
+    <path d="M10 236 Q100 226 190 236 L190 252 Q100 242 10 252 Z" fill="#e8b23a"/>
+    <path d="M10 255 Q100 245 190 255 L190 262 Q100 252 10 262 Z" fill="#b8352b"/>
+    ${[52, 100, 148].map((x) => `<g transform="translate(${x} 212)"><path d="M0 -11 L4 -4 L11 0 L4 4 L0 11 L-4 4 L-11 0 L-4 -4 Z" fill="#e8b23a"/><circle r="2.6" fill="#b8352b"/></g>`).join('')}
+    ${[28, 76, 124, 172].map((x) => `<circle cx="${x}" cy="280" r="4" fill="#e8b23a"/>`).join('')}
+    <path d="M100 186 Q96 240 104 300" stroke="#152a52" stroke-width="5" fill="none" opacity="0.6"/>`;
+  const front = `<path d="M84 150 Q100 170 116 150 Q114 166 100 170 Q86 166 84 150 Z" fill="#4a423c"/>
+    <path d="M86 152 Q100 166 114 152" fill="none" stroke="#6f655c" stroke-width="1.6"/>`;
+  const hat = `
+    <ellipse cx="100" cy="50" rx="72" ry="13" fill="#000" opacity="0.18" filter="url(#soft)"/>
+    <path d="M30 46 Q100 64 170 46 Q148 30 116 -20 Q100 -38 84 -20 Q52 30 30 46 Z" fill="#d7ad62" stroke="${LINE}" stroke-width="3" stroke-linejoin="round"/>
+    ${[-8, 4, 16, 28, 40].map((y, i) => `<path d="M${74 - i * 9} ${y} Q100 ${y + 8 + i * 1.6} ${126 + i * 9} ${y}" fill="none" stroke="#a37a37" stroke-width="2.4" opacity="0.85"/>`).join('')}
+    <path d="M100 -30 L100 46" stroke="#a37a37" stroke-width="1.6" opacity="0.6"/>
+    <path d="M30 46 Q100 64 170 46 L172 52 Q100 72 28 52 Z" fill="#b98b44" stroke="${LINE}" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M90 -26 Q100 -50 110 -26" fill="none" stroke="${LINE}" stroke-width="7"/>
+    <path d="M90 -26 Q100 -50 110 -26" fill="none" stroke="#d7ad62" stroke-width="3.5"/>
+    <circle cx="100" cy="-46" r="6" fill="#d7ad62" stroke="${LINE}" stroke-width="2.6"/>
+    <path d="M58 30 Q80 -8 94 -24" fill="none" stroke="#f3d79b" stroke-width="4" opacity="0.6" stroke-linecap="round"/>`;
+  return pegDoll({ skin: '#8c5b3c', skinHi: '#b07a55', skinLo: '#6f452c', outfit, front, hat, expr });
+}
+
+// Boer settler — wide-brim felt hat, full brown beard, olive frock coat over a white shirt.
 export function boerSVG(expr = 'neutral') {
-  const skin = '#f0c4a0';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 330" width="440" height="660">
-  <defs>
-    <radialGradient id="sk" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#ffe0c6"/><stop offset="1" stop-color="${skin}"/></radialGradient>
-    <linearGradient id="co" x1="0" x2="1"><stop offset="0" stop-color="#4d5a40"/><stop offset="1" stop-color="#2f3a28"/></linearGradient>
-  </defs>
-  <path d="M44 318 C40 250 48 196 110 190 C172 196 180 250 176 318 Q110 330 44 318 Z" fill="url(#co)" stroke="${OUT}" stroke-width="4.5"/>
-  <path d="M110 196 L92 318 L128 318 Z" fill="#c9b48a" stroke="${OUT}" stroke-width="3"/>
-  ${[226, 252, 278].map((y) => `<circle cx="110" cy="${y}" r="4.5" fill="#d9b44a" stroke="${OUT}" stroke-width="2"/>`).join('')}
-  <circle cx="110" cy="140" r="66" fill="url(#sk)" stroke="${OUT}" stroke-width="4.5"/>
-  ${face(expr, 110, 132, skin)}
-  <path d="M60 156 q50 70 100 0 q4 40 -50 62 q-54 -22 -50 -62z" fill="#7a4b26" stroke="${OUT}" stroke-width="4"/>
-  <path d="M96 164 q14 8 28 0" fill="none" stroke="#5a341a" stroke-width="5" stroke-linecap="round"/>
-  <ellipse cx="110" cy="92" rx="98" ry="16" fill="#6b4524" stroke="${OUT}" stroke-width="4.5"/>
-  <path d="M62 90 Q64 40 110 38 Q156 40 158 90 Z" fill="#7d5130" stroke="${OUT}" stroke-width="4.5"/>
-  <path d="M64 80 Q110 90 156 80 L157 88 Q110 98 63 88 Z" fill="#3a2614"/>
-  </svg>`;
+  const outfit = `
+    <path d="M0 168 Q50 160 80 166 L100 210 L120 166 Q150 160 200 168 L200 300 L0 300 Z" fill="#5a5336"/>
+    <path d="M80 166 L100 210 L120 166 L112 166 L100 196 L88 166 Z" fill="#f2efe6"/>
+    <path d="M80 166 L100 230 L70 300 L58 300 L88 214 Z" fill="#4a442c"/>
+    <path d="M120 166 L100 230 L130 300 L142 300 L112 214 Z" fill="#4a442c"/>
+    ${[232, 256, 280].map((y) => `<circle cx="100" cy="${y}" r="3.6" fill="#caa24a" stroke="#6b5420" stroke-width="1"/>`).join('')}`;
+  const front = `<path d="M62 128 Q64 186 100 194 Q136 186 138 128 Q128 150 100 152 Q72 150 62 128 Z" fill="#7a4d2a" stroke="${LINE}" stroke-width="2.4"/>
+    <path d="M78 156 q4 14 2 26 M100 160 v26 M122 156 q-4 14 -2 26" stroke="#5a361b" stroke-width="2" fill="none" opacity="0.8"/>
+    <path d="M86 140 Q100 134 114 140" fill="none" stroke="#5a361b" stroke-width="5" stroke-linecap="round"/>`;
+  const hat = `
+    <ellipse cx="100" cy="54" rx="80" ry="12" fill="#000" opacity="0.2" filter="url(#soft)"/>
+    <path d="M54 44 Q56 -4 100 -6 Q144 -4 146 44 Z" fill="#6a4a2c" stroke="${LINE}" stroke-width="3"/>
+    <path d="M56 34 Q100 44 144 34 L146 44 Q100 54 54 44 Z" fill="#2f2216"/>
+    <ellipse cx="100" cy="46" rx="96" ry="16" fill="#7b5634" stroke="${LINE}" stroke-width="3"/>
+    <path d="M70 10 Q80 -2 96 -4" fill="none" stroke="#9a7650" stroke-width="4" opacity="0.7" stroke-linecap="round"/>`;
+  return pegDoll({ skin: '#f0c7a4', skinHi: '#fbdcc0', skinLo: '#d5a37f', outfit, front, hat, expr });
 }
 
 export function wagonSVG() {

@@ -1,0 +1,113 @@
+---
+name: mapline
+description: Make map-storytelling explainer videos (vertical 9:16 shorts or 16:9) in the "satellite map + googly-eyed countries + peg-doll characters" genre with this repo's canvas engine. Use when the user asks for a map animation, a geography/history explainer short, a new sample/episode, or changes to the map style, characters, camera, captions, GFX or SFX.
+---
+
+# mapline — map-explainer video skill
+
+The engine lives in this repo: `engine/src/core.js` (camera, tiles, fills, text, transitions), `engine/src/characters.js` (peg-dolls, googly eyes, glove arms, props), `engine/samples/*.js` (one file per video), `scripts/` (data, render, audio). The reference study is in `docs/STYLE_GUIDE.md`, `docs/CHARACTER_STYLE.md` and `docs/analysis/`. Read the relevant doc before changing style; **the numbers below were measured frame by frame and override intuition.**
+
+## Workflow
+
+1. **Script (VO first).** 30–60 s for a short and 165–200 wpm. Use the hook → gap → setup → chronological body → twist → callback/payoff shape. End without a CTA, on a held payoff that loops. Check every fact.
+2. **Captions.** Chunk the script into 1–5 word captions of about 0.8–0.95 s each: `[startSeconds, 'text']`. Every visual cue is timed to the caption that names it (word-locked).
+3. **Data.**
+   - Add the boundaries you need to `scripts/prepare_geo.py`. These come from Natural Earth admin0/admin1, with a `land` union for the relief map.
+   - Add the tile boxes you need to `scripts/fetch_tiles.py`:
+     - `gibs`: Blue Marble bathymetry, z2–8, wide views
+     - `eox`: Sentinel-2, z7–11, close-ups, water made transparent
+     - `relief`: ASTER hillshade, z4–10, historical map
+   - Then rebuild `data/tiles/manifest.json` (see README). The hosts `gibs.earthdata.nasa.gov` and `tiles.maps.eox.at` must be allowed in the environment.
+4. **Scene file.** Copy `engine/samples/lesotho_short.js` and edit `CAPTIONS`, `KEYS` (camera), `track` (region colour changes), the act functions, and `BASE_SFX`. Whooshes are generated automatically from camera moves.
+5. **Preview stills first:**
+
+   ```bash
+   node scripts/render.mjs --sample NAME --w 1080 --h 1920 --stills 1,5,9 --outdir out/stills
+   ```
+
+   Look at them, fix layout collisions (labels vs captions vs screen edges), then render.
+6. **Render and add audio:**
+
+   ```bash
+   node scripts/render.mjs --sample NAME --w 1080 --h 1920 --out out/NAME.mp4 --workers 4
+   ```
+
+   ```bash
+   python3 scripts/make_audio.py out/NAME
+   ```
+
+   Use `--w 1920 --h 1080` for 16:9.
+7. **Verify the camera against the reference numbers:**
+
+   ```bash
+   python3 scripts/analyze_camera.py out/NAME.mp4 out/NAME.cam.json
+   ```
+
+   Read the move list and percentiles against the targets below.
+
+## Camera (measured from 8 reference reels with optical flow)
+
+- **Move shape:** velocity ramps up for about 38 % of the move, peaks, then decays in a long tail. Use `ease: 'cam'` (default) — never linear or symmetric snaps.
+- **Typical move:** 0.5–1.5 zoom levels over 1.1–1.6 s, peak 1–2.5 levels/s. Pans peak at 0.2–0.5 frame-heights/s.
+- **Big move** (2–3.5 levels, peak 4–7 levels/s): only 1–3 per video (opening, a time jump, a reveal).
+- **Between moves:** about a third of frames slowly drift (median 0.07 levels/s, keys with `ease: 'linear'` and a tiny dz), and **20–30 % of frames are completely still** (two identical keys). Do not keep the camera always moving.
+- A new move roughly every 2.5–4 s. Rotation is rare and small.
+- **Motion blur** only on the fastest frames of big moves (light radial blur). Hide hard jumps inside a wipe (two keys 0.02 s apart under the blob).
+
+## Map styles
+
+- **Satellite (present / facts).**
+  - Natural colour, teal ocean with sea-floor relief, white ice, faint vignette, no base labels.
+  - Fills: `satFill` = colour multiplied over the imagery at about 60 % so terrain shows through, plus a lighter same-hue rim of 3–4 px with a soft glow.
+  - Every recolour flashes white for 3 frames, then eases over 16 frames (`regionColor` tracks).
+- **Relief (history).** `drawRelief`: one tan land tone × hillshade, flat teal-grey sea, darker coastal halo, thin ink coastline, paper grain. Fills are flat and fairly opaque with a 2–3 px dark ink outline. Year titles are dark serif ink.
+- **Spotlight (tiny islands):** near-black sea, halo, heavy vignette.
+- **Blueprint (infographics):** blue radial gradient + grid.
+- **Cross-section (heights/depths):** sky gradient, layered earth, sea line, dashed reference lines, counters.
+- **Transitions:**
+  - present → past: cross-dissolve during a zoom
+  - past → present or a time jump: black blob wipe
+  - into an infographic: rise or push
+  - back to the map: light zoom-blur
+
+## Characters
+
+- **Peg-dolls** (`pegDoll` in characters.js):
+  - Shape: one continuous silhouette — a dome head flowing into a slightly flared body, no neck, no legs.
+  - Face: two small black vertical-oval dot eyes at about 55 % of the head height, a tiny line mouth, and brows only when emotional.
+  - Identity comes from the costume, hair, beard and hat.
+  - Rendering: thin warm-dark outline (`#3a2a1f`), soft airbrushed shading (light from upper-left), faint grain, and a contact shadow.
+  - Animation: they slide in or pop and swap expressions. **No walk cycles.**
+- **Personified places:** `googlyEyes` (big white ovals, thick outline, pupils that look around, brows carry the mood) plus `hoseArm` (black stroke + white 4-finger glove) and props. Eyes stay anchored to geography.
+- **Others:** stickers (white border + shadow, ±5° tilt), white pictogram people (staggered spawns), round icon badges, red stamps.
+- **On-map size:** 6–15 % of frame height. A gag beat every 10–15 s.
+
+## Text and GFX
+
+- **Captions (never change):** Roboto 500, off-white `#E9EEF0`, soft shadow, no box. One centred line at 71.5 % height in 9:16 (87 % in 16:9). About 52 px at 1080 w. A 3-frame fade/rise in, instant swap.
+- **Map labels:** Montserrat 800 white, soft glow in the region's colour, slight curve or rotation, typed on letter by letter. They exit by letter-spread or by flying off.
+- **Years:** Libre Baskerville 700 — white with a shadow on satellite, dark ink on relief.
+- **Handwritten asides:** Kalam 700 white with a drawn arrow.
+- **Numbers:** yellow `#F6EA1E` Montserrat 800 that rolls up and eases out.
+- **GFX:**
+  - yellow hand-drawn ellipse
+  - chunky white bobbing pointer
+  - red glowing strike-through
+  - neon or dashed routes drawn on
+  - red double-border stamps slammed from 4×
+  - "?" marks
+  - speech text with no balloon, just a tail stroke
+
+## SFX / audio
+
+- The voice-over dominates, mastered to about −14 LUFS (the engine has no TTS — leave a VO slot).
+- A faint low pad sits at least 20 dB under the VO.
+- **Soft airy broadband whooshes of 0.5–1 s on camera moves**, shaped like the move's velocity curve and generated from `KEYS`.
+- Pops and ticks are very quiet. Stamps get a muted thump.
+- Add one deliberate ~0.4 s silence before the big time jump (`silence` in the scene object).
+
+## Don'ts
+
+- Don't copy any reference channel's characters, art or branding. Build original casts with the same construction rules.
+- Don't use Sentinel-2 (EOX, CC BY-NC-SA) for commercial work without swapping the close-up source. Always keep the credit line.
+- Don't let text collide with captions or the screen edge: check stills at the 1-second marks around every new label.
