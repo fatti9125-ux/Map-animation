@@ -422,7 +422,7 @@ export function paperTexture(W, H) {
 
 
 // ---------- historical relief map (tan land + hillshade, flat teal-grey sea, paper grain) ----------
-export function drawRelief(ctx, view, landPolys, relief, paper, { land = '#d2bb8f', sea = '#6f939a', alpha = 1 } = {}) {
+export function drawRelief(ctx, view, landPolys, relief, paper, { land = '#d2bb8f', sea = '#6f939a', alpha = 1, shade = 'brightness(1.5) contrast(1.35)' } = {}) {
   if (alpha <= 0) return;
   const W = view.W, H = view.H;
   ctx.save();
@@ -435,7 +435,7 @@ export function drawRelief(ctx, view, landPolys, relief, paper, { land = '#d2bb8
   ctx.save(); ctx.clip(lp);
   ctx.fillStyle = land; ctx.fillRect(0, 0, W, H);
   ctx.globalCompositeOperation = 'multiply';
-  ctx.filter = 'brightness(1.5) contrast(1.35)';
+  ctx.filter = shade;
   relief.draw(ctx, view);
   ctx.filter = 'none';
   ctx.restore();

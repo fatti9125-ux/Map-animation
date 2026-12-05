@@ -81,7 +81,7 @@ Read `docs/analysis/usa-independence-longform-16x9.md` first.
 
 ## Characters
 
-- **Peg-dolls** (`pegDoll` in characters.js):
+- **Peg-dolls: use v2** (`peg2` / `workerSVG` / `frenchEngineerSVG` / `usEngineerSVG` + `stickArms`; see `docs/CHARACTER_STYLE.md` §4). It has the U-collar round head, low-set dot eyes and thin black **stick arms**. The older version is described below:
   - Shape: one continuous silhouette — a dome head flowing into a slightly flared body, no neck, no legs.
   - Face: two small black vertical-oval dot eyes at about 55 % of the head height, a tiny line mouth, and brows only when emotional.
   - Identity comes from the costume, hair, beard and hat.

@@ -67,3 +67,19 @@ All are vector (SVG) so they stay sharp at any size and can be re-coloured or re
 | Icon badges | D | Round white badge with an icon (lightbulb) |
 
 **The reusable recipe for a new peg-doll:** copy `boerSVG()`, then change the hat path, body fill/pattern, beard/hair and skin tone. Keep the head circle (r = 66 in a 220×330 viewBox), the body bell path, the outline colour `#26190f` and the 4.5 px stroke.
+
+## 4. Peg-doll v2 (matched to the 16:9 long-form reference at full resolution)
+
+Use `workerSVG`, `frenchEngineerSVG` and `usEngineerSVG` as templates (`peg2()` in `engine/src/characters.js`).
+
+- **Head:** a big, round, pale head (`#f6e2cd`, almost flat, a faint highlight) that flows into a bell body. The **collar wraps up the sides in a U**, so the face reads as a round ball with a chin. A straight collar line makes it look like a pill, so never use one.
+- **Face:** two **tiny black dot eyes, set low and wide** (at about 26 % and 74 % of the width, 58 % down the head). A tiny mouth: a short line, a small smile, or an "o". No nose, no cheeks. Brows appear only for emotion.
+- **Hair:** painterly hair *framing* the face (a top cap and the sides), or wigs, caps and hats on top.
+- **Costume:** painterly fabric with soft folds and buttons; shading falls darker on the right side; a faint grain.
+- **Outline:** thin warm brown (`#5b4331`) around the whole silhouette.
+- **STICK ARMS:** thin black curved strokes about 1.7 % of the figure height, drawn on canvas (`stickArms`).
+  - At rest they hug the body sides like `( )`.
+  - Poses: `up`, `wave`, or `hold` (reaching to a target).
+  - Hands are just the stroke ends; props (`shovel`, muskets, signs, scrolls) attach there.
+- **Miniatures:** on maps, use figures at 5–8 % of frame height in dense, overlapping crowds, sorted back-to-front, each with a contact shadow. Spawn them staggered with pops, and loop small actions (digging).
+- **Death/defeat:** swap to the ✕-eyes variant and tip the figure over (−83°) with a small overshoot.

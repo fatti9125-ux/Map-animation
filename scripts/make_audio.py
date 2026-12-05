@@ -104,11 +104,46 @@ def pad(dur):
     return 0.035 * y / np.abs(y).max()
 
 
+def music(dur, bpm=92):
+    """Soft procedural bed (long-form reference has continuous music): Am-F-C-G plucked arpeggio + bass."""
+    n = int(dur * SR)
+    out = np.zeros(n)
+    beat = 60 / bpm
+    chords = [[57, 60, 64, 69], [53, 57, 60, 65], [48, 52, 55, 60], [55, 59, 62, 67]]
+    midi = lambda m: 440 * 2 ** ((m - 69) / 12)
+    step = beat / 2
+    i = 0
+    t = 0.0
+    while t < dur:
+        ch = chords[int(t / (beat * 4)) % 4]
+        note = ch[[0, 2, 1, 3, 2, 1, 3, 2][i % 8]] + 12
+        f = midi(note)
+        m = int(0.9 * SR)
+        tt = np.arange(m) / SR
+        pl = (np.sin(2 * np.pi * f * tt) + 0.35 * np.sin(4 * np.pi * f * tt) + 0.12 * np.sin(6 * np.pi * f * tt)) * np.exp(-tt * 5.5)
+        s0 = int(t * SR)
+        e = min(n, s0 + m)
+        out[s0:e] += 0.05 * pl[: e - s0]
+        if i % 8 == 0:
+            fb = midi(ch[0] - 12)
+            mb = int(beat * 4 * SR)
+            tb = np.arange(mb) / SR
+            bass = np.sin(2 * np.pi * fb * tb) * np.minimum(1, tb / 0.02) * np.exp(-tb * 0.9)
+            eb = min(n, s0 + mb)
+            out[s0:eb] += 0.07 * bass[: eb - s0]
+        t += step
+        i += 1
+    tt = np.arange(n) / SR
+    return out * np.minimum(1, tt / 1.5) * np.minimum(1, (dur - tt) / 2.0)
+
+
 def main():
     base = sys.argv[1]
     meta = json.load(open(base + '.sfx.json'))
     dur = meta['duration']
     mix = pad(dur)
+    if meta.get('music'):
+        mix += music(dur)
     # deliberate silence right before the first time-jump wipe (genre trick)
     t = np.arange(len(mix)) / SR
     gap = meta.get('silence', 12.0)

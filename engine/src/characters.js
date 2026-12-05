@@ -216,6 +216,11 @@ export async function buildKit() {
     boer: boerSVG('neutral'), boerAngry: boerSVG('angry'),
     wagon: wagonSVG(), mesa: mesaSVG(), uj: unionJackSVG(), lsoFlag: lesothoFlagSVG(),
     gloveOpen: gloveSVG('open'), gloveShake: gloveSVG('shake'), bulb: bulbSVG(),
+    w1: workerSVG('#f6e2cd'), w2: workerSVG('#c99a72', 'neutral', '#4b5a6a'), w3: workerSVG('#8a5a3c', 'neutral', '#7a3b2e'),
+    w4: workerSVG('#e8c4a0', 'smile', '#5a6b45'), w1d: workerSVG('#f6e2cd', 'dead'), w2d: workerSVG('#c99a72', 'dead', '#4b5a6a'), w3d: workerSVG('#8a5a3c', 'dead', '#7a3b2e'),
+    fr: frenchEngineerSVG('neutral'), frSmile: frenchEngineerSVG('smile'), frWorried: frenchEngineerSVG('worried'),
+    us: usEngineerSVG('neutral'), usSmile: usEngineerSVG('smile'), usHappy: usEngineerSVG('happy'),
+    flagFr: flagSVG.fr, flagUs: flagSVG.us, flagPa: flagSVG.pa, flagCo: flagSVG.co, ship: shipSVG,
   };
   await Promise.all(Object.entries(jobs).map(async ([k, s]) => { kit[k] = await svgImage(s); }));
   return kit;
@@ -349,3 +354,152 @@ export function starBurst(ctx, x, y, r, u) {
   }
   ctx.restore();
 }
+
+// =============================================================================================
+// PEG-DOLL v2 — matched to the long-form reference at full resolution:
+// big round pale head flowing into a bell body, tiny black dot eyes set LOW and WIDE, tiny mouth,
+// no nose/cheeks, painterly hair framing the face, painterly costume, thin brown outline, and
+// STICK ARMS: thin black curved strokes drawn on canvas (so they can hold props and animate).
+// SVG viewBox: 0 -70 200 370  (feet at y=296). Use pegPt() to map viewBox points to screen.
+// =============================================================================================
+const SIL2 = 'M20 118 C20 52 58 24 100 24 C142 24 180 52 180 118 C180 158 178 184 183 222 C188 258 191 281 179 292 Q100 303 21 292 C9 281 12 258 17 222 C22 184 20 158 20 118 Z';
+const OUT2 = '#5b4331';
+
+function face2(expr) {
+  const ey = 128, ex = [74, 126];
+  let eyes = ex.map((x) => `<ellipse cx="${x}" cy="${ey}" rx="6" ry="6.8" fill="#15100c"/>`).join('');
+  let brows = '';
+  let mouth = `<path d="M95 147 h10" stroke="#3b2a20" stroke-width="2.6" stroke-linecap="round"/>`;
+  if (expr === 'smile') mouth = `<path d="M93 145 q7 6 14 0" fill="none" stroke="#3b2a20" stroke-width="2.6" stroke-linecap="round"/>`;
+  if (expr === 'happy') { mouth = `<path d="M91 143 q9 10 18 0 z" fill="#3b2a20"/>`; }
+  if (expr === 'worried') { brows = `<path d="M62 112 l14 -4 M138 112 l-14 -4" stroke="#3b2a20" stroke-width="3.2" stroke-linecap="round"/>`; mouth = `<ellipse cx="100" cy="148" rx="3.6" ry="4.4" fill="#3b2a20"/>`; }
+  if (expr === 'angry') { brows = `<path d="M61 108 l16 6 M139 108 l-16 6" stroke="#3b2a20" stroke-width="3.6" stroke-linecap="round"/>`; mouth = `<path d="M94 149 q6 -4 12 0" fill="none" stroke="#3b2a20" stroke-width="2.6" stroke-linecap="round"/>`; }
+  if (expr === 'dead') { eyes = ex.map((x) => `<path d="M${x - 6} ${ey - 6} l12 12 M${x + 6} ${ey - 6} l-12 12" stroke="#15100c" stroke-width="3" stroke-linecap="round"/>`).join(''); }
+  return eyes + brows + mouth;
+}
+
+function peg2({ skin = '#f6e2cd', hair = '', outfit = '', front = '', hat = '', expr = 'neutral' }) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -70 200 370" width="400" height="740">
+  <defs>
+    <clipPath id="sil"><path d="${SIL2}"/></clipPath>
+    <radialGradient id="skin" cx="0.42" cy="0.3" r="0.75"><stop offset="0" stop-color="#fffaf3" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="side" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.10"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a1608" stop-opacity="0.22"/></linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.15  0 0 0 0.13 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+  </defs>
+  <g clip-path="url(#sil)">
+    <rect x="0" y="0" width="200" height="300" fill="${skin}"/>
+    <rect x="0" y="0" width="200" height="170" fill="url(#skin)"/>
+    ${outfit}
+    ${hair}
+    <path d="M30 150 Q100 214 170 150" fill="none" stroke="#2a1608" stroke-width="8" opacity="0.14" filter="url(#soft)"/>
+    <rect x="0" y="0" width="200" height="300" fill="url(#side)"/>
+    <rect x="0" y="160" width="200" height="140" fill="#fff" filter="url(#grain)"/>
+  </g>
+  ${front}
+  ${face2(expr)}
+  <path d="${SIL2}" fill="none" stroke="${OUT2}" stroke-width="2.6"/>
+  ${hat}
+  </svg>`;
+}
+
+const COLLAR = 'M0 300 L0 146 L24 146 Q100 214 176 146 L200 146 L200 300 Z';
+const fabric = (y0, c, c2) => `<path d="${COLLAR}" fill="${c}"/><path d="M40 ${y0 + 10} Q34 240 46 300 M160 ${y0 + 10} Q166 240 154 300 M100 ${y0 + 40} Q96 250 102 300" stroke="${c2}" stroke-width="3" fill="none" opacity="0.35"/><path d="M24 146 Q100 214 176 146" fill="none" stroke="#2a1608" stroke-width="3" opacity="0.25"/>`;
+
+// Canal worker: flat cap, rolled white shirt, braces, work trousers. skin variants.
+export function workerSVG(skin = '#f6e2cd', expr = 'neutral', capC = '#6b5a45') {
+  const outfit = `${fabric(166, '#efe9dc', '#b9ad95')}
+    <path d="M0 238 L200 238 L200 300 L0 300 Z" fill="#7a5c3e"/>
+    <path d="M50 166 L62 300 M150 166 L138 300" stroke="#4a3524" stroke-width="7"/>
+    <path d="M90 186 L100 200 L110 186" fill="none" stroke="#b9ad95" stroke-width="2.4"/>`;
+  const hair = `<path d="M18 120 Q16 60 60 44 Q100 34 140 44 Q184 60 182 120 Q176 100 162 96 Q160 74 138 70 Q100 64 62 70 Q40 74 38 96 Q24 100 18 120 Z" fill="#3a2a1e"/>`;
+  const hat = `<path d="M26 66 Q30 22 100 20 Q170 22 174 66 Q100 52 26 66 Z" fill="${capC}" stroke="${OUT2}" stroke-width="2.4"/>
+    <path d="M100 66 Q150 58 186 74 Q186 82 168 82 Q130 74 100 76 Z" fill="${capC}" stroke="${OUT2}" stroke-width="2.4"/>
+    <path d="M60 34 Q90 26 120 30" stroke="#fff" stroke-width="3" opacity="0.25" fill="none"/>`;
+  return peg2({ skin, outfit, hair, hat, expr });
+}
+
+// French engineer: tall top hat, grey mutton-chops + moustache, black frock coat, white cravat.
+export function frenchEngineerSVG(expr = 'neutral') {
+  const outfit = `${fabric(166, '#2b2b33', '#55556a')}
+    <path d="M76 176 L100 224 L124 176 Q100 190 76 176 Z" fill="#f4f1ea"/>
+    <path d="M88 182 Q100 196 112 182 Q108 210 100 212 Q92 210 88 182 Z" fill="#fff" stroke="#c8c0b0" stroke-width="1.5"/>
+    ${[226, 250, 274].map((y) => `<circle cx="100" cy="${y}" r="3.4" fill="#c9a24a"/>`).join('')}`;
+  const hair = `<path d="M20 100 Q16 150 40 168 Q50 150 46 120 Q40 100 32 92 Z M180 100 Q184 150 160 168 Q150 150 154 120 Q160 100 168 92 Z" fill="#cfcac2"/>`;
+  const front = `<path d="M76 140 Q88 132 100 138 Q112 132 124 140 Q120 152 106 146 Q100 150 94 146 Q80 152 76 140 Z" fill="#d9d4cc" stroke="#9a9286" stroke-width="1.6"/>`;
+  const hat = `<path d="M44 46 Q100 58 156 46 L166 54 Q100 70 34 54 Z" fill="#1d1d22" stroke="${OUT2}" stroke-width="2.4"/>
+    <path d="M58 48 L64 -44 Q100 -52 136 -44 L142 48 Q100 56 58 48 Z" fill="#232329" stroke="${OUT2}" stroke-width="2.4"/>
+    <path d="M60 30 Q100 38 140 30 L141 40 Q100 48 59 40 Z" fill="#5a2a2a"/>
+    <path d="M74 -36 L76 26" stroke="#fff" stroke-width="5" opacity="0.12"/>`;
+  return peg2({ outfit, hair, front, hat, expr });
+}
+
+// American engineer: brown bowler, moustache, waistcoat over shirt sleeves.
+export function usEngineerSVG(expr = 'neutral') {
+  const outfit = `${fabric(166, '#f1ece2', '#bcb29c')}
+    <path d="M40 160 Q70 186 100 206 Q130 186 160 160 L162 300 L38 300 Z" fill="#6b4a2e"/>
+    <path d="M100 206 L100 300" stroke="#4a311d" stroke-width="2"/>
+    ${[214, 236, 258].map((y) => `<circle cx="100" cy="${y}" r="3" fill="#d8b860"/>`).join('')}
+    <path d="M93 184 L100 198 L107 184 Z" fill="#8b1e22"/>`;
+  const hair = `<path d="M18 124 Q16 62 58 48 L60 88 Q38 92 34 112 Q24 114 18 124 Z M182 124 Q184 62 142 48 L140 88 Q162 92 166 112 Q176 114 182 124 Z" fill="#6a4426"/>`;
+  const front = `<path d="M80 139 Q92 132 100 137 Q108 132 120 139 Q116 147 104 143 L100 145 L96 143 Q84 147 80 139 Z" fill="#6a4426"/>`;
+  const hat = `<path d="M30 58 Q100 72 170 58 Q174 66 160 70 Q100 82 40 70 Q26 66 30 58 Z" fill="#5b3d24" stroke="${OUT2}" stroke-width="2.4"/>
+    <path d="M48 60 Q48 4 100 2 Q152 4 152 60 Q100 70 48 60 Z" fill="#6e4a2c" stroke="${OUT2}" stroke-width="2.4"/>
+    <path d="M50 50 Q100 60 150 50 L151 58 Q100 68 49 58 Z" fill="#3a2617"/>
+    <path d="M66 22 Q80 10 98 8" stroke="#fff" stroke-width="4" opacity="0.2" fill="none"/>`;
+  return peg2({ outfit, hair, front, hat, expr });
+}
+
+// map viewBox point (0..200, -70..300) of a peg sprite drawn bottom-anchored at (x, yb) with height h
+export function pegPt(x, yb, h, px, py) {
+  const k = h / 370;
+  return [x + (px - 100) * k, yb - (296 - py) * k];
+}
+
+// STICK ARMS (reference style): thin black curved strokes. pose: 'rest' | 'up' | 'hold' (to target) | 'wave'
+export function stickArms(ctx, x, yb, h, { left = 'rest', right = 'rest', lt = null, rt = null, t = 0, alpha = 1, flip = false } = {}) {
+  if (alpha <= 0) return;
+  const k = h / 370, w = Math.max(1.4, h * 0.017);
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.strokeStyle = '#17120e'; ctx.lineWidth = w; ctx.lineCap = 'round';
+  for (const side of [-1, 1]) {
+    const pose = side < 0 ? left : right;
+    const tgt = side < 0 ? lt : rt;
+    const sx = 100 + side * 70, sy = 184;
+    const S = pegPt(x, yb, h, sx, sy);
+    let C, E;
+    if (pose === 'rest') { C = pegPt(x, yb, h, 100 + side * 82, 228); E = pegPt(x, yb, h, 100 + side * 72, 262); }
+    else if (pose === 'up') { C = pegPt(x, yb, h, 100 + side * 98, 150); E = pegPt(x, yb, h, 100 + side * 96, 92 + Math.sin(t * 9 + side) * 6); }
+    else if (pose === 'wave') { const a = Math.sin(t * 10) * 14; C = pegPt(x, yb, h, 100 + side * 100, 170); E = pegPt(x, yb, h, 100 + side * (104 + a * 0.3), 110 + a); }
+    else { E = tgt; C = [(S[0] + E[0]) / 2 + side * 12 * k, (S[1] + E[1]) / 2 + 22 * k]; }
+    ctx.beginPath(); ctx.moveTo(...S); ctx.quadraticCurveTo(...C, ...E); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// simple props drawn on canvas at map scale
+export function shovel(ctx, hx, hy, len, ang, alpha = 1) {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(hx, hy); ctx.rotate(ang);
+  ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = Math.max(1.5, len * 0.06); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -len * 0.35); ctx.lineTo(0, len * 0.65); ctx.stroke();
+  ctx.fillStyle = '#9aa1a8'; ctx.strokeStyle = '#3a3a3a'; ctx.lineWidth = Math.max(1, len * 0.03);
+  ctx.beginPath(); ctx.moveTo(-len * 0.12, len * 0.62); ctx.lineTo(len * 0.12, len * 0.62); ctx.lineTo(len * 0.09, len * 0.86); ctx.quadraticCurveTo(0, len * 0.95, -len * 0.09, len * 0.86); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+// ---------- extra flags + ship ----------
+export const flagSVG = {
+  fr: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60" width="450" height="300"><rect width="30" height="60" fill="#002395"/><rect x="30" width="30" height="60" fill="#fff"/><rect x="60" width="30" height="60" fill="#ED2939"/></svg>`,
+  us: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 95 50" width="475" height="250">${Array.from({ length: 13 }, (_, i) => `<rect y="${i * 50 / 13}" width="95" height="${50 / 13 + 0.2}" fill="${i % 2 ? '#fff' : '#B22234'}"/>`).join('')}<rect width="38" height="27" fill="#3C3B6E"/>${Array.from({ length: 20 }, (_, i) => `<circle cx="${4 + (i % 5) * 7.5 + (Math.floor(i / 5) % 2) * 3.5}" cy="${3.5 + Math.floor(i / 5) * 6.5}" r="1.3" fill="#fff"/>`).join('')}</svg>`,
+  pa: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60" width="450" height="300"><rect width="90" height="60" fill="#fff"/><rect x="45" width="45" height="30" fill="#DA121A"/><rect y="30" width="45" height="30" fill="#072357"/><path d="M22.5 7 l3.2 9.6 h10.1 l-8.2 6 3.1 9.6 -8.2 -6 -8.2 6 3.1 -9.6 -8.2 -6 h10.1z" fill="#072357"/><path d="M67.5 37 l3.2 9.6 h10.1 l-8.2 6 3.1 9.6 -8.2 -6 -8.2 6 3.1 -9.6 -8.2 -6 h10.1z" fill="#DA121A" transform="translate(0 -1)"/></svg>`,
+  co: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60" width="450" height="300"><rect width="90" height="30" fill="#FCD116"/><rect y="30" width="90" height="15" fill="#003893"/><rect y="45" width="90" height="15" fill="#CE1126"/></svg>`,
+};
+export const shipSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 110" width="440" height="220">
+  <g stroke="#2a1d14" stroke-width="3" stroke-linejoin="round">
+  <path d="M6 70 L214 70 L196 100 Q110 108 24 100 Z" fill="#2b2f3a"/>
+  <path d="M10 70 L210 70 L206 78 L14 78 Z" fill="#b8332c"/>
+  <rect x="60" y="44" width="96" height="26" rx="3" fill="#f1ede4"/>
+  <rect x="80" y="30" width="56" height="16" rx="3" fill="#f1ede4"/>
+  ${[70, 88, 106, 124, 142].map((x) => `<rect x="${x}" y="52" width="8" height="8" fill="#5c7891" stroke-width="1.5"/>`).join('')}
+  <path d="M146 30 L150 6 L168 6 L166 30 Z" fill="#d9a43a"/><path d="M149 12 L167 12" stroke-width="5"/>
+  </g></svg>`;
