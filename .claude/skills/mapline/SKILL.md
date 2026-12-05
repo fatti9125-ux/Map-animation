@@ -47,6 +47,27 @@ Use this path when the user hands you a VO audio file.
 
    This mixes the VO (from `vo` in the scene object) over the music bed + SFX and loudnorms to −14 LUFS.
 
+## Shot-based episodes (preferred for long-form; see `engine/samples/anthrax.js`)
+
+- **Edit the VO first.**
+
+  ```bash
+  python3 scripts/edit_vo.py data/vo/X.json data/vo/X.mp3 data/vo/X_edit
+  ```
+
+  It cuts channel branding, "Act one…" headings and outros, keeps a 0.45 s pause at each cut, and shifts the word timestamps to match. **Never add act/part heading cards or another channel's branding.**
+- **Build a shot list.** `shot(cue('k', 'phrase', fallback), fmt, spec)`, where `fmt` is `map` | `set` | `doc` | `card` | `info`. Target **≥ 1 new shot per sentence, a new format every 5–10 s, and no composition longer than 6–8 s.**
+
+  Measure the result with ffmpeg `select='gt(scene,0.06)'`; the reference has 4 changes per 10 s.
+- **Formats:**
+  - map (sat / relief with hold→snap camera, line wipes on style change);
+  - illustrated 2.5D **sets** (`engine/src/sets.js`: railNight, wagonIn, office, lab, desert, deck, street{ghost}, clinic, warehouse, space, pitNight, usOffice — cached background, depth-of-field, slow push);
+  - **doc** on a desk (paper + title + stamp / highlighter / signature);
+  - **card** (satellite polaroid, quote over a set);
+  - **info** (grid infographics, cross-sections).
+- **Text never overlaps and is never covered.** Queue all text (`title`, `sub`, `num`, `stampQ`, `speech`) and draw it LAST with `halo: true`. Put it in lanes: the top band (0.1–0.3 H) or the bottom band (> 0.75 H). A soft dark scrim is drawn behind any used lane. Keep characters and props out of the lanes; check every still for collisions.
+- **People always have stick arms.** Use `actor()` (big, with a prop in hand) or `crowd()` (depth rows, smaller and higher at the back, contact shadows, arms on everyone, some holding props). Never draw bare sprites for people.
+
 ## Workflow
 
 1. **Script (VO first).** 30–60 s for a short and 165–200 wpm. Use the hook → gap → setup → chronological body → twist → callback/payoff shape. End without a CTA, on a held payoff that loops. Check every fact.

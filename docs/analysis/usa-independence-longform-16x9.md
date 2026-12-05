@@ -170,3 +170,32 @@ Personified countries: Britain (red shape, big eyes, glove arm, crown, grin or a
 8. A **2.5D set layer**: background image, parallax sprite layers, foreground crowd.
 9. **Multi-region eyes** and **arms** helpers; **flag spawns**.
 10. A **music bed** in `make_audio.py`, plus per-effect SFX (sparkle, thump, whoosh) attached to these events.
+
+---
+
+## 10. Format census and change rate (second pass)
+
+Measured with ffmpeg scene scores (threshold 0.06) on the reference vs. our first 5-minute cut:
+
+| | Reference | Our first cut |
+|---|---|---|
+| Significant visual changes | **4.0 per 10 s** | 0.2 per 10 s |
+| Median gap between changes | **0.7 s** | 30 s |
+| Longest stretch without a change | 18 s | 120 s |
+
+Formats by share of runtime in the reference (from the 1-fps sheets):
+
+| Format | ≈ share | Examples |
+|---|---|---|
+| Satellite map | 25 % | colonies fill, pins, night mob |
+| Parchment / relief map | 35 % | wars, territories, rulers, troop sprites |
+| **2.5D sets with peg-doll actors** | 25 % | shop, tavern, snowy street, harbour, village green, plantation. Wide shots + over-the-shoulder close-ups |
+| Document / prop macro | 8 % | acts with titles, tax list with strike-throughs, Declaration with highlighter |
+| Photo / painting card over a defocused set | 2 % | engraving card |
+| Title / quote over a set | 3 % | "Boston Tea Party", "The shot heard round the world." |
+| Dip to black | 1 % | chapter break |
+
+Rules we take from this:
+- **Never hold one composition for more than about 6–8 s.** Every sentence gets at least one new shot, and every named thing gets its own beat.
+- **Alternate formats about every 5–10 s:** map → set → document → map → card…
+- Text is diegetic and sits in clear areas, usually the top band over sky or a wall, never on faces or props.

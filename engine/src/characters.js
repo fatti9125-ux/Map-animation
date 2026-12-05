@@ -2,7 +2,7 @@
 // Style rules (see docs/CHARACTER_STYLE.md): peg-doll bodies, huge round heads, dot eyes,
 // thin dark outline, soft cel shading, contact shadow; places/flags become characters via
 // googly eyes + rubber-hose arms with white cartoon gloves.
-import { svgImage, clamp, lerp, ease } from './core.js';
+import { svgImage, clamp, lerp, ease, rand, sprite, contactShadow } from './core.js';
 
 const OUT = '#26190f';
 
@@ -226,6 +226,8 @@ export async function buildKit() {
     woman: womanSVG(), womanSmile: womanSVG('smile'), womanSick: womanSVG('worried'),
     doctor: doctorSVG(), doctorWorried: doctorSVG('worried'),
     v0: villagerSVG('neutral', 0), v1: villagerSVG('neutral', 1), v0s: villagerSVG('smile', 0), v1s: villagerSVG('smile', 1), v0w: villagerSVG('worried', 0), v1w: villagerSVG('worried', 1),
+    hazmat: hazmatSVG(), official: officialSVG(), officialWorried: officialSVG('worried'), officialGrey: officialSVG('neutral', '#9a958c'),
+    kid0: kidSVG('smile', 0), kid1: kidSVG('smile', 1), kid2: kidSVG('neutral', 2),
     loco: propSVG.loco, wagon: propSVG.wagon, canister: propSVG.canister, lab: propSVG.lab, house: propSVG.house, spysat: propSVG.satellite,
   };
   await Promise.all(Object.entries(jobs).map(async ([k, s]) => { kit[k] = await svgImage(s); }));
@@ -647,3 +649,66 @@ export const propSVG = {
     <rect x="76" y="30" width="48" height="40" rx="4" fill="#d8b860"/><rect x="6" y="38" width="62" height="24" fill="#2a4c8a"/><rect x="132" y="38" width="62" height="24" fill="#2a4c8a"/>
     ${[22, 38, 52].map((x) => `<path d="M${x} 38 v24 M${x + 126} 38 v24" stroke-width="1.5"/>`).join('')}<path d="M68 50 h8 M124 50 h8"/><circle cx="100" cy="76" r="8" fill="#9aa1a8"/></g></svg>`,
 };
+
+// ---------- more cast ----------
+export function hazmatSVG(expr = 'neutral') {
+  const outfit = `${fabric(140, '#f4f2e6', '#cfcab4')}<rect x="0" y="236" width="200" height="14" fill="#f2c230"/>`;
+  const front = `<path d="M28 96 Q100 70 172 96 L168 168 Q100 196 32 168 Z" fill="#9fd3e6" opacity="0.55" stroke="#6b7f86" stroke-width="3"/>
+    <path d="M44 102 Q70 92 90 92" stroke="#fff" stroke-width="5" opacity="0.6" fill="none"/><circle cx="66" cy="182" r="12" fill="#3a3a3a"/><circle cx="134" cy="182" r="12" fill="#3a3a3a"/>`;
+  const hat = `<path d="M22 112 Q20 30 100 24 Q180 30 178 112" fill="none" stroke="#e8e4d4" stroke-width="10"/>`;
+  return peg2({ outfit, front, hat, expr, skin: '#f6e2cd' });
+}
+export function officialSVG(expr = 'neutral', hair = '#3a2a1e') {
+  const outfit = `${fabric(166, '#2f3440', '#1f232c')}
+    <path d="M78 172 L100 222 L122 172 Q100 188 78 172 Z" fill="#f4f1ea"/><path d="M96 184 L104 184 L106 230 L100 238 L94 230 Z" fill="#8b1e22"/>`;
+  const h = `<path d="M18 122 Q16 56 62 42 Q100 34 138 42 Q184 56 182 122 Q176 98 162 94 Q156 66 100 64 Q44 66 38 94 Q24 98 18 122 Z" fill="${hair}"/>`;
+  return peg2({ outfit, hair: h, expr });
+}
+export function kidSVG(expr = 'smile', variant = 0) {
+  const outfit = fabric(166, ['#c9473b', '#3b7fc9', '#e2b13a'][variant % 3], '#00000030');
+  const hair = `<path d="M18 120 Q16 50 100 36 Q184 50 182 120 Q170 90 150 84 Q120 70 100 74 Q80 70 50 84 Q30 90 18 120 Z" fill="${['#5a3a22', '#2a1d14', '#8a5a2a'][variant % 3]}"/>`;
+  return peg2({ outfit, hair, expr });
+}
+
+// ---------- hand-held props (canvas) ----------
+export function prop(ctx, kind, x, y, s, rot = 0, alpha = 1) {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 2;
+  if (kind === 'jar') { ctx.fillStyle = 'rgba(190,235,245,0.85)'; ctx.beginPath(); ctx.roundRect(-9, -26, 18, 28, 4); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#6b6b6b'; ctx.fillRect(-10, -31, 20, 6); ctx.strokeRect(-10, -31, 20, 6); ctx.fillStyle = 'rgba(120,170,90,0.8)'; ctx.fillRect(-7, -10, 14, 10); }
+  else if (kind === 'syringe') { ctx.fillStyle = '#e9f4f7'; ctx.fillRect(-4, -22, 8, 26); ctx.strokeRect(-4, -22, 8, 26); ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, 16); ctx.stroke(); ctx.fillStyle = '#7fd0ff'; ctx.fillRect(-3, -8, 6, 11); ctx.beginPath(); ctx.moveTo(-8, -24); ctx.lineTo(8, -24); ctx.stroke(); }
+  else if (kind === 'clipboard') { ctx.fillStyle = '#8a5a2e'; ctx.fillRect(-16, -22, 32, 42); ctx.strokeRect(-16, -22, 32, 42); ctx.fillStyle = '#f4f1ea'; ctx.fillRect(-12, -16, 24, 32); ctx.strokeStyle = '#999'; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(-9, -10 + i * 6); ctx.lineTo(9, -10 + i * 6); ctx.stroke(); } ctx.fillStyle = '#9aa1a8'; ctx.fillRect(-6, -25, 12, 6); }
+  else if (kind === 'suitcase') { ctx.fillStyle = '#5a3a22'; ctx.beginPath(); ctx.roundRect(-22, -14, 44, 30, 4); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-8, -14); ctx.lineTo(-8, -20); ctx.lineTo(8, -20); ctx.lineTo(8, -14); ctx.stroke(); ctx.fillStyle = '#c9a24a'; ctx.fillRect(-14, -2, 6, 4); ctx.fillRect(8, -2, 6, 4); }
+  else if (kind === 'magnifier') { ctx.lineWidth = 4; ctx.strokeStyle = '#2a2a2a'; ctx.beginPath(); ctx.moveTo(10, 10); ctx.lineTo(24, 24); ctx.stroke(); ctx.fillStyle = 'rgba(200,235,255,0.6)'; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  else if (kind === 'rifle') { ctx.strokeStyle = '#4a3220'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-6, 26); ctx.lineTo(4, -10); ctx.stroke(); ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(4, -10); ctx.lineTo(10, -40); ctx.stroke(); }
+  else if (kind === 'pen') { ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10, -22); ctx.stroke(); }
+  else if (kind === 'bleach') { ctx.fillStyle = '#f2f2ee'; ctx.beginPath(); ctx.roundRect(-12, -26, 24, 34, 5); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3a7bd5'; ctx.fillRect(-12, -14, 24, 10); ctx.fillStyle = '#2a2a2a'; ctx.fillRect(-4, -32, 8, 7); }
+  ctx.restore();
+}
+
+// ---------- crowd in depth rows (reference: overlapping rows, back smaller/higher, arms on everyone) ----------
+// people: array of sprite images; returns nothing. opts: rows, x0,x1 (screen), yBack,yFront, hBack,hFront, t, t0 (stagger), hold: optional prop kind
+export function crowd(ctx, people, { rows = 3, perRow = 6, x0, x1, yBack, yFront, hBack, hFront, t = 0, t0 = 0, stagger = 0.04, hold = null, seed = 1, alpha = 1, wave = false } = {}) {
+  const list = [];
+  for (let r = 0; r < rows; r++) {
+    const f = rows === 1 ? 1 : r / (rows - 1), y = lerp(yBack, yFront, f), h = lerp(hBack, hFront, f);
+    const n = perRow + (r % 2 ? -1 : 0);
+    for (let i = 0; i < n; i++) {
+      const x = lerp(x0, x1, (i + 0.5 + (r % 2) * 0.5) / (perRow + 0.5)) + (rand(seed + r * 13 + i) - 0.5) * h * 0.25;
+      list.push({ x, y: y + (rand(seed + i * 7 + r) - 0.5) * h * 0.06, h, img: people[(i * 3 + r * 5 + seed) % people.length], k: r * 31 + i });
+    }
+  }
+  list.sort((a, b) => a.y - b.y);
+  list.forEach((p, idx) => {
+    const s = t < t0 + idx * stagger ? 0 : Math.min(1, (t - t0 - idx * stagger) / 0.2);
+    if (s <= 0) return;
+    const sc = s < 1 ? 1 + Math.sin(s * Math.PI) * 0.12 : 1;
+    ctx.save(); ctx.globalAlpha = alpha;
+    contactShadow(ctx, p.x, p.y, p.h * 0.6, 0.4);
+    ctx.translate(p.x, p.y); ctx.scale(s * sc, s * sc); ctx.translate(-p.x, -p.y);
+    sprite(ctx, p.img, p.x, p.y, p.h, { shadow: false });
+    const hand = pegPt(p.x, p.y, p.h, 188, 196);
+    if (hold && p.k % 3 === 0) { stickArms(ctx, p.x, p.y, p.h, { right: 'hold', rt: hand }); prop(ctx, hold, hand[0], hand[1], p.h / 140); }
+    else stickArms(ctx, p.x, p.y, p.h, { right: wave && p.k % 4 === 1 ? 'wave' : 'rest', t: t + p.k });
+    ctx.restore();
+  });
+}

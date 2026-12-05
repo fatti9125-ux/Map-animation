@@ -73,7 +73,9 @@ def grade_eox(img):
 
 
 def grade_relief(img):
-    return img.convert("L")
+    a = np.asarray(img.convert("L")).copy()
+    a[a < 12] = 178  # no-data (lakes / voids) -> flat mid tone instead of black blotches
+    return Image.fromarray(a)
 
 
 def fetch(job):

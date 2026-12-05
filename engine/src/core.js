@@ -220,7 +220,7 @@ export function textFx(ctx, str, x, y, o = {}) {
   const {
     font = '700 60px "Playfair Display"', color = '#fff', t = 1e9, t0 = 0, per = 1 / FPS,
     align = 'center', glow = null, glowBlur = 22, stroke = null, strokeW = 6, shadow = true,
-    alpha = 1, rot = 0, scale = 1, curve = 0, out = null,
+    alpha = 1, rot = 0, scale = 1, curve = 0, out = null, halo = false,
   } = o;
   ctx.save();
   ctx.font = font;
@@ -244,6 +244,10 @@ export function textFx(ctx, str, x, y, o = {}) {
     ctx.scale(s, s);
     ctx.globalAlpha = alpha * u;
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    if (halo) { // dark soft halo so text always reads on any background
+      ctx.save(); ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(8,10,14,0.55)'; ctx.lineWidth = parseFloat(font.match(/(\d+(\.\d+)?)px/)[1]) * 0.22;
+      ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 18; ctx.strokeText(c, 0, 0); ctx.restore();
+    }
     if (shadow) { ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4; }
     if (stroke) { ctx.lineJoin = 'round'; ctx.strokeStyle = stroke; ctx.lineWidth = strokeW; ctx.strokeText(c, 0, 0); }
     if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = glowBlur; ctx.shadowOffsetY = 0; ctx.fillStyle = color; ctx.fillText(c, 0, 0); }
