@@ -7,6 +7,46 @@ description: Make map-storytelling explainer videos (vertical 9:16 shorts or 16:
 
 The engine lives in this repo: `engine/src/core.js` (camera, tiles, fills, text, transitions), `engine/src/characters.js` (peg-dolls, googly eyes, glove arms, props), `engine/samples/*.js` (one file per video), `scripts/` (data, render, audio). The reference study is in `docs/STYLE_GUIDE.md`, `docs/CHARACTER_STYLE.md` and `docs/analysis/`. Read the relevant doc before changing style; **the numbers below were measured frame by frame and override intuition.**
 
+## Voice-over-driven episodes (long-form, e.g. `engine/samples/vozrozhdeniya.js`)
+
+Use this path when the user hands you a VO audio file.
+
+1. **Transcribe with word timestamps.** The model downloads from Hugging Face, so the environment must allow `huggingface.co`, `us.aws.cdn.hf.co`, `cdn-lfs.hf.co` and `cas-server.xethub.hf.co`.
+
+   ```bash
+   pip install --break-system-packages faster-whisper
+   ```
+
+   ```bash
+   HF_HUB_DISABLE_XET=1 python3 scripts/transcribe.py VO.mp3 data/vo/NAME.json small.en
+   ```
+
+   The script decodes the audio with ffmpeg and writes `words` + `segments`.
+2. **Read the transcript** and split it into acts and beats. Pick the render range at a sentence boundary (e.g. the first 5 min ends where a sentence ends).
+3. **Cue sheet.** In the scene, load the JSON and resolve every cue with `at('exact phrase', fallbackSeconds)`. It searches forward from the previous cue, so list cues in story order. Check them all with:
+
+   ```bash
+   node scripts/render.mjs --sample NAME --cues
+   ```
+
+4. **Camera.** Build `KEYS` with the helpers:
+   - `shot(t, lon, lat, z, dur)` — hold, then a snap or glide that starts on the word;
+   - `drift(t, dz)` — a slow push between shots.
+
+   To follow a moving object (a train or ship), add linear keys along its path (`llAlong`).
+5. **Stages.**
+   - `wipes` = `[[t, 'sat'|'relief']]` line wipes between eras.
+   - `cards` = full-screen title or act cards (dark radial background, yellow "ACT ONE" + serif title).
+   - A historic coastline can be restored on satellite (e.g. the 1960 Aral Sea over today's dry bed) with a fill whose level animates.
+6. **No subtitles** when a real VO exists; text is diegetic only. Put year rulers in a late pass so fills never tint them.
+7. **Render at 1280×720** for multi-minute episodes. It takes about 1 s per frame per worker, with 4 workers. Audio:
+
+   ```bash
+   python3 scripts/make_audio.py out/NAME
+   ```
+
+   This mixes the VO (from `vo` in the scene object) over the music bed + SFX and loudnorms to −14 LUFS.
+
 ## Workflow
 
 1. **Script (VO first).** 30–60 s for a short and 165–200 wpm. Use the hook → gap → setup → chronological body → twist → callback/payoff shape. End without a CTA, on a held payoff that loops. Check every fact.
@@ -87,7 +127,15 @@ Read `docs/analysis/usa-independence-longform-16x9.md` first.
   - Identity comes from the costume, hair, beard and hat.
   - Rendering: thin warm-dark outline (`#3a2a1f`), soft airbrushed shading (light from upper-left), faint grain, and a contact shadow.
   - Animation: they slide in or pop and swap expressions. **No walk cycles.**
-- **Personified places:** `googlyEyes` (big white ovals, thick outline, pupils that look around, brows carry the mood) plus `hoseArm` (black stroke + white 4-finger glove) and props. Eyes stay anchored to geography.
+- **Map faces (`mapFace`, preferred, matched to the reference clips):**
+  - Eyes: big white ovals that **touch each other** (one slightly bigger), thick black outline, huge pupils with a white catch-light.
+  - Brows: thick, carrying the mood — `angry`, `furious`, `worried`, `sad`, `shock`, `happy`, `sly`, `skeptic`.
+  - Mouth: about one eye wide — `grin` (white D), `teeth` (gritted), `frown`, `smile`, `smirk`, `o`, `wavy`, `flat`.
+  - Extras: optional sweat drop. Arms on map shapes are plain thin black lines holding a prop; use white gloves only for waving or handshakes.
+  - When several sub-regions act together, each gets its own small face.
+- **Personified places (older helper):** `googlyEyes` (big white ovals, thick outline, pupils that look around, brows carry the mood) plus `hoseArm` (black stroke + white 4-finger glove) and props. Eyes stay anchored to geography.
+- **Cast library** (characters.js): `workerSVG`, `frenchEngineerSVG`, `usEngineerSVG`, `soldierSVG`, `officerSVG`, `scientistSVG`, `womanSVG`, `doctorSVG`, `villagerSVG`. Props: `propSVG.loco/wagon/canister/lab/house/satellite`, `shipSVG`, `flagSVG`.
+- **Big close-ups:** use a peg-doll entering from the frame edge, cropped by the bottom of the frame (`closeup()` in the Vozrozhdeniya scene), for a character the VO talks about.
 - **Others:** stickers (white border + shadow, ±5° tilt), white pictogram people (staggered spawns), round icon badges, red stamps.
 - **On-map size:** 6–15 % of frame height. A gag beat every 10–15 s.
 

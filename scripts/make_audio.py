@@ -155,13 +155,24 @@ def main():
         j = min(len(mix), i + len(s))
         mix[i:j] += s[: j - i]
     mix = np.tanh(mix * 1.4) / 1.4
+    if meta.get('vo'):
+        # voice-over dominates: bed + SFX sit well under it (long-form reference: VO -14 LUFS, bed ~20 dB under)
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', meta['vo'], '-t', str(dur), '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'],
+                             capture_output=True, check=True).stdout
+        vo = np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
+        vo = np.pad(vo, (0, max(0, len(mix) - len(vo))))[: len(mix)]
+        fade = int(0.5 * SR)
+        vo[-fade:] *= np.linspace(1, 0, fade)
+        vo = vo / (np.abs(vo).max() + 1e-9)
+        bed = mix / (np.abs(mix).max() + 1e-9)
+        mix = vo * 0.9 + bed * 0.16
     st = np.stack([mix, mix * 0.98], axis=1)
     pcm = (np.clip(st / np.abs(st).max() * 0.8, -1, 1) * 32767).astype(np.int16)
     with wave.open(base + '.wav', 'wb') as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes(pcm.tobytes())
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', base + '.silent.mp4', '-i', base + '.wav',
-                    '-af', 'loudnorm=I=-18:TP=-1.5:LRA=7', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k',
+                    '-af', 'loudnorm=I=-14:TP=-1.5:LRA=7' if meta.get('vo') else 'loudnorm=I=-18:TP=-1.5:LRA=7', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k',
                     '-shortest', '-movflags', '+faststart', base + '.mp4'], check=True)
     print('wrote', base + '.mp4')
 

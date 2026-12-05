@@ -118,10 +118,19 @@ export class View {
 
 // ---------- tile basemap ----------
 export class TileLayer {
-  constructor(src, zmin, zmax, manifest) {
+  constructor(src, zmin, zmax, manifest, bbox = null) {
     this.src = src; this.zmin = zmin; this.zmax = zmax;
     this.imgs = new Map();
-    this.list = manifest.filter((k) => k.startsWith(src + '/'));
+    this.list = manifest.filter((k) => {
+      if (!k.startsWith(src + '/')) return false;
+      const [, z, xy] = k.split('/'); const zz = +z;
+      if (zz < zmin || zz > zmax) return false;
+      if (!bbox) return true;
+      const [x, y] = xy.replace(/\.(jpg|png)$/, '').split('_').map(Number), n = 2 ** zz;
+      const lon0 = (x / n) * 360 - 180, lon1 = ((x + 1) / n) * 360 - 180;
+      const lat = (yy) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * yy) / n))) * 180) / Math.PI;
+      return lon1 >= bbox[0] && lon0 <= bbox[2] && lat(y) >= bbox[1] && lat(y + 1) <= bbox[3];
+    });
     this.filter = null;
   }
   async load(base) {

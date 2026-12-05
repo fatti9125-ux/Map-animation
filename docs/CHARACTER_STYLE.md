@@ -83,3 +83,18 @@ Use `workerSVG`, `frenchEngineerSVG` and `usEngineerSVG` as templates (`peg2()` 
   - Hands are just the stroke ends; props (`shovel`, muskets, signs, scrolls) attach there.
 - **Miniatures:** on maps, use figures at 5–8 % of frame height in dense, overlapping crowds, sorted back-to-front, each with a contact shadow. Spawn them staggered with pops, and loop small actions (digging).
 - **Death/defeat:** swap to the ✕-eyes variant and tip the figure over (−83°) with a small overshoot.
+
+## 5. Faces on maps (from the reference clips, full-resolution crops)
+
+| Element | Rule |
+|---|---|
+| Eyes | Two big white ovals that **touch or overlap** (never a gap). One is slightly smaller, they're a little taller than wide, and they tilt with the shape |
+| Outline | Thick black, about 4–5 % of the face width |
+| Pupils | Huge (≈55 % of the eye), black with a small white catch-light. They look at whatever the VO talks about |
+| Brows | Thick black strokes above the eyes; the main carrier of emotion: angry V, worried / sad (inner ends up), one raised (sly / skeptic), high arcs (shock) |
+| Mouth | About one eye wide, under the eyes: **grin** (big white D with outline), **gritted teeth** (white box with tooth lines), **frown** (thick arc), small **"o"**, smirk, wavy (nervous) |
+| Arms | A thin black line from the shape holding a prop (a document, an egg); white gloves only for a wave or a handshake |
+| Groups | Several regions acting together each get their own small face (e.g. 13 colonies, angry, with pitchforks) |
+| Placement | On the shape's visual centre; size ≈ 30–45 % of the shape width; stays anchored to the map |
+
+Implemented as `mapFace(ctx, x, y, w, { mood, mouth, look, s, rot, blink, sweat })`.

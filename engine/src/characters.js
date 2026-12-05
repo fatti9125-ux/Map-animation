@@ -221,6 +221,12 @@ export async function buildKit() {
     fr: frenchEngineerSVG('neutral'), frSmile: frenchEngineerSVG('smile'), frWorried: frenchEngineerSVG('worried'),
     us: usEngineerSVG('neutral'), usSmile: usEngineerSVG('smile'), usHappy: usEngineerSVG('happy'),
     flagFr: flagSVG.fr, flagUs: flagSVG.us, flagPa: flagSVG.pa, flagCo: flagSVG.co, ship: shipSVG,
+    soldier: soldierSVG(), soldierStern: soldierSVG('angry'), officer: officerSVG(), officerSmile: officerSVG('smile'),
+    sci: scientistSVG(), sciWorried: scientistSVG('worried'), sciSmile: scientistSVG('smile'),
+    woman: womanSVG(), womanSmile: womanSVG('smile'), womanSick: womanSVG('worried'),
+    doctor: doctorSVG(), doctorWorried: doctorSVG('worried'),
+    v0: villagerSVG('neutral', 0), v1: villagerSVG('neutral', 1), v0s: villagerSVG('smile', 0), v1s: villagerSVG('smile', 1), v0w: villagerSVG('worried', 0), v1w: villagerSVG('worried', 1),
+    loco: propSVG.loco, wagon: propSVG.wagon, canister: propSVG.canister, lab: propSVG.lab, house: propSVG.house, spysat: propSVG.satellite,
   };
   await Promise.all(Object.entries(jobs).map(async ([k, s]) => { kit[k] = await svgImage(s); }));
   return kit;
@@ -503,3 +509,141 @@ export const shipSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220
   ${[70, 88, 106, 124, 142].map((x) => `<rect x="${x}" y="52" width="8" height="8" fill="#5c7891" stroke-width="1.5"/>`).join('')}
   <path d="M146 30 L150 6 L168 6 L166 30 Z" fill="#d9a43a"/><path d="M149 12 L167 12" stroke-width="5"/>
   </g></svg>`;
+
+// =============================================================================================
+// MAP FACES (reference study): big white eye ovals that TOUCH each other (often one slightly
+// bigger), thick black outline, huge pupils with a white catch-light, thick expressive brows, and a
+// big mouth sized ~one eye wide: grin (white D), teeth (gritted), frown arc, small "o", smile, wavy.
+// =============================================================================================
+export function mapFace(ctx, x, y, w, { mood = 'neutral', mouth = null, look = [0, 0], s = 1, rot = 0, blink = 0, sweat = false } = {}) {
+  if (s <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  const rx = w * 0.27, ry = rx * 1.22, lw = Math.max(2, w * 0.045);
+  const eyes = [[-rx * 0.98, 0, 0.93], [rx * 0.98, -ry * 0.04, 1.0]];
+  for (const [ex, ey, k] of eyes) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = w * 0.06; ctx.shadowOffsetY = w * 0.02;
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#0d0d0d'; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.ellipse(ex, ey, rx * k, ry * k * (1 - blink * 0.92), 0, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.stroke();
+    if (mood === 'angry' || mood === 'furious') { // upper lid cut
+      ctx.fillStyle = '#0d0d0d'; ctx.globalAlpha = 0.0;
+    }
+    ctx.restore();
+    if (blink < 0.6) {
+      const pr = rx * k * (mood === 'shock' ? 0.36 : 0.56);
+      const px = ex + look[0] * rx * k * 0.42, py = ey + look[1] * ry * k * 0.42;
+      ctx.fillStyle = '#0d0d0d'; ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px - pr * 0.32, py - pr * 0.34, pr * 0.3, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // brows
+  ctx.strokeStyle = '#0d0d0d'; ctx.lineCap = 'round'; ctx.lineWidth = w * 0.075;
+  const by = -ry * 1.18;
+  const brow = (x0, y0, x1, y1, cx, cy) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, x1, y1); ctx.stroke(); };
+  if (mood === 'angry' || mood === 'furious') { brow(-rx * 1.8, by - ry * 0.25, -rx * 0.15, by + ry * 0.35, -rx, by - ry * 0.05); brow(rx * 1.8, by - ry * 0.3, rx * 0.15, by + ry * 0.3, rx, by - ry * 0.1); }
+  else if (mood === 'worried' || mood === 'sad') { brow(-rx * 1.7, by + ry * 0.25, -rx * 0.25, by - ry * 0.25, -rx, by - ry * 0.1); brow(rx * 1.7, by + ry * 0.25, rx * 0.25, by - ry * 0.25, rx, by - ry * 0.1); }
+  else if (mood === 'sly' || mood === 'skeptic') { brow(-rx * 1.6, by + ry * 0.1, -rx * 0.3, by + ry * 0.15, -rx, by + ry * 0.05); brow(rx * 1.6, by - ry * 0.3, rx * 0.3, by - ry * 0.1, rx, by - ry * 0.55); }
+  else if (mood === 'shock') { brow(-rx * 1.5, by - ry * 0.15, -rx * 0.35, by - ry * 0.25, -rx, by - ry * 0.6); brow(rx * 1.5, by - ry * 0.15, rx * 0.35, by - ry * 0.25, rx, by - ry * 0.6); }
+  else if (mood === 'happy') { brow(-rx * 1.5, by + ry * 0.05, -rx * 0.35, by + ry * 0.05, -rx, by - ry * 0.3); brow(rx * 1.5, by + ry * 0.05, rx * 0.35, by + ry * 0.05, rx, by - ry * 0.3); }
+  // mouth
+  const m = mouth || { angry: 'frown', furious: 'teeth', worried: 'wavy', sad: 'frown', shock: 'o', happy: 'grin', sly: 'smirk', neutral: 'none', skeptic: 'flat' }[mood] || 'none';
+  const my = ry * 1.75, mw = rx * 1.25;
+  ctx.lineWidth = w * 0.05; ctx.strokeStyle = '#0d0d0d'; ctx.fillStyle = '#fff';
+  if (m === 'grin') { ctx.beginPath(); ctx.moveTo(-mw, my - ry * 0.25); ctx.quadraticCurveTo(0, my - ry * 0.05, mw, my - ry * 0.25); ctx.quadraticCurveTo(mw * 0.9, my + ry * 0.95, 0, my + ry * 0.95); ctx.quadraticCurveTo(-mw * 0.9, my + ry * 0.95, -mw, my - ry * 0.25); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  else if (m === 'teeth') { ctx.beginPath(); ctx.roundRect(-mw * 0.85, my - ry * 0.2, mw * 1.7, ry * 0.75, ry * 0.2); ctx.fill(); ctx.stroke(); ctx.lineWidth = w * 0.025; ctx.beginPath(); ctx.moveTo(-mw * 0.85, my + ry * 0.17); ctx.lineTo(mw * 0.85, my + ry * 0.17); for (let i = -2; i <= 2; i++) { ctx.moveTo(i * mw * 0.32, my - ry * 0.2); ctx.lineTo(i * mw * 0.32, my + ry * 0.55); } ctx.stroke(); }
+  else if (m === 'frown') { ctx.beginPath(); ctx.moveTo(-mw * 0.7, my + ry * 0.35); ctx.quadraticCurveTo(0, my - ry * 0.35, mw * 0.7, my + ry * 0.35); ctx.stroke(); }
+  else if (m === 'smile') { ctx.beginPath(); ctx.moveTo(-mw * 0.7, my - ry * 0.05); ctx.quadraticCurveTo(0, my + ry * 0.6, mw * 0.7, my - ry * 0.05); ctx.stroke(); }
+  else if (m === 'smirk') { ctx.beginPath(); ctx.moveTo(-mw * 0.5, my + ry * 0.12); ctx.quadraticCurveTo(mw * 0.2, my + ry * 0.3, mw * 0.75, my - ry * 0.15); ctx.stroke(); }
+  else if (m === 'o') { ctx.beginPath(); ctx.ellipse(0, my + ry * 0.15, rx * 0.28, ry * 0.36, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  else if (m === 'wavy') { ctx.beginPath(); ctx.moveTo(-mw * 0.7, my + ry * 0.1); for (let i = 1; i <= 6; i++) ctx.lineTo(-mw * 0.7 + (i * mw * 1.4) / 6, my + ry * 0.1 + (i % 2 ? -1 : 1) * ry * 0.12); ctx.stroke(); }
+  else if (m === 'flat') { ctx.beginPath(); ctx.moveTo(-mw * 0.5, my + ry * 0.1); ctx.lineTo(mw * 0.5, my + ry * 0.1); ctx.stroke(); }
+  if (sweat) { ctx.fillStyle = '#8fd3ff'; ctx.strokeStyle = '#0d0d0d'; ctx.lineWidth = w * 0.02; ctx.beginPath(); ctx.moveTo(rx * 2.1, -ry * 0.9); ctx.quadraticCurveTo(rx * 2.45, -ry * 0.2, rx * 2.1, -ry * 0.1); ctx.quadraticCurveTo(rx * 1.75, -ry * 0.2, rx * 2.1, -ry * 0.9); ctx.fill(); ctx.stroke(); }
+  ctx.restore();
+}
+
+// ---------- Soviet-era cast (peg2 construction) ----------
+const pilotka = (star = true) => `<path d="M34 56 Q40 18 100 14 Q160 18 166 56 Q100 44 34 56 Z" fill="#6f7350" stroke="#5b4331" stroke-width="2.4"/>
+  <path d="M40 50 Q100 40 160 50" stroke="#555a3c" stroke-width="3" fill="none"/>${star ? '<path d="M100 22 l3.6 7.6 8.3 1 -6.1 5.7 1.6 8.2 -7.4 -4 -7.4 4 1.6 -8.2 -6.1 -5.7 8.3 -1z" fill="#d62b2b" stroke="#7a1010" stroke-width="1"/>' : ''}`;
+const furazhka = `<path d="M30 52 Q100 66 170 52 Q172 40 150 30 Q100 6 50 30 Q28 40 30 52 Z" fill="#5d6346" stroke="#5b4331" stroke-width="2.4"/>
+  <path d="M34 46 Q100 58 166 46 L168 54 Q100 68 32 54 Z" fill="#b32020"/>
+  <path d="M60 56 Q100 74 140 56 Q140 66 100 70 Q60 66 60 56 Z" fill="#1d1d1d"/>
+  <path d="M100 30 l3.4 7 7.7 1 -5.6 5.3 1.4 7.6 -6.9 -3.7 -6.9 3.7 1.4 -7.6 -5.6 -5.3 7.7 -1z" fill="#e2b93b"/>`;
+export function soldierSVG(expr = 'neutral') {
+  const outfit = `${fabric(166, '#7c7f55', '#5d603d')}
+    <rect x="0" y="236" width="200" height="12" fill="#4a3a26"/><rect x="92" y="234" width="16" height="16" rx="2" fill="#c9a24a"/>
+    <path d="M94 178 L100 214 M106 178 L100 214" stroke="#5d603d" stroke-width="2"/>${[196, 214].map((y) => `<circle cx="100" cy="${y}" r="3" fill="#c9a24a"/>`).join('')}`;
+  const hair = `<path d="M22 112 Q20 74 46 62 L44 92 Q32 98 26 118 Z M178 112 Q180 74 154 62 L156 92 Q168 98 174 118 Z" fill="#6b4a2e"/>`;
+  return peg2({ outfit, hair, hat: pilotka(true), expr });
+}
+export function officerSVG(expr = 'neutral') {
+  const outfit = `${fabric(166, '#6b7050', '#4f5338')}
+    <path d="M18 166 L58 158 L60 172 L20 180 Z M182 166 L142 158 L140 172 L180 180 Z" fill="#c9a24a"/>
+    ${[200, 222, 244, 266].map((y) => `<circle cx="100" cy="${y}" r="3.2" fill="#d8b860"/>`).join('')}
+    <rect x="128" y="200" width="16" height="10" fill="#c22"/><rect x="128" y="212" width="16" height="10" fill="#2a5bb0"/>`;
+  const hair = `<path d="M20 118 Q18 80 40 66 L40 96 Q28 102 22 124 Z M180 118 Q182 80 160 66 L160 96 Q172 102 178 124 Z" fill="#bdb8b0"/>`;
+  const front = `<path d="M80 140 Q92 133 100 138 Q108 133 120 140 Q115 149 103 144 L100 146 L97 144 Q85 149 80 140 Z" fill="#a8a39a"/>`;
+  return peg2({ outfit, hair, front, hat: furazhka, expr });
+}
+export function scientistSVG(expr = 'neutral') {
+  const outfit = `${fabric(166, '#f3f3ef', '#c9cbc4')}
+    <path d="M78 172 L100 218 L122 172 Q100 186 78 172 Z" fill="#3d4f6b"/>
+    <path d="M100 196 L94 214 L100 236 L106 214 Z" fill="#7a2222"/>
+    <rect x="132" y="216" width="22" height="26" rx="3" fill="none" stroke="#c9cbc4" stroke-width="2.4"/>
+    <path d="M138 214 L138 228 M146 214 L146 226" stroke="#2a4c8a" stroke-width="3"/>`;
+  const hair = `<path d="M18 120 Q16 58 64 42 Q100 34 136 42 Q184 58 182 120 Q176 96 160 92 Q152 64 100 62 Q48 64 40 92 Q24 96 18 120 Z" fill="#4a3a2a"/>`;
+  const front = `<g fill="none" stroke="#1b1b1b" stroke-width="2.6"><circle cx="74" cy="128" r="13"/><circle cx="126" cy="128" r="13"/><path d="M87 128 Q100 122 113 128"/></g>`;
+  return peg2({ outfit, hair, front, expr });
+}
+export function womanSVG(expr = 'neutral') {
+  const outfit = `${fabric(166, '#2f4a6e', '#22364f')}
+    <path d="M80 176 Q100 194 120 176 L114 200 Q100 206 86 200 Z" fill="#f1ece2"/>
+    ${[214, 236, 258].map((y) => `<circle cx="100" cy="${y}" r="3" fill="#d6d0c0"/>`).join('')}`;
+  const hair = `<path d="M18 128 Q14 52 70 40 Q100 34 130 40 Q186 52 182 128 Q176 104 166 98 Q160 70 130 66 Q100 76 70 66 Q40 70 34 98 Q24 104 18 128 Z" fill="#5a3a22"/>`;
+  const hat = `<circle cx="100" cy="26" r="24" fill="#5a3a22" stroke="#5b4331" stroke-width="2.4"/><path d="M84 18 Q100 8 116 18" stroke="#7a5236" stroke-width="3" fill="none"/>`;
+  return peg2({ outfit, hair, hat, expr });
+}
+export function doctorSVG(expr = 'neutral') {
+  const outfit = `${fabric(166, '#f5f5f2', '#cfd1cb')}
+    <path d="M80 172 L100 206 L120 172 Q100 184 80 172 Z" fill="#dfe6ea"/>`;
+  const hair = `<path d="M20 118 Q18 80 42 68 L42 96 Q30 100 24 122 Z M180 118 Q182 80 158 68 L158 96 Q170 100 176 122 Z" fill="#3b2a1e"/>`;
+  const front = `<path d="M58 140 Q100 132 142 140 L138 166 Q100 178 62 166 Z" fill="#e8f1f4" stroke="#9fb3bb" stroke-width="2"/><path d="M58 146 L30 136 M142 146 L170 136" stroke="#e8f1f4" stroke-width="3"/>`;
+  const hat = `<path d="M40 56 Q42 14 100 12 Q158 14 160 56 Q100 46 40 56 Z" fill="#fff" stroke="#5b4331" stroke-width="2.4"/><path d="M93 22 h14 v8 h8 v14 h-8 v8 h-14 v-8 h-8 v-14 h8 z" fill="#d62b2b"/>`;
+  return peg2({ outfit, hair, front, hat, expr });
+}
+export function villagerSVG(expr = 'neutral', variant = 0) {
+  if (variant % 2) {
+    const outfit = `${fabric(166, '#8a3b3b', '#6b2b2b')}${[190, 222, 254].map((y) => [40, 100, 160].map((x) => `<circle cx="${x + (y % 3) * 6}" cy="${y}" r="5" fill="#f1d27a" opacity="0.8"/>`).join('')).join('')}`;
+    const hat = `<path d="M14 126 Q10 40 100 30 Q190 40 186 126 Q176 92 160 84 Q150 62 100 60 Q50 62 40 84 Q24 92 14 126 Z" fill="#d9a62e" stroke="#5b4331" stroke-width="2.4"/>${[60, 100, 140].map((x) => `<circle cx="${x}" cy="48" r="5" fill="#b8322a"/>`).join('')}`;
+    return peg2({ outfit, hat, expr, skin: '#f0d2b4' });
+  }
+  const outfit = `${fabric(166, '#5d5a52', '#45433d')}<path d="M80 174 Q100 190 120 174 L112 196 Q100 202 88 196 Z" fill="#ece6d8"/>`;
+  const hair = `<path d="M22 114 Q20 76 46 64 L46 94 Q32 98 26 120 Z M178 114 Q180 76 154 64 L154 94 Q168 98 174 120 Z" fill="#3a2a1e"/>`;
+  const hat = `<path d="M26 66 Q30 22 100 20 Q170 22 174 66 Q100 52 26 66 Z" fill="#45433d" stroke="#5b4331" stroke-width="2.4"/><path d="M100 66 Q150 58 186 74 Q186 82 168 82 Q130 74 100 76 Z" fill="#45433d" stroke="#5b4331" stroke-width="2.4"/>`;
+  return peg2({ outfit, hair, hat, expr, skin: '#efd3b6' });
+}
+
+// ---------- props ----------
+export const propSVG = {
+  loco: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" width="480" height="240"><g stroke="#1e1a16" stroke-width="3" stroke-linejoin="round">
+    <rect x="30" y="40" width="150" height="50" rx="10" fill="#3c4a3a"/><rect x="150" y="18" width="60" height="72" rx="6" fill="#4a5a46"/>
+    <rect x="160" y="28" width="38" height="24" rx="3" fill="#b9d4e0"/><rect x="52" y="18" width="18" height="24" fill="#2a2a2a"/>
+    <path d="M30 70 L8 92 L30 92 Z" fill="#8b1e1e"/><rect x="36" y="60" width="110" height="8" fill="#b8322a"/>
+    ${[60, 100, 140, 190].map((x) => `<circle cx="${x}" cy="96" r="14" fill="#2a2a2a"/><circle cx="${x}" cy="96" r="5" fill="#9a9a9a"/>`).join('')}
+    <path d="M86 46 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1z" fill="#d62b2b" stroke-width="1.5"/></g></svg>`,
+  wagon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 110" width="400" height="220"><g stroke="#1e1a16" stroke-width="3" stroke-linejoin="round">
+    <rect x="10" y="20" width="180" height="66" rx="6" fill="#6b5a3e"/>${[40, 80, 120, 160].map((x) => `<path d="M${x} 24 v58" stroke="#4f412b" stroke-width="2"/>`).join('')}
+    <rect x="86" y="36" width="28" height="34" fill="#4f412b"/>${[40, 160].map((x) => `<circle cx="${x}" cy="92" r="12" fill="#2a2a2a"/><circle cx="${x}" cy="92" r="4" fill="#9a9a9a"/>`).join('')}</g></svg>`,
+  canister: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 110" width="240" height="330"><defs><linearGradient id="m" x1="0" x2="1"><stop offset="0" stop-color="#8d969c"/><stop offset="0.35" stop-color="#e8edf0"/><stop offset="1" stop-color="#6c757b"/></linearGradient></defs>
+    <g stroke="#2a2f33" stroke-width="2.5"><rect x="8" y="10" width="64" height="94" rx="8" fill="url(#m)"/><ellipse cx="40" cy="12" rx="32" ry="7" fill="#c9d0d4"/>
+    <path d="M8 38 h64 M8 76 h64" stroke-width="2"/></g><circle cx="40" cy="57" r="15" fill="#f2c230" stroke="#2a2f33" stroke-width="2"/>
+    <g fill="#1b1b1b"><circle cx="40" cy="50" r="4.5"/><circle cx="33.5" cy="61" r="4.5"/><circle cx="46.5" cy="61" r="4.5"/></g><circle cx="40" cy="57" r="2.5" fill="#f2c230"/></svg>`,
+  lab: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 140" width="440" height="280"><g stroke="#2a2420" stroke-width="3" stroke-linejoin="round">
+    <rect x="20" y="50" width="180" height="80" fill="#d9d3c4"/><path d="M14 52 L110 18 L206 52 Z" fill="#8a3b2e"/><rect x="150" y="10" width="18" height="40" fill="#7a7068"/>
+    ${[40, 76, 112, 148].map((x) => `<rect x="${x}" y="70" width="22" height="20" fill="#5c7891"/>`).join('')}<rect x="94" y="96" width="30" height="34" fill="#5a4a3a"/></g></svg>`,
+  house: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" width="240" height="180"><g stroke="#2a2420" stroke-width="3" stroke-linejoin="round">
+    <rect x="12" y="38" width="96" height="48" fill="#e6dcc8"/><path d="M6 40 L60 10 L114 40 Z" fill="#6f7d8c"/><rect x="24" y="52" width="18" height="16" fill="#5c7891"/><rect x="78" y="52" width="18" height="16" fill="#5c7891"/><rect x="50" y="58" width="18" height="28" fill="#6b4a2e"/></g></svg>`,
+  satellite: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="400" height="200"><g stroke="#1c1c1c" stroke-width="2.5">
+    <rect x="76" y="30" width="48" height="40" rx="4" fill="#d8b860"/><rect x="6" y="38" width="62" height="24" fill="#2a4c8a"/><rect x="132" y="38" width="62" height="24" fill="#2a4c8a"/>
+    ${[22, 38, 52].map((x) => `<path d="M${x} 38 v24 M${x + 126} 38 v24" stroke-width="1.5"/>`).join('')}<path d="M68 50 h8 M124 50 h8"/><circle cx="100" cy="76" r="8" fill="#9aa1a8"/></g></svg>`,
+};
