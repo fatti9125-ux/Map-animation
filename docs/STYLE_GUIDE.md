@@ -7,6 +7,7 @@ A synthesis of a frame-by-frame study of 8 reference reels in the "map storytell
 - [491ec6fb + 7b1ff1be — Regions of Asia, US Congress](analysis/491ec6fb-7b1ff1be-asia-regions-and-congress.md)
 - [fc9a22c5 — UK: one country or four?](analysis/fc9a22c5-uk-four-countries.md)
 - [3f644174 — Nauru: rich to broke](analysis/3f644174-nauru-rich-to-broke.md)
+- [16:9 long-form — How did America become independent?](analysis/usa-independence-longform-16x9.md): motion-graphics catalogue, hold → snap camera
  This guide extracts the **reusable rules** so we can build our own original engine and visual identity in this genre — not a copy of any one channel's branding or assets.
 
 | ID | Topic | Length | Hard cuts | Stages used |
@@ -236,3 +237,21 @@ A scene-script-driven renderer is the natural fit:
 4. **Sprite system:** PNG/SVG stickers with white border + shadow, pose-swap sequences, googly-eye/arm rigs attachable to regions or sprites, pop/slide/bounce entrance presets.
 5. **Timeline driven by voice-over word timestamps** (e.g. forced alignment / TTS timings) — every cue references a word index rather than a raw time.
 6. **Transitions library** per §7 and **output** 1080×1920 (or 720×1280) @ 30 fps MP4 with VO + bed + SFX mixed to −14 LUFS.
+
+---
+
+## 12. 16:9 long-form variant (from the USA-independence reference)
+
+The long-form version uses the same world, characters and type, but runs **faster and more cinematic**:
+- **Camera: hold → snap → hold.** 41 % of frames are still. There are about 4 moves per 10 s, with a median duration of 0.63 s. Half the moves are fast snaps: crash zooms of up to 11 levels/s and whip-pans of up to 10 frame-heights/s, with motion blur only during the snap.
+- **No subtitles.** Text is diegetic only: serif titles with small yellow dates, pins with labels, documents, quote cards.
+- **Three looks alternate** about every 10–20 s: satellite, parchment and photoreal 2.5D sets with peg-doll actors. They switch by line wipe, whip-pan, zoom into an object, or dip to black.
+- **Richer motion graphics:**
+  - fills: directional fill wipes, neon edge pulses, flag-texture fills that wave and cast shadows, territory floods;
+  - effects: fireworks particles, night grade with torch light;
+  - widgets: timeline ruler (scrub, fly-past), map pins with ripple, neon ✕/✓ badges;
+  - documents: list strike-throughs, highlighter swipes, documents over a defocused map;
+  - crowds and flags: foreground parallax crowds, staggered flag spawns, eyes on every sub-region.
+- **Audio:** a continuous music bed under the VO, with SFX on effects (sparkles, whooshes, stamp thumps).
+
+See `docs/analysis/usa-independence-longform-16x9.md` for the full catalogue and build notes.

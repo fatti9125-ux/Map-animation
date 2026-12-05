@@ -54,6 +54,15 @@ The engine lives in this repo: `engine/src/core.js` (camera, tiles, fills, text,
 - A new move roughly every 2.5–4 s. Rotation is rare and small.
 - **Motion blur** only on the fastest frames of big moves (light radial blur). Hide hard jumps inside a wipe (two keys 0.02 s apart under the blob).
 
+## 16:9 long-form mode (different from shorts)
+
+Read `docs/analysis/usa-independence-longform-16x9.md` first.
+- **Camera: hold → snap → hold.** About 40 % of frames are still. Snaps are 0.25–0.7 s (crash zoom into an object, whip-pan between places) or a 1–2.7 s glide for big context changes. There are about 4 moves per 10 s.
+- **No subtitles; text is diegetic** (titles + yellow dates, pin labels, documents, quotes).
+- **Alternate looks** every 10–20 s (satellite / parchment / 2.5D set with peg-doll actors).
+- **Motion graphics:** use the catalogue there (fill wipe, neon pulse, flag fill, fireworks, timeline ruler, pins, badges, strike-through lists, highlighter, night + torch glow, parallax crowds).
+- **Audio:** a music bed + effect SFX.
+
 ## Map styles
 
 - **Satellite (present / facts).**

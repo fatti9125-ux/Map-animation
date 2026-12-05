@@ -22,8 +22,10 @@ while True:
     ok, frame = cap.read()
     if not ok:
         break
-    g = cv2.cvtColor(cv2.resize(frame, (360, 640)), cv2.COLOR_BGR2GRAY)
-    g = g[40:560]  # skip caption band / edges
+    h0, w0 = frame.shape[:2]
+    rw, rh = (360, 640) if h0 > w0 else (640, 360)
+    g = cv2.cvtColor(cv2.resize(frame, (rw, rh)), cv2.COLOR_BGR2GRAY)
+    g = g[int(rh * 0.06):int(rh * 0.82)]  # skip edges / caption band
     if prev is not None:
         pts = cv2.goodFeaturesToTrack(prev, 400, 0.01, 6)
         rec = None
@@ -36,13 +38,13 @@ while True:
                     s = math.hypot(M[0, 0], M[1, 0])
                     rot = math.degrees(math.atan2(M[1, 0], M[0, 0]))
                     # translation of the frame centre
-                    cx, cy = 180, 260
+                    cx, cy = g.shape[1] / 2, g.shape[0] / 2
                     tx = M[0, 0] * cx + M[0, 1] * cy + M[0, 2] - cx
                     ty = M[1, 0] * cx + M[1, 1] * cy + M[1, 2] - cy
                     rec = {
                         't': round(i / fps, 3),
                         'zoom': round(math.log2(s) * fps, 4),           # zoom levels / s (+ = in)
-                        'pan': round(math.hypot(tx, ty) / 640 * fps, 4),  # frame heights / s
+                        'pan': round(math.hypot(tx, ty) / rh * fps, 4),  # frame heights / s
                         'rot': round(rot * fps, 3),                       # deg / s
                         'inliers': int(inl.sum()), 'n': int(good.sum()),
                     }
