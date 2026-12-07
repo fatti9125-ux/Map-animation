@@ -712,3 +712,95 @@ export function crowd(ctx, people, { rows = 3, perRow = 6, x0, x1, yBack, yFront
     ctx.restore();
   });
 }
+
+// =============================================================================================
+// PEG v3 — matched to the user's 4K reference scenes: separate rounded-square head (flat peach,
+// thick black outline) sitting on a boxy textured coat (tweed/wool, lapels, buttons, pockets),
+// small dot eyes + tiny line mouth, and thin dark ROD ARMS splayed down/outward ending in small
+// WHITE ROUND HANDS (drawn on canvas by rodArms). viewBox 0 0 200 360, feet at y=346.
+// =============================================================================================
+const OL3 = '#111';
+function tweed(id, base, dark, freq = 0.55) {
+  return `<pattern id="${id}" width="200" height="360" patternUnits="userSpaceOnUse"><rect width="200" height="360" fill="${base}"/>
+    <rect width="200" height="360" fill="${base}" filter="url(#${id}f)"/></pattern>
+    <filter id="${id}f"><feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 ${parseInt(dark.slice(1, 3), 16) / 255}  0 0 0 0 ${parseInt(dark.slice(3, 5), 16) / 255}  0 0 0 0 ${parseInt(dark.slice(5, 7), 16) / 255}  0 0 0 0.55 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>`;
+}
+function peg3({ coat = '#4a4f55', coatDark = '#2a2d31', shirt = '#efe9dc', skin = '#f3d2b5', head = '', hat = '', face = '', expr = 'neutral', extra = '', scale = 1, collar = 'lapel' }) {
+  const ey = 112, mouth = { neutral: '<path d="M93 136 h14" stroke="#111" stroke-width="3" stroke-linecap="round"/>', smile: '<path d="M91 133 q9 8 18 0" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>', worried: '<ellipse cx="100" cy="137" rx="4" ry="5" fill="#111"/>', sad: '<path d="M91 139 q9 -7 18 0" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>' }[expr] || '';
+  const brows = expr === 'worried' || expr === 'sad' ? '<path d="M62 94 l16 -5 M138 94 l-16 -5" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>' : expr === 'angry' ? '<path d="M62 90 l17 6 M138 90 l-17 6" stroke="#111" stroke-width="4" stroke-linecap="round"/>' : '';
+  const collarSvg = collar === 'lapel'
+    ? `<path d="M76 166 L100 214 L124 166 Z" fill="${shirt}" stroke="${OL3}" stroke-width="2.5"/><path d="M60 162 L100 230 L76 166 Z M140 162 L100 230 L124 166 Z" fill="url(#cw)" stroke="${OL3}" stroke-width="2.5" stroke-linejoin="round"/>`
+    : collar === 'fur' ? `<path d="M56 160 Q100 190 144 160 L146 182 Q100 206 54 182 Z" fill="#7a5a3e" stroke="${OL3}" stroke-width="2.5"/>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 360" width="400" height="720">
+  <defs>${tweed('cw', coat, coatDark)}</defs>
+  <path d="M40 158 Q100 150 160 158 L172 330 Q173 346 158 346 L42 346 Q27 346 28 330 Z" fill="url(#cw)" stroke="${OL3}" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M100 214 L100 344" stroke="${coatDark}" stroke-width="2.5"/>
+  ${[236, 268, 300].map((y) => `<circle cx="108" cy="${y}" r="4.5" fill="#3a3a3a" stroke="#111" stroke-width="1.5"/>`).join('')}
+  <path d="M44 290 h30 M126 290 h30" stroke="${coatDark}" stroke-width="3"/>
+  ${collarSvg}
+  ${extra}
+  <path d="M28 98 Q26 42 100 38 Q174 42 172 98 Q174 150 140 166 Q100 178 60 166 Q26 150 28 98 Z" fill="${skin}" stroke="${OL3}" stroke-width="4.5" stroke-linejoin="round"/>
+  ${head}
+  <circle cx="74" cy="${ey}" r="5.8" fill="#111"/><circle cx="126" cy="${ey}" r="5.8" fill="#111"/>
+  ${brows}${face}${mouth}
+  ${hat}
+  </svg>`;
+}
+const curls = (c = '#3b2b20') => `<g fill="${c}" stroke="#111" stroke-width="2.5">
+  <path d="M26 92 Q20 40 70 30 Q100 18 132 30 Q180 40 174 92 Q168 70 150 62 Q120 56 100 66 Q80 56 52 62 Q34 70 26 92 Z"/></g>
+  <g fill="none" stroke="#1d140e" stroke-width="2" opacity="0.7">${Array.from({ length: 14 }, (_, i) => `<path d="M${36 + i * 9.5} ${52 - Math.sin(i) * 10} q4 -6 8 0"/>`).join('')}</g>`;
+const glasses = '<g fill="none" stroke="#111" stroke-width="3"><circle cx="74" cy="112" r="16"/><circle cx="126" cy="112" r="16"/><path d="M90 110 q10 -5 20 0 M58 108 l-28 -6 M142 108 l28 -6"/></g>';
+const moustache = (c = '#4a3426') => `<path d="M76 126 Q88 116 100 124 Q112 116 124 126 Q122 136 108 131 L100 128 L92 131 Q78 136 76 126 Z" fill="${c}" stroke="#111" stroke-width="2"/>`;
+const ushanka = (c = '#6e5038') => {
+  const bumps = Array.from({ length: 22 }, (_, i) => { const a = Math.PI * (1.02 + i * 0.96 / 21); return `<circle cx="${100 + Math.cos(a) * 82}" cy="${88 + Math.sin(a) * 74}" r="${11 + (i % 3) * 2}"/>`; }).join('');
+  return `<defs><filter id="fur"><feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 0.16 0 0 0 0 0.11 0 0 0 0 0.07 0 0 0 0.85 0"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
+  <g fill="${c}" stroke="#111" stroke-width="4">${bumps}<path d="M20 98 Q16 20 100 14 Q184 20 180 98 Q160 76 100 74 Q40 76 20 98 Z" stroke="none"/></g>
+  <g fill="${c}" filter="url(#fur)">${bumps}<path d="M20 98 Q16 20 100 14 Q184 20 180 98 Q160 76 100 74 Q40 76 20 98 Z"/></g>
+  <path d="M22 96 Q60 70 100 72 Q140 70 178 96" fill="none" stroke="#2a1c12" stroke-width="3.5"/>
+  ${Array.from({ length: 16 }, (_, i) => `<path d="M${30 + i * 9} ${50 - Math.sin(i * 1.3) * 12} q4 -7 9 0" fill="none" stroke="#3a2a1c" stroke-width="2.2"/>`).join('')}`;
+};
+const peaked = (red = true) => `<path d="M30 74 Q34 26 100 22 Q166 26 170 74 Z" fill="#5c6247" stroke="#111" stroke-width="4"/>
+  <path d="M30 70 Q100 82 170 70 L170 80 Q100 94 30 80 Z" fill="${red ? '#a52424' : '#3a3d2c'}" stroke="#111" stroke-width="3"/>
+  <path d="M44 80 Q100 96 156 80 Q154 96 100 100 Q46 96 44 80 Z" fill="#1d1d1d" stroke="#111" stroke-width="3"/>
+  <path d="M100 38 l4 8 9 1 -6.5 6 1.7 8.8 -8.2 -4.4 -8.2 4.4 1.7 -8.8 -6.5 -6 9 -1z" fill="#d62b2b" stroke="#111" stroke-width="1.5"/>`;
+const scarf = (c = '#b08060') => `<path d="M52 158 Q100 186 148 158 L150 182 Q100 206 50 182 Z" fill="${c}" stroke="#111" stroke-width="2.5"/><path d="M118 180 L132 250 L114 250 Z" fill="${c}" stroke="#111" stroke-width="2.5"/>
+  <path d="M58 166 l84 0 M60 174 l80 0" stroke="#7a5236" stroke-width="2" opacity="0.6"/>`;
+const bunHair = (c = '#5a3a24') => `<path d="M26 98 Q22 34 100 30 Q178 34 174 98 Q168 66 140 58 Q100 50 60 58 Q32 66 26 98 Z" fill="${c}" stroke="#111" stroke-width="3"/><circle cx="100" cy="26" r="18" fill="${c}" stroke="#111" stroke-width="3"/>`;
+export const v3 = {
+  soldier: (e) => peg3({ coat: '#5f6448', coatDark: '#3c402c', head: curls('#3b2b20'), face: moustache(), hat: peaked(true), expr: e, extra: '<rect x="30" y="250" width="140" height="12" fill="#3a2a1c" stroke="#111" stroke-width="2"/>' }),
+  general: (e) => peg3({ coat: '#4c5a46', coatDark: '#2f3a2a', head: curls('#aaa49a'), face: moustache('#bdb8ae'), hat: peaked(true), expr: e, extra: '<path d="M34 170 L64 164 L66 176 L36 182 Z M166 170 L136 164 L134 176 L164 182 Z" fill="#d6b25a" stroke="#111" stroke-width="1.5"/><rect x="124" y="196" width="18" height="10" fill="#c22"/><rect x="124" y="208" width="18" height="10" fill="#2a5bb0"/>' }),
+  scientist: (e) => peg3({ coat: '#3e4248', coatDark: '#22252a', head: curls('#3a2a20'), face: glasses, expr: e }),
+  official: (e) => peg3({ coat: '#2e3340', coatDark: '#1a1d26', head: curls('#2a1f18'), expr: e, extra: '<path d="M96 180 L104 180 L106 226 L100 234 L94 226 Z" fill="#7a1f22" stroke="#111" stroke-width="1.5"/>' }),
+  worker: (e) => peg3({ coat: '#7a5a40', coatDark: '#4a3424', head: curls('#2a1d14'), hat: ushanka('#6e5038'), expr: e, collar: 'lapel' }),
+  woman: (e) => peg3({ coat: '#6a4a52', coatDark: '#3e2a30', head: bunHair(), extra: scarf('#b9906a'), expr: e, collar: 'none' }),
+  doctor: (e) => peg3({ coat: '#eef0ec', coatDark: '#b9bcb6', head: curls('#3a2a20'), face: glasses, expr: e, hat: '<path d="M40 64 Q44 22 100 20 Q156 22 160 64 Q100 54 40 64 Z" fill="#fff" stroke="#111" stroke-width="3.5"/><path d="M93 30 h14 v8 h8 v14 h-8 v8 h-14 v-8 h-8 v-14 h8 z" fill="#d62b2b"/>' }),
+  villager: (e) => peg3({ coat: '#5d5a52', coatDark: '#383630', head: curls('#2a1d14'), hat: ushanka('#4a4038'), expr: e }),
+  villagerW: (e) => peg3({ coat: '#8a3b3b', coatDark: '#5a2424', head: bunHair('#3a2a1c'), extra: scarf('#d9a62e'), expr: e, collar: 'none' }),
+  hazmat: (e) => peg3({ coat: '#efeee4', coatDark: '#c9c6b4', skin: '#f3d2b5', expr: e, collar: 'none', hat: '<path d="M18 104 Q14 24 100 18 Q186 24 182 104 Q182 168 100 176 Q18 168 18 104 Z" fill="none" stroke="#e8e4d4" stroke-width="12"/><path d="M40 82 Q100 70 160 82 L156 148 Q100 162 44 148 Z" fill="#9fd3e6" opacity="0.5" stroke="#6b7f86" stroke-width="3"/>', extra: '<rect x="30" y="262" width="140" height="14" fill="#f2c230" stroke="#111" stroke-width="2"/>' }),
+};
+export async function buildKitV3() {
+  const k = {};
+  const jobs = [];
+  for (const [name, fn] of Object.entries(v3)) for (const e of ['neutral', 'smile', 'worried', 'angry', 'sad']) jobs.push([`${name}_${e}`, fn(e)]);
+  await Promise.all(jobs.map(async ([n, s]) => { k[n] = await svgImage(s); }));
+  return k;
+}
+// thin rod arms with white round hands (reference). pose: 'rest' (splayed down/out), 'point' (one arm out to target), 'hold'
+export function rodArms(ctx, x, yb, h, { left = 'rest', right = 'rest', lt = null, rt = null, t = 0 } = {}) {
+  const k = h / 360, w = Math.max(1.5, h * 0.014);
+  for (const side of [-1, 1]) {
+    const pose = side < 0 ? left : right, tgt = side < 0 ? lt : rt;
+    const S = [x + side * 66 * k, yb - (346 - 226) * k];
+    let E, C;
+    if (pose === 'rest') { E = [x + side * 108 * k, yb - (346 - 300) * k + Math.sin(t * 2 + side) * 2 * k]; C = [x + side * 92 * k, yb - (346 - 258) * k]; }
+    else if (pose === 'out') { E = [x + side * 128 * k, yb - (346 - 230) * k + Math.sin(t * 3) * 4 * k]; C = [x + side * 100 * k, yb - (346 - 240) * k]; }
+    else if (pose === 'up') { E = [x + side * 112 * k, yb - (346 - 150) * k + Math.sin(t * 6 + side) * 6 * k]; C = [x + side * 104 * k, yb - (346 - 210) * k]; }
+    else { E = tgt; C = [(S[0] + E[0]) / 2 + side * 8 * k, (S[1] + E[1]) / 2 + 12 * k]; }
+    ctx.save(); ctx.lineCap = 'round';
+    ctx.strokeStyle = '#0d0d0d'; ctx.lineWidth = w * 1.9; ctx.beginPath(); ctx.moveTo(...S); ctx.quadraticCurveTo(...C, ...E); ctx.stroke();
+    ctx.strokeStyle = '#4a4d52'; ctx.lineWidth = w * 0.9; ctx.beginPath(); ctx.moveTo(...S); ctx.quadraticCurveTo(...C, ...E); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#0d0d0d'; ctx.lineWidth = w * 0.7;
+    ctx.beginPath(); ctx.arc(E[0], E[1], h * 0.013, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+}

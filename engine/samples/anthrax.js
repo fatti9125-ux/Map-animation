@@ -8,7 +8,7 @@ import {
   fillRegion, textFx, drawOn, bezierPts, arrowHead, sprite, contactShadow,
   zoomBlur, dirBlur, vignette, paperTexture, drawRelief,
 } from '../src/core.js';
-import { buildKit, mapFace, stickArms, pegPt, shovel, flagCard, person, starBurst, prop, crowd } from '../src/characters.js';
+import { buildKit, buildKitV3, rodArms, mapFace, stickArms, pegPt, shovel, flagCard, person, starBurst, prop, crowd } from '../src/characters.js';
 import { routePts, pointAlong, ruler, pin, badge, counter, stamp2, wipeX, wipeLine, neonEdge, nightGrade } from '../src/mograph.js';
 import { drawSet } from '../src/sets.js';
 
@@ -33,6 +33,10 @@ export async function create(canvas, W, H) {
   const relief = new TileLayer('relief', 4, 10, manifest, BB);
   await Promise.all([gibs.load('../data/tiles'), eox.load('../data/tiles'), relief.load('../data/tiles')]);
   const kit = await buildKit();
+  const k3 = await buildKitV3();
+  const PLATE_NAMES = ['train', 'office', 'dock', 'deck', 'deckCabin', 'village', 'street', 'archive', 'cotton', 'room'];
+  const PL = {};
+  await Promise.all(PLATE_NAMES.map((n) => new Promise((res) => { const im = new Image(); im.onload = () => { PL[n] = im; res(); }; im.onerror = res; im.src = `../data/plates/${n}.jpg`; })));
   const paper = paperTexture(W >> 1, H >> 1);
   const off = document.createElement('canvas'); off.width = W; off.height = H; const octx = off.getContext('2d');
 
@@ -139,12 +143,13 @@ export async function create(canvas, W, H) {
     ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 6 * U); ctx.fill();
     ctx.restore(); return true;
   };
-  const desk = () => { // document backdrop: dark wood desk with lamp light
+  const desk = () => { if (NOBG) return; // document backdrop: dark wood desk with lamp light
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a1b12'); g.addColorStop(1, '#140d08'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = 'rgba(255,220,170,0.05)'; ctx.lineWidth = 3 * U; for (let i = 0; i < 40; i++) { ctx.beginPath(); ctx.moveTo(0, rand(i) * H); ctx.bezierCurveTo(W * 0.3, rand(i) * H + 20, W * 0.6, rand(i) * H - 20, W, rand(i) * H + 10); ctx.stroke(); }
     const r = ctx.createRadialGradient(W * 0.5, H * 0.45, 0, W * 0.5, H * 0.45, W * 0.6); r.addColorStop(0, 'rgba(255,200,130,0.25)'); r.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = r; ctx.fillRect(0, 0, W, H);
   };
-  const panel = () => { const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * 0.7); g.addColorStop(0, '#1c2433'); g.addColorStop(1, '#070a10'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = 'rgba(120,170,220,0.07)'; ctx.lineWidth = 1; for (let x = 0; x < W; x += 40 * U) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); } for (let y = 0; y < H; y += 40 * U) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } };
+  let NOBG = false;
+  const panel = () => { if (NOBG) return; const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * 0.7); g.addColorStop(0, '#1c2433'); g.addColorStop(1, '#070a10'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = 'rgba(120,170,220,0.07)'; ctx.lineWidth = 1; for (let x = 0; x < W; x += 40 * U) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); } for (let y = 0; y < H; y += 40 * U) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } };
 
   // ------------------------------------------------------------ map rendering
   const satC = document.createElement('canvas'); satC.width = W; satC.height = H; const sctx = satC.getContext('2d');
@@ -167,9 +172,10 @@ export async function create(canvas, W, H) {
 
   // ------------------------------------------------------------ shot list
   const SHOTS = [];
-  const shot = (t0, fmt, spec) => SHOTS.push({ t0, fmt, ...spec });
+  let lastKey = null;
+  const shot = (t0, fmt, spec) => SHOTS.push({ t0, fmt, key: lastKey, ...spec });
   const C = {};
-  const cue = (k, phrase, fb) => (C[k] = at(phrase, fb));
+  const cue = (k, phrase, fb) => { lastKey = k; return (C[k] = at(phrase, fb)); };
 
   // ===== cold open =====
   shot(cue('open', 'In the spring', 0), 'set', { set: 'railNight', push: 0.05, draw(t, lt, u, s) {
@@ -679,6 +685,110 @@ export async function create(canvas, W, H) {
 
   SHOTS.forEach((s, i) => { s.t1 = i < SHOTS.length - 1 ? SHOTS[i + 1].t0 : DURATION; });
 
+  // ============================================================ PHOTOREAL-PLATE CHARACTER SCENES (v3)
+  // Replaces every non-map shot: real background plate + slow push, rod-arm cast on the floor,
+  // parchment record cards and cream tag boxes (as in the user's reference cut). Maps are untouched.
+  const plate = (name, u, o = {}) => {
+    const im = PL[name]; if (!im) { ctx.fillStyle = '#222'; ctx.fillRect(0, 0, W, H); return; }
+    const k = 1.04 + (o.push ?? 0.06) * u, iw = W * k, ih = iw * im.height / im.width;
+    const dx = (W - iw) / 2 + (o.pan || 0) * W * (u - 0.5), dy = (H - ih) / 2 + (o.dy || 0) * H;
+    ctx.save(); if (o.blur) ctx.filter = `blur(${o.blur * U}px)`; ctx.drawImage(im, dx, dy, iw, ih); ctx.restore();
+    if (o.night) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgba(40,55,100,${0.8 * o.night})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+    const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.5, W / 2, H / 2, H * 1.05); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.35)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  };
+  const who = (name, expr, x, yb, h, t, t0, o = {}) => {
+    const img = k3[`${name}_${expr}`] || k3[`${name}_neutral`];
+    let X = x;
+    if (o.slide) X += (1 - ease.cam(clamp((t - t0) / 0.45))) * o.slide * W;
+    if (o.exit) X += ease.cam(clamp((t - o.exit) / 1.2)) * o.exitDir * W;
+    const sc = o.slide || t0 == null ? 1 : pop(t, t0, 0.25);
+    if (sc <= 0) return null;
+    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.filter = `blur(${5 * U}px)`; ctx.beginPath(); ctx.ellipse(X, yb, h * 0.28, h * 0.035, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.translate(X, yb); ctx.scale(sc, sc); ctx.translate(-X, -yb);
+    sprite(ctx, img, X, yb, h, { shadow: false });
+    let rt = o.rt;
+    if (o.hold) rt = [X + 118 * h / 360, yb - 108 * h / 360 + (o.bob ? Math.sin(t * 7) * 6 * U : 0)];
+    rodArms(ctx, X, yb, h, { left: o.left || 'rest', right: o.hold ? 'hold' : (o.right || 'rest'), lt: o.lt, rt, t });
+    if (o.hold) prop(ctx, o.hold, rt[0], rt[1], h / 260, o.propRot || 0);
+    if (o.rash) { ctx.fillStyle = '#d8423a'; for (let i = 0; i < 16; i++) { ctx.beginPath(); ctx.arc(X + (rand(i) - 0.5) * h * 0.32, yb - h * (0.62 + rand(i + 4) * 0.2), h * 0.008, 0, Math.PI * 2); ctx.fill(); } }
+    ctx.restore();
+    return { x: X, y: yb, h };
+  };
+  const FLOOR = H * 0.95, HH = H * 0.52;
+  const card = (x, y, w, t, t0, o = {}) => q(() => { // parchment record card (drawn in the text pass: nothing covers it)
+    const s = pop(t, t0, 0.3); if (s <= 0) return;
+    const h = w * (o.ratio || 0.62);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(o.rot ?? -0.015); ctx.scale(s, s);
+    ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 26 * U; ctx.shadowOffsetY = 8 * U;
+    ctx.fillStyle = '#efe6cc'; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = '#b9a77e'; ctx.lineWidth = 2 * U; ctx.strokeRect(-w / 2 + 10 * U, -h / 2 + 10 * U, w - 20 * U, h - 20 * U);
+    const L = -w / 2 + 36 * U;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#6b5a3c'; ctx.font = `600 ${w * 0.028}px Montserrat`; ctx.fillText(o.kicker || '', L, -h / 2 + h * 0.2);
+    ctx.fillStyle = '#2b2116'; let fs = w * 0.062; ctx.font = `700 ${fs}px "Libre Baskerville"`; const maxW = w - 72 * U; const tw = ctx.measureText(o.title || '').width; if (tw > maxW) { fs *= maxW / tw; ctx.font = `700 ${fs}px "Libre Baskerville"`; } ctx.fillText(o.title || '', L, -h / 2 + h * 0.37);
+    ctx.strokeStyle = '#7a6a4a'; ctx.lineWidth = 1.5 * U; ctx.beginPath(); ctx.moveTo(L, -h / 2 + h * 0.44); ctx.lineTo(w / 2 - 36 * U, -h / 2 + h * 0.44); ctx.stroke();
+    ctx.fillStyle = o.bodyColor || '#4a3e2c'; ctx.font = `${o.bodyBold ? 700 : 400} ${w * (o.bodySize || 0.034)}px ${o.bodyBold ? '"Libre Baskerville"' : 'Montserrat'}`; ctx.fillText(o.body || '', L, -h / 2 + h * 0.57);
+    ctx.strokeStyle = 'rgba(120,100,70,0.25)'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(L, -h / 2 + h * (0.68 + i * 0.07)); ctx.lineTo(w / 2 - 36 * U, -h / 2 + h * (0.68 + i * 0.07)); ctx.stroke(); }
+    if (o.seal && t > t0 + (o.sealAt || 0.8)) { ctx.strokeStyle = '#8b1e1e'; ctx.lineWidth = 2.5 * U; ctx.strokeRect(w / 2 - 190 * U, h / 2 - 76 * U, 150 * U, 40 * U); ctx.fillStyle = '#8b1e1e'; ctx.textAlign = 'center'; ctx.font = `700 ${22 * U}px "Libre Baskerville"`; ctx.fillText(o.seal, w / 2 - 115 * U, h / 2 - 49 * U); }
+    ctx.restore();
+  });
+  const tagBox = (str, x, y, t, t0, o = {}) => q(() => { // cream label box (reference "Anthrax", "Smallpox")
+    const s = pop(t, t0, 0.22); if (s <= 0) return;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.font = `700 ${(o.size || 36) * U}px "Libre Baskerville"`;
+    const w = ctx.measureText(str).width + 34 * U, h = (o.size || 36) * 1.5 * U;
+    ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 12 * U; ctx.fillStyle = o.bg || '#efe6cc'; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.shadowColor = 'transparent';
+    ctx.fillStyle = o.color || '#2b2116'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(str, 0, 2 * U); ctx.restore();
+  }, y, 0);
+  const sceneTitle = (str, t, t0, o = {}) => title(str, t, t0, { x: o.x ?? W * 0.06, y: o.y ?? H * 0.14, size: o.size || 58, align: o.align || 'left' });
+  const polaroidOn = (bgName, t, s, camLL, sea, pits) => { plate(bgName, 0.5, { push: 0, blur: 6 }); polaroid(W * 0.5, H * 0.55, 560 * U, t, s.t0, -0.04, camLL, sea, pits); };
+
+  const V3 = {
+    open: (t, lt, u, s) => { plate('train', u, { push: 0.08 }); sceneTitle('Spring 1988', t, s.t0 + 0.2); sub('USSR', t, s.t0 + 0.6, { x: W * 0.06, y: H * 0.21, align: 'left' }); if (t > C.secret) stampQ('TOP SECRET', W * 0.7, H * 0.3, 70, t, C.secret + 0.1, { rot: -0.08 }); },
+    carry: (t, lt, u, s) => { plate('office', u); who('soldier', 'neutral', W * 0.16, FLOOR, HH, t, s.t0, { slide: -0.3 }); who('scientist', 'neutral', W * 0.84, FLOOR, HH, t, s.t0 + 0.1, { slide: 0.3 }); card(W * 0.5, H * 0.44, 560 * U, t, s.t0 + 0.4, { kicker: 'FREIGHT RECORD · 1988', title: 'Freight manifest', body: t > C.anthrax ? 'ANTHRAX — hundreds of tons' : 'Contents: classified', bodyBold: t > C.anthrax, bodyColor: t > C.anthrax ? '#8b1e1e' : '#4a3e2c' }); },
+    buried: (t, lt, u, s) => { plate('village', u, { night: 0.85 }); ctx.fillStyle = '#1b140c'; ctx.beginPath(); ctx.ellipse(W * 0.5, H * 0.86, 190 * U, 46 * U, 0, 0, Math.PI * 2); ctx.fill(); sprite(ctx, kit.canister, W * 0.5, H * 0.74 + ease.cam(clamp(lt / 1.4)) * 130 * U, 150 * U, { anchor: 'center', alpha: 1 - clamp((lt - 1.2) / 0.3) }); who('soldier', 'neutral', W * 0.2, FLOOR, HH, t, null, {}); who('soldier', 'angry', W * 0.8, FLOOR, HH, t, null, {}); sceneTitle('buried forever', t, s.t0 + 0.2, { x: W / 2, align: 'center' }); },
+    tSecret: (t, lt, u, s) => { polaroidOn('office', t, s, [59.3, 45.15, 9.8], 1, false); stampQ('CLASSIFIED', W * 0.62, H * 0.66, 56, t, s.t0 + 0.45, { rot: -0.12 }); title('a secret island', t, s.t0 + 0.1, { size: 50 }); },
+    tShip: (t, lt, u, s) => { plate('dock', u, { push: 0.1 }); title('a ship that sailed too close', t, s.t0 + 0.1, { size: 46 }); },
+    military: (t, lt, u, s) => { plate('office', u); who('general', 'smile', W * 0.2, FLOOR, HH * 1.05, t, s.t0, { slide: -0.3, right: 'out' }); who('scientist', 'neutral', W * 0.82, FLOOR, HH, t, s.t0 + 0.2, { slide: 0.3 }); card(W * 0.52, H * 0.42, 520 * U, t, s.t0 + 0.5, { kicker: 'ARAL SEA · ASSESSMENT', title: 'Vozrozhdeniya', body: 'Remote · water on every side' }); speech('Perfect.', W * 0.22, H * 0.2, t, s.t0 + 1.4, [W * 0.22, H * 0.33]); },
+    bio: (t, lt, u, s) => { plate('dock', u); who('soldier', 'neutral', W * 0.18, FLOOR, HH, t, s.t0, { slide: -0.3 }); who('scientist', 'neutral', W * 0.42, FLOOR, HH * 0.95, t, s.t0 + 0.15, { slide: -0.3, hold: 'clipboard' }); sceneTitle('1936', t, s.t0 + 0.1); tagBox('Biological weapons tests', W * 0.7, H * 0.3, t, s.t0 + 0.5); },
+    y1954: (t, lt, u, s) => { plate('office', u); card(W * 0.5, H * 0.5, 640 * U, t, s.t0 + 0.1, { kicker: 'FACILITY RECORD · 1954', title: 'Aral Sea facility', body: 'Code name:' }); stampQ('ARALSK-7', W * 0.56, H * 0.6, 70, t, C.code + 0.05, { rot: -0.07, color: '#b3261e' }); sceneTitle('1954', t, s.t0 + 0.1, { x: W * 0.94, align: 'right' }); },
+    p1500: (t, lt, u, s) => { plate('village', u, { push: 0.07 }); sceneTitle('Kantubek', t, s.t0 + 0.1); sub('About 1,500 residents', t, s.t0 + 0.6, { x: W * 0.06, y: H * 0.21, align: 'left', color: '#f5e6c8' }); who('scientist', 'neutral', W * 0.5, FLOOR, HH * 0.8, t, C.sci); who('soldier', 'neutral', W * 0.64, FLOOR, HH * 0.8, t, C.sold); who('villagerW', 'smile', W * 0.78, FLOOR, HH * 0.8, t, C.fam); who('worker', 'smile', W * 0.9, FLOOR, HH * 0.8, t, C.fam + 0.15); },
+    range: (t, lt, u, s) => { plate('room', u); who('worker', 'neutral', W * 0.18, FLOOR, HH, t, s.t0, { slide: -0.3 }); who('woman', 'worried', W * 0.5, FLOOR, HH, t, s.t0 + 0.15, { slide: 0.2 }); who('soldier', 'neutral', W * 0.82, FLOOR, HH, t, s.t0 + 0.3, { slide: 0.3 }); sceneTitle('the test range', t, s.t0 + 0.1); if (t > C.deadly) { tagBox('Anthrax', W * 0.18, H * 0.3, t, C.deadly); tagBox('Smallpox', W * 0.5, H * 0.3, t, C.deadly + 0.3); tagBox('Plague', W * 0.82, H * 0.3, t, C.deadly + 0.6); } },
+    rule: (t, lt, u, s) => { plate('office', u); card(W * 0.5, H * 0.5, 640 * U, t, s.t0, { kicker: 'TEST PROTOCOL', title: 'Safety rule No. 1', body: 'Test only when the wind blows south' }); },
+    colonel: (t, lt, u, s) => { plate('office', u); who('general', 'neutral', W * 0.24, FLOOR + H * 0.12, H * 0.78, t, s.t0, { slide: -0.3, right: 'out' }); q(() => { textFx(ctx, '“Only when the wind', W * 0.68, H * 0.36, { font: `700 ${46 * U}px "Libre Baskerville"`, t, t0: C.only, per: 0.025, halo: true }); textFx(ctx, 'blew south.”', W * 0.68, H * 0.45, { font: `700 ${46 * U}px "Libre Baskerville"`, t, t0: C.only + 0.5, per: 0.025, halo: true }); textFx(ctx, '— a former Soviet colonel', W * 0.68, H * 0.53, { font: `700 ${26 * U}px Montserrat`, color: Y, t, t0: C.only + 1.0, per: 0.015, halo: true }); }); },
+    onboard: (t, lt, u, s) => { plate('deckCabin', u); who('woman', 'smile', W * 0.6, FLOOR, HH, t, s.t0, { slide: 0.3, hold: 'jar', bob: t > C.samples }); sceneTitle('collect samples', t, C.samples, { size: 46 }); if (t > C.twice) tagBox('twice a day', W * 0.24, H * 0.34, t, C.twice); },
+    aug6: (t, lt, u, s) => { plate('deck', u); who('woman', 'worried', W * 0.34, FLOOR, HH, t, null, { left: 'up', right: 'up' }); sceneTitle('August 1971', t, s.t0 + 0.1); [[C.fever, 'Fever'], [C.head, 'Headache'], [C.muscles, 'Aching muscles']].forEach(([t0, str], i) => { if (t > t0) tagBox(str, W * 0.74, H * (0.36 + i * 0.13), t, t0, { size: 32 }); }); },
+    rash: (t, lt, u, s) => { plate('room', u); who('woman', 'worried', W * 0.28, FLOOR, HH, t, null, { rash: true }); who('doctor', 'worried', W * 0.76, FLOOR, HH, t, s.t0 + 0.4, { slide: 0.3, hold: 'clipboard' }); sceneTitle('Aralsk', t, s.t0 + 0.1, { x: W / 2, align: 'center' }); if (t > C.smallpox) tagBox('SMALLPOX', W * 0.5, H * 0.27, t, C.smallpox + 0.1, { color: '#8b1e1e' }); },
+    ten: (t, lt, u, s) => { plate('room', u, { blur: 3 }); card(W * 0.5, H * 0.5, 680 * U, t, s.t0, { kicker: 'ARALSK · 1971', title: 'Public health bulletin', body: t > C.three ? '10 cases  ·  3 deaths' : '10 cases', bodyBold: true, bodySize: 0.05 }); },
+    quar: (t, lt, u, s) => { plate('street', u); ctx.fillStyle = '#c33'; ctx.fillRect(W * 0.3, H * 0.8, W * 0.36, 12 * U); for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? '#fff' : '#c33'; ctx.fillRect(W * 0.3 + i * W * 0.06, H * 0.8, W * 0.06, 12 * U); } who('worker', 'worried', W * 0.18, FLOOR, HH, t, s.t0, { slide: -0.3 }); who('soldier', 'angry', W * 0.82, FLOOR, HH, t, s.t0 + 0.2, { slide: 0.3, right: 'out' }); sceneTitle('QUARANTINE', t, s.t0 + 0.3, { x: W / 2, align: 'center' }); if (t > C.traffic) sub('no traffic in or out', t, C.traffic, { y: H * 0.21, size: 30 }); },
+    vacc: (t, lt, u, s) => { plate('room', u); ['villager', 'villagerW', 'worker', 'woman', 'villager'].forEach((n, i) => who(n, i % 2 ? 'smile' : 'neutral', W * (0.1 + i * 0.12), FLOOR, HH * 0.85, t, s.t0 + 0.2 + i * 0.1)); who('doctor', 'neutral', W * 0.84, FLOOR, HH, t, s.t0 + 0.1, { slide: 0.3, hold: 'syringe' }); sceneTitle('Mass vaccination', t, s.t0 + 0.1, { x: W / 2, align: 'center' }); num(W / 2, H * 0.24, t, s.t0 + 0.4, 1.0, 0, 50000, { suffix: ' people', size: 46 }); if (t > C.weeks) sub('in under two weeks', t, C.weeks, { y: H * 0.31, size: 28, color: '#f5e6c8' }); },
+    secret2: (t, lt, u, s) => { plate('office', u); card(W * 0.5, H * 0.5, 660 * U, t, s.t0, { kicker: 'ARALSK · 1971', title: 'Outbreak records', body: 'Origin remains disputed', seal: 'SEALED', sealAt: 1.0 }); },
+    general: (t, lt, u, s) => { plate('archive', u); who('general', 'neutral', W * 0.22, FLOOR, HH, t, s.t0, { slide: -0.3, hold: 'pen' }); card(W * 0.62, H * 0.46, 560 * U, t, s.t0 + 0.4, { kicker: 'MEMOIRS · A SOVIET GENERAL', title: 'The 1971 test', body: 'Written years later' }); },
+    g400: (t, lt, u, s) => { plate('archive', 0.5, { push: 0, blur: 5 }); paperSheet(W * 0.5, H * 0.55, W * 0.8, H * 0.62, t, s.t0 - 0.3, 0); const hl = ease.cam(clamp((t - s.t0 - 0.4) / 0.4)); ctx.save(); ctx.globalAlpha = 0.65; ctx.fillStyle = '#ffe94a'; ctx.fillRect(W * 0.27, H * 0.5, W * 0.46 * hl, H * 0.075); ctx.restore(); q(() => ['...that summer, on the island,', '400 grams of smallpox', 'were set off during a test.'].forEach((ln, i) => textFx(ctx, ln, W * 0.5, H * (0.44 + i * 0.1), { font: `400 ${(i === 1 ? 50 : 38) * U}px "Libre Baskerville"`, color: '#2c2214', t: 1e9, shadow: false }))); },
+    argue: (t, lt, u, s) => { plate('archive', u); who('scientist', 'worried', W * 0.24, FLOOR, HH, t, s.t0, { slide: -0.3, right: 'out' }); who('official', 'neutral', W * 0.76, FLOOR, HH, t, s.t0 + 0.2, { slide: 0.3, hold: 'magnifier' }); speech('Somewhere else?', W * 0.5, H * 0.24, t, s.t0 + 0.8); },
+    back: (t, lt, u, s) => { plate('train', u, { push: 0.1 }); sceneTitle('1988', t, s.t0 + 0.1); sub('back to that train', t, s.t0 + 0.4, { x: W * 0.06, y: H * 0.21, align: 'left', color: '#f5e6c8' }); },
+    treaty: (t, lt, u, s) => { plate('office', u); who('general', 'smile', W * 0.16, FLOOR, HH, t, s.t0, { slide: -0.3 }); who('scientist', 'neutral', W * 0.84, FLOOR, HH, t, s.t0 + 0.2, { slide: 0.3 }); card(W * 0.5, H * 0.46, 600 * U, t, s.t0 + 0.4, { kicker: 'INTERNATIONAL TREATY', title: 'Biological Weapons', body: 'Convention — signed by the USSR' }); },
+    poured: (t, lt, u, s) => { plate('room', u); for (let i = 0; i < 4; i++) sprite(ctx, kit.canister, W * (0.38 + i * 0.08), FLOOR, 160 * U * pop(t, s.t0 + 0.2 + i * 0.08), { anchor: 'bottom' }); who('scientist', 'neutral', W * 0.14, FLOOR, HH, t, null, { hold: 'jar' }); who('scientist', 'worried', W * 0.86, FLOOR, HH, t, null, { hold: 'bleach' }); num(W * 0.5, H * 0.14, t, C.l250, 0.6, 0, 250, { suffix: ' litres each', size: 52 }); if (t > C.bleach) tagBox('+ bleach', W * 0.5, H * 0.26, t, C.bleach); },
+    loaded: (t, lt, u, s) => { plate('train', u, { push: 0.08 }); for (let i = 0; i < 4; i++) { const k = clamp((lt - 0.3 - i * 0.35) / 0.5); sprite(ctx, kit.canister, lerp(W * 0.12, W * (0.52 + i * 0.06), ease.cam(k)), lerp(H * 0.9, H * 0.55, ease.cam(k)) - Math.sin(Math.PI * k) * 100 * U, 80 * U, { anchor: 'center', alpha: 1 - clamp((k - 0.95) * 20) }); } who('soldier', 'neutral', W * 0.12, FLOOR, HH, t, null, { left: 'up', right: 'up' }); sceneTitle('two dozen cars', t, s.t0 + 0.6, { x: W * 0.94, align: 'right' }); },
+    dug: (t, lt, u, s) => { plate('village', u, { night: 0.85 }); for (let i = 0; i < 4; i++) { ctx.fillStyle = '#1b140c'; ctx.beginPath(); ctx.ellipse(W * (0.15 + i * 0.24), H * 0.9, 80 * U, 18 * U, 0, 0, Math.PI * 2); ctx.fill(); } [0.2, 0.5, 0.8].forEach((x, i) => { const a = -0.5 + Math.sin(t * 6 + i) * 0.35, X = W * x, hh = HH * 0.9; const hp = [X + 118 * hh / 360, FLOOR - 120 * hh / 360 + Math.sin(t * 6 + i) * 8 * U]; who('soldier', 'neutral', X, FLOOR, hh, t, null, { right: 'hold', rt: hp }); shovel(ctx, hp[0], hp[1], hh * 0.6, a); }); num(W * 0.5, H * 0.14, t, C.pits, 0.8, 0, 11, { suffix: ' pits', size: 60 }); },
+    cotton: (t, lt, u, s) => { plate('cotton', u); who('worker', 'neutral', W * 0.16, FLOOR, HH, t, s.t0, { slide: -0.3 }); who('villagerW', 'smile', W * 0.84, FLOOR, HH, t, s.t0 + 0.2, { slide: 0.3 }); sceneTitle('cotton in the desert', t, s.t0 + 0.1, { x: W / 2, align: 'center' }); },
+    april: (t, lt, u, s) => { plate('village', u); sceneTitle('Kantubek · 1992', t, s.t0 + 0.1); ['soldier', 'woman', 'villager'].forEach((n, i) => who(n, 'sad', W * (0.42 + i * 0.12), FLOOR, HH * 0.8, t, null, { hold: 'suitcase', exit: n === 'soldier' ? s.t0 + 1.0 : C.families + 0.3, exitDir: 1 })); },
+    ghost: (t, lt, u, s) => { plate('street', u, { push: 0.1 }); const tx = ((lt * 0.25) % 1.2) * W - W * 0.1; ctx.save(); ctx.translate(tx, H * 0.88); ctx.rotate(lt * 4); ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 3 * U; for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.arc(0, 0, 30 * U, i, i + 2); ctx.stroke(); } ctx.restore(); sceneTitle('Kantubek', t, s.t0 + 0.2); sub('a ghost town', t, s.t0 + 0.6, { x: W * 0.06, y: H * 0.21, align: 'left', color: '#f5e6c8' }); },
+    sats: (t, lt, u, s) => { plate('archive', u); card(W * 0.5, H * 0.48, 620 * U, t, s.t0 + 0.1, { kicker: 'US INTELLIGENCE · 1988', title: 'Satellite imagery', body: 'Unusual activity on the island' }); sprite(ctx, kit.spysat, W * 0.82, H * 0.2, 110 * U * pop(t, s.t0 + 0.4), { anchor: 'center' }); },
+    photo: (t, lt, u, s) => { polaroidOn('archive', t, s, [59.27, 45.08, 10.4], 0.1, true); title('1988', t, s.t0 + 0.2, { size: 50 }); },
+    truth: (t, lt, u, s) => { plate('archive', u); who('official', 'worried', W * 0.22, FLOOR, HH, t, s.t0, { slide: -0.3, hold: 'suitcase' }); who('official', 'neutral', W * 0.8, FLOOR, HH, t, s.t0 + 0.3, { slide: 0.3 }); sceneTitle('1992', t, s.t0 + 0.1, { x: W / 2, align: 'center' }); if (t > C.alibek) card(W * 0.52, H * 0.45, 540 * U, t, C.alibek, { kicker: '1992 · TESTIMONY', title: 'Ken Alibek', body: 'Former Soviet program official' }); },
+    samples2: (t, lt, u, s) => { plate('room', u); who('hazmat', 'neutral', W * 0.26, FLOOR, HH, t, s.t0, { slide: -0.3, hold: 'jar' }); who('hazmat', 'worried', W * 0.76, FLOOR, HH, t, s.t0 + 0.3, { slide: 0.3, hold: 'magnifier' }); if (t > C.tenYears) tagBox('about 10 years later', W * 0.5, H * 0.18, t, C.tenYears); },
+    six: (t, lt, u, s) => { plate('archive', u, { blur: 3 }); card(W * 0.5, H * 0.5, 700 * U, t, s.t0, { kicker: 'VOZROZHDENIYA · FOLLOW-UP', title: 'The buried hazard remained', body: '6 of 11 pits still held living spores', bodyBold: true, bodyColor: '#3d6b1f' }); },
+    walk: (t, lt, u, s) => { plate('street', u); who('worker', 'neutral', W * 0.44 + lt * W * 0.03, FLOOR, HH, t, s.t0, { slide: -0.4 }); sceneTitle('anyone could walk in', t, s.t0 + 0.2, { x: W / 2, align: 'center' }); },
+    bleach2: (t, lt, u, s) => { plate('street', u); ctx.fillStyle = '#2a1d10'; ctx.beginPath(); ctx.ellipse(W * 0.5, H * 0.88, 230 * U, 50 * U, 0, 0, Math.PI * 2); ctx.fill();
+      for (let i = 0; i < 18; i++) { ctx.save(); ctx.globalAlpha = t > C.alive ? 0.6 + 0.4 * Math.sin(t * 6 + i) : 0.25; ctx.fillStyle = '#b6ff5a'; ctx.shadowColor = '#b6ff5a'; ctx.shadowBlur = 12 * U; ctx.beginPath(); ctx.arc(W * 0.5 + (rand(i) - 0.5) * 360 * U, H * 0.88 + (rand(i + 3) - 0.5) * 60 * U, 5 * U, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+      who('hazmat', 'neutral', W * 0.16, FLOOR, HH, t, s.t0, { slide: -0.3, hold: 'bleach' }); who('hazmat', t > C.alive ? 'worried' : 'neutral', W * 0.84, FLOOR, HH, t, s.t0 + 0.2, { slide: 0.3, hold: 'bleach' });
+      tagBox('2× bleach', W * 0.3, H * 0.2, t, s.t0 + 0.3); if (t > C.sand) tagBox('1.5 m of sand removed', W * 0.66, H * 0.2, t, C.sand);
+      if (t > C.alive) sceneTitle('still alive', t, C.alive, { x: W / 2, y: H * 0.36, align: 'center' }); },
+    teams: (t, lt, u, s) => { plate('street', u); ['hazmat', 'hazmat', 'hazmat'].forEach((n, i) => who(n, 'neutral', W * (0.22 + i * 0.28), FLOOR, HH, t, s.t0 + 0.1 + i * 0.12, { hold: i === 1 ? 'syringe' : null })); sceneTitle('2002', t, s.t0 + 0.1, { x: W / 2, align: 'center' }); sub('Cleanup teams arrive', t, s.t0 + 0.5, { y: H * 0.22, color: '#f5e6c8', size: 34 }); },
+  };
+  SHOTS.forEach((sh) => { if (sh.fmt !== 'map' && V3[sh.key]) { sh.fmt = 'plate'; sh.draw = V3[sh.key]; } });
+  // shots still not plate-based (and not maps) fall back to a blurred plate instead of any plain colour
+  SHOTS.forEach((sh) => { if (sh.fmt === 'info' || sh.fmt === 'card' || sh.fmt === 'doc') { const d = sh.draw; sh.fmt = 'plate'; sh.draw = (t, lt, u, s) => { plate('archive', 0.5, { push: 0, blur: 6 }); NOBG = true; d(t, lt, u, s); NOBG = false; }; } });
+
   // ------------------------------------------------------------ shared drawers used above
   function rankBadge(x, y, rk, t, t0) {
     const s = pop(t, t0); if (s <= 0) return;
@@ -760,6 +870,8 @@ export async function create(canvas, W, H) {
       if (s.wipe && prev && prev.fmt === 'map' && lt < 0.4) wipeLine(ctx, W, H, lt / 0.4, U);
       const c0 = camAt(s, t - 1 / FPS), dz = Math.abs(cam.z - c0.z) * FPS;
       if (dz > 2.2 && dz < 40) zoomBlur(ctx, W, H, clamp((dz - 2.2) / 5) * 0.55);
+    } else if (s.fmt === 'plate') {
+      s.draw(t, lt, u, s);
     } else {
       if (s.fmt === 'set') drawSet(ctx, W, H, s.set, u, { push: s.push ?? 0.06, opts: s.opts || {} });
       s.draw(t, lt, u, s);
@@ -782,5 +894,5 @@ export async function create(canvas, W, H) {
 
   const sfx = [];
   SHOTS.forEach((s, i) => { if (i) sfx.push(s.fmt === 'map' && SHOTS[i - 1].fmt === 'map' ? [s.t0, 'whoosh', 0.7, 0.45] : [s.t0, 'slide']); });
-  return { render, duration: DURATION, sfx, music: true, vo: 'data/vo/voz_edit.wav', cues: C, shots: SHOTS.map((s) => [s.t0.toFixed(1), s.fmt]) };
+  return { render, duration: DURATION, sfx, music: true, vo: 'data/vo/voz_edit.wav', cues: C, shots: SHOTS.map((s) => [s.t0.toFixed(1), s.fmt, s.key, s.set || '']) };
 }

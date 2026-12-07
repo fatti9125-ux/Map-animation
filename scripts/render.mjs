@@ -39,8 +39,8 @@ async function openPage() {
 
 if (args.cues) {
   const page = await openPage();
-  const T = await page.evaluate(() => window.SCENE.cues || {});
-  console.log(Object.entries(T).map(([k, v]) => `${k}=${(+v).toFixed(2)}`).join('  '));
+  const T = await page.evaluate(() => ({ cues: window.SCENE.cues, shots: window.SCENE.shots }));
+  console.log(JSON.stringify(T.shots)); console.log(Object.entries(T.cues).map(([k, v]) => `${k}=${(+v).toFixed(2)}`).join('  '));
 } else if (args.stills) {
   const outdir = path.resolve(args.outdir || 'out/stills');
   fs.mkdirSync(outdir, { recursive: true });

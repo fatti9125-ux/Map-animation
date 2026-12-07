@@ -98,3 +98,22 @@ Use `workerSVG`, `frenchEngineerSVG` and `usEngineerSVG` as templates (`peg2()` 
 | Placement | On the shape's visual centre; size ≈ 30–45 % of the shape width; stays anchored to the map |
 
 Implemented as `mapFace(ctx, x, y, w, { mood, mouth, look, s, rot, blink, sweat })`.
+
+
+## 6. Peg v3 + photo plates (matched to the user's 4K Vozrozhdeniya reference)
+
+**Construction** (`peg3()` in `engine/src/characters.js`, viewBox 200×360, feet at y = 346):
+
+- **Head:** a separate, wide rounded-square head (`M28 98 Q26 42 100 38 …`) with a thick black outline and flat skin `#f4d9b8`.
+  - Eyes: two black dots, r = 5.8, at (74, 112) and (126, 112).
+  - Mouth: a small mouth set by the expression; brows only when emotional.
+- **Body:** a boxy coat, slightly wider at the hem, with rounded bottom corners.
+  - Details: buttons, lapels, a belt for the military, and a collar or shirt at the neck.
+  - Identity comes from the hat (peaked red-star cap, ushanka with bumpy fur, nurse cap, hazmat hood), glasses, moustache, scarf or bun.
+- **Arms:** `rodArms()` — a black outer stroke with a grey `#4a4d52` core, from the shoulder at (x ± 66k, yb − 120k), ending in a white round hand (r ≈ 0.013 h).
+  - Poses: `rest`, `out`, `up`, or `hold` at a point, with the prop centred on the hand.
+- **Expressions:** neutral, smile, worried, angry, sad (pre-rendered by `buildKitV3`).
+- **Scene staging:**
+  - Photo plate background with a slow push.
+  - Characters at about 50 % of frame height, standing on the floor with a blurred contact shadow, entering by a short slide from the frame edge.
+  - Parchment cards / cream tag boxes for information; white serif titles. No plain colour fills.
