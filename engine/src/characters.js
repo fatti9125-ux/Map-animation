@@ -465,22 +465,24 @@ export function pegPt(x, yb, h, px, py) {
 }
 
 // STICK ARMS (reference style): thin black curved strokes. pose: 'rest' | 'up' | 'hold' (to target) | 'wave'
-export function stickArms(ctx, x, yb, h, { left = 'rest', right = 'rest', lt = null, rt = null, t = 0, alpha = 1, flip = false } = {}) {
+export function stickArms(ctx, x, yb, h, { left = 'rest', right = 'rest', lt = null, rt = null, t = 0, alpha = 1, flip = false, hands = true } = {}) {
+  // Arms start ON the body outline at the shoulder, bow outward away from the body and end in a small
+  // round hand outside the silhouette, so they always read as attached limbs (user feedback 2026-12).
   if (alpha <= 0) return;
-  const k = h / 370, w = Math.max(1.4, h * 0.017);
+  const w = Math.max(1.6, h * 0.019);
   ctx.save(); ctx.globalAlpha = alpha;
-  ctx.strokeStyle = '#17120e'; ctx.lineWidth = w; ctx.lineCap = 'round';
+  ctx.strokeStyle = '#17120e'; ctx.fillStyle = '#17120e'; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (const side of [-1, 1]) {
     const pose = side < 0 ? left : right;
     const tgt = side < 0 ? lt : rt;
-    const sx = 100 + side * 70, sy = 184;
-    const S = pegPt(x, yb, h, sx, sy);
-    let C, E;
-    if (pose === 'rest') { C = pegPt(x, yb, h, 100 + side * 82, 228); E = pegPt(x, yb, h, 100 + side * 72, 262); }
-    else if (pose === 'up') { C = pegPt(x, yb, h, 100 + side * 98, 150); E = pegPt(x, yb, h, 100 + side * 96, 92 + Math.sin(t * 9 + side) * 6); }
-    else if (pose === 'wave') { const a = Math.sin(t * 10) * 14; C = pegPt(x, yb, h, 100 + side * 100, 170); E = pegPt(x, yb, h, 100 + side * (104 + a * 0.3), 110 + a); }
-    else { E = tgt; C = [(S[0] + E[0]) / 2 + side * 12 * k, (S[1] + E[1]) / 2 + 22 * k]; }
+    let S, C, E;
+    if (pose === 'up') { S = pegPt(x, yb, h, 100 + side * 79, 176); C = pegPt(x, yb, h, 100 + side * 112, 150); E = pegPt(x, yb, h, 100 + side * 114, 100 + Math.sin(t * 9 + side) * 6); }
+    else if (pose === 'wave') { const a = Math.sin(t * 10) * 14; S = pegPt(x, yb, h, 100 + side * 79, 176); C = pegPt(x, yb, h, 100 + side * 112, 160); E = pegPt(x, yb, h, 100 + side * (114 + a * 0.3), 112 + a); }
+    else if (pose === 'hold' && tgt) { S = pegPt(x, yb, h, 100 + side * 79, 186); E = tgt; C = [(S[0] + E[0]) / 2 + side * 6 * h / 370, Math.max(S[1], E[1]) + 18 * h / 370]; }
+    else if (pose === 'out') { S = pegPt(x, yb, h, 100 + side * 79, 186); C = pegPt(x, yb, h, 100 + side * 112, 208); E = pegPt(x, yb, h, 100 + side * 140, 196); }
+    else { S = pegPt(x, yb, h, 100 + side * 79, 186); C = pegPt(x, yb, h, 100 + side * 104, 212); E = pegPt(x, yb, h, 100 + side * 106, 252); }
     ctx.beginPath(); ctx.moveTo(...S); ctx.quadraticCurveTo(...C, ...E); ctx.stroke();
+    if (hands) { ctx.beginPath(); ctx.arc(E[0], E[1], w * 0.95, 0, Math.PI * 2); ctx.fill(); }
   }
   ctx.restore();
 }
@@ -671,6 +673,13 @@ export function kidSVG(expr = 'smile', variant = 0) {
 }
 
 // ---------- hand-held props (canvas) ----------
+// where the hand grips each prop, in prop units: draw the prop at hand - GRIP*scale, then the arm + hand on top
+export const GRIP = { jar: [-9, -12], syringe: [0, -8], clipboard: [-16, 0], suitcase: [0, -20], magnifier: [20, 20], rifle: [0, 0], pen: [0, 0], bleach: [-12, -8] };
+export function propInHand(ctx, kind, hx, hy, s, rot = 0) {
+  if (kind === 'magnifier') rot += Math.PI / 2; // lens up-and-out, away from the face
+  const g = GRIP[kind] || [0, 0], c = Math.cos(rot), sn = Math.sin(rot);
+  prop(ctx, kind, hx - (g[0] * c - g[1] * sn) * s, hy - (g[0] * sn + g[1] * c) * s, s, rot);
+}
 export function prop(ctx, kind, x, y, s, rot = 0, alpha = 1) {
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 2;
@@ -706,8 +715,8 @@ export function crowd(ctx, people, { rows = 3, perRow = 6, x0, x1, yBack, yFront
     contactShadow(ctx, p.x, p.y, p.h * 0.6, 0.4);
     ctx.translate(p.x, p.y); ctx.scale(s * sc, s * sc); ctx.translate(-p.x, -p.y);
     sprite(ctx, p.img, p.x, p.y, p.h, { shadow: false });
-    const hand = pegPt(p.x, p.y, p.h, 188, 196);
-    if (hold && p.k % 3 === 0) { stickArms(ctx, p.x, p.y, p.h, { right: 'hold', rt: hand }); prop(ctx, hold, hand[0], hand[1], p.h / 140); }
+    const hand = pegPt(p.x, p.y, p.h, 210, 214);
+    if (hold && p.k % 3 === 0) { propInHand(ctx, hold, hand[0], hand[1], p.h / 140); stickArms(ctx, p.x, p.y, p.h, { right: 'hold', rt: hand }); }
     else stickArms(ctx, p.x, p.y, p.h, { right: wave && p.k % 4 === 1 ? 'wave' : 'rest', t: t + p.k });
     ctx.restore();
   });

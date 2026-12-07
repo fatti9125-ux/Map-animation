@@ -140,25 +140,22 @@ Read `docs/analysis/usa-independence-longform-16x9.md` first.
   - into an infographic: rise or push
   - back to the map: light zoom-blur
 
-## Character scenes (v3 + photo plates; the user's preferred look, used in `anthrax.js`)
+## User preferences for character scenes (latest feedback, overrides older notes)
 
-- **Backgrounds are photoreal plates, never plain colour.** Use `data/plates/*.jpg` (2560 px, from the user's own reference video, watermark inpainted): `train`, `office`, `dock`, `deck`, `deckCabin`, `village`, `street`, `archive`, `cotton`, `room`.
-  - Draw with `plate(name, u, {push, pan, blur, night})`: a slow Ken Burns push (4 → 10 %) plus a soft vignette. Use `night: 0.85` for night scenes and `blur: 3–6` behind cards and polaroids.
-  - Before you use a new plate, check that it has no baked-in characters, text or cards from the source frame. Pick a frame from the start or end of a cut, never a crossfade.
-  - **No plain blue panels, grid backgrounds or vector "sets"** for character scenes. Maps stay as they are.
-- **Characters: peg v3** (`buildKitV3()` → `k3['soldier_smile']`, expressions neutral / smile / worried / angry / sad).
-  - Shape: a separate rounded-square head on a boxy coat body.
-  - Arms: `rodArms()` — black-outlined grey rods with **white round hands**. Poses are `rest`, `out`, `up`, or `hold` at a point, with a prop in the hand.
-  - Size and placement: about 50 % of frame height (`HH = 0.52 H`), feet on the floor line (`0.95 H`), with a soft elliptical floor shadow. Use the `who(name, expr, x, floor, h, t, t0, {slide, hold, left, right, exit})` helper. Usually two people at about 0.16 W and 0.84 W, leaving the middle for a card.
-  - Cast: soldier, general, scientist, official, worker, woman, doctor, villager, villagerW, hazmat.
-- **Graphics on these scenes:**
-  - **Parchment record cards** (`card()`): small-caps kicker like `FACILITY RECORD · 1954`, a serif title (auto-fit), a divider, body text, ruled lines and an optional red `SEALED` box. They are drawn in the text pass, so nothing covers them.
-  - **Cream tag boxes** (`tagBox()`) for labels like "Anthrax", "Smallpox" and symptoms.
-  - **White serif scene titles** at the top-left or top-centre (`sceneTitle`), with yellow Montserrat subs.
+- **Keep the illustrated peg2 look**: 2.5D vector sets plus peg2 characters, as in `out/anthrax_island_full_16x9.mp4`.
+  - The photo-plate + peg v3 experiment (`buildKitV3`, `data/plates`) was rejected ("made it worse"). Don't use it unless asked.
+- **No blue check/grid backgrounds.** `panel()` is banned. Behind cards and infographics, use `bgSet(name, u, {blur, dark})`: a blurred, darkened illustrated set that matches the topic.
+- **No off-white parchment/paper cards** (no `paperSheet`, desk docs or cream cards).
+  - Put the text straight on the scene: white serif titles, yellow Montserrat subs, `halo: true`, red stamps.
+  - Polaroids use a dark print frame.
+- **Arms must be visibly attached:**
+  - `stickArms` starts on the body outline at the shoulder, bows outward and ends in a small round dark hand outside the silhouette.
+  - Props go in the hand via `propInHand` (`GRIP` table): the prop is drawn first, then the arm and hand on top, so the hand grips the handle.
+  - Keep held props inside the frame.
 
 ## Characters
 
-- **Peg-dolls: use v3 for character scenes** (see the section above). v2 is still fine for small on-map figures. **v2:** (`peg2` / `workerSVG` / `frenchEngineerSVG` / `usEngineerSVG` + `stickArms`; see `docs/CHARACTER_STYLE.md` §4). It has the U-collar round head, low-set dot eyes and thin black **stick arms**. The older version is described below:
+- **Peg-dolls: use v2** (the user's preferred look; see the section above for arm rules). **v2:** (`peg2` / `workerSVG` / `frenchEngineerSVG` / `usEngineerSVG` + `stickArms`; see `docs/CHARACTER_STYLE.md` §4). It has the U-collar round head, low-set dot eyes and thin black **stick arms**. The older version is described below:
   - Shape: one continuous silhouette — a dome head flowing into a slightly flared body, no neck, no legs.
   - Face: two small black vertical-oval dot eyes at about 55 % of the head height, a tiny line mouth, and brows only when emotional.
   - Identity comes from the costume, hair, beard and hat.
@@ -202,7 +199,7 @@ Read `docs/analysis/usa-independence-longform-16x9.md` first.
 
 ## Don'ts
 
-- Don't use plain blue/flat-colour backgrounds for character scenes. Use a photo plate.
+- Don't use plain blue / grid backgrounds or off-white paper cards. Use blurred illustrated sets with text on top.
 - Don't copy any reference channel's characters, art or branding. Build original casts with the same construction rules.
 - Don't use Sentinel-2 (EOX, CC BY-NC-SA) for commercial work without swapping the close-up source. Always keep the credit line.
 - Don't let text collide with captions or the screen edge: check stills at the 1-second marks around every new label.

@@ -78,7 +78,8 @@ Use `workerSVG`, `frenchEngineerSVG` and `usEngineerSVG` as templates (`peg2()` 
 - **Costume:** painterly fabric with soft folds and buttons; shading falls darker on the right side; a faint grain.
 - **Outline:** thin warm brown (`#5b4331`) around the whole silhouette.
 - **STICK ARMS:** thin black curved strokes about 1.7 % of the figure height, drawn on canvas (`stickArms`).
-  - At rest they hug the body sides like `( )`.
+  - They are **attached**: each arm starts on the outline at shoulder height, bows outward like `( )` *outside* the body, and ends in a small round dark hand.
+  - Props are held via `propInHand` (the hand sits on the handle).
   - Poses: `up`, `wave`, or `hold` (reaching to a target).
   - Hands are just the stroke ends; props (`shovel`, muskets, signs, scrolls) attach there.
 - **Miniatures:** on maps, use figures at 5–8 % of frame height in dense, overlapping crowds, sorted back-to-front, each with a contact shadow. Spawn them staggered with pops, and loop small actions (digging).
@@ -100,7 +101,7 @@ Use `workerSVG`, `frenchEngineerSVG` and `usEngineerSVG` as templates (`peg2()` 
 Implemented as `mapFace(ctx, x, y, w, { mood, mouth, look, s, rot, blink, sweat })`.
 
 
-## 6. Peg v3 + photo plates (matched to the user's 4K Vozrozhdeniya reference)
+## 6. Peg v3 + photo plates (experiment — rejected by the user, keep peg2)
 
 **Construction** (`peg3()` in `engine/src/characters.js`, viewBox 200×360, feet at y = 346):
 

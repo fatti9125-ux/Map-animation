@@ -8,7 +8,7 @@ import {
   fillRegion, textFx, drawOn, bezierPts, arrowHead, sprite, contactShadow,
   zoomBlur, dirBlur, vignette, paperTexture, drawRelief,
 } from '../src/core.js';
-import { buildKit, buildKitV3, rodArms, mapFace, stickArms, pegPt, shovel, flagCard, person, starBurst, prop, crowd } from '../src/characters.js';
+import { buildKit, buildKitV3, rodArms, mapFace, stickArms, pegPt, propInHand, shovel, flagCard, person, starBurst, prop, crowd } from '../src/characters.js';
 import { routePts, pointAlong, ruler, pin, badge, counter, stamp2, wipeX, wipeLine, neonEdge, nightGrade } from '../src/mograph.js';
 import { drawSet } from '../src/sets.js';
 
@@ -78,9 +78,9 @@ export async function create(canvas, W, H) {
     ctx.save(); ctx.translate(X, y); ctx.scale(o.slide ? 1 : s, o.slide ? 1 : s); ctx.translate(-X, -y);
     sprite(ctx, img, X, y, h, { shadow: false, flip: !!o.flip });
     let rt = o.rt, lt = o.lt;
-    if (o.hold) { rt = pegPt(X, y, h, 186, 196 + (o.bob ? Math.sin(t * 7) * 8 : 0)); }
+    if (o.hold) { rt = pegPt(X, y, h, 214, 214 + (o.bob ? Math.sin(t * 7) * 8 : 0)); }
+    if (o.hold) propInHand(ctx, o.hold, rt[0], rt[1], h / 150, o.propRot || 0);
     stickArms(ctx, X, y, h, { left: o.left || 'rest', right: o.hold ? 'hold' : (o.right || 'rest'), lt, rt, t });
-    if (o.hold) prop(ctx, o.hold, rt[0], rt[1], h / 150, o.propRot || 0);
     ctx.restore();
     return { x: X, y, h };
   };
@@ -149,6 +149,10 @@ export async function create(canvas, W, H) {
     const r = ctx.createRadialGradient(W * 0.5, H * 0.45, 0, W * 0.5, H * 0.45, W * 0.6); r.addColorStop(0, 'rgba(255,200,130,0.25)'); r.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = r; ctx.fillRect(0, 0, W, H);
   };
   let NOBG = false;
+  const bgSet = (name, u, o = {}) => { // soft, out-of-focus scene behind cards/infographics (no plain colour, no grid)
+    ctx.save(); ctx.filter = `blur(${(o.blur ?? 7) * U}px)`; drawSet(ctx, W, H, name, u, { push: 0.04, opts: o.opts || {} }); ctx.restore();
+    ctx.fillStyle = `rgba(12,9,6,${o.dark ?? 0.4})`; ctx.fillRect(0, 0, W, H);
+  };
   const panel = () => { if (NOBG) return; const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * 0.7); g.addColorStop(0, '#1c2433'); g.addColorStop(1, '#070a10'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = 'rgba(120,170,220,0.07)'; ctx.lineWidth = 1; for (let x = 0; x < W; x += 40 * U) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); } for (let y = 0; y < H; y += 40 * U) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } };
 
   // ------------------------------------------------------------ map rendering
@@ -221,7 +225,7 @@ export async function create(canvas, W, H) {
   } });
   cue('leaving', 'The sea was leaving', 27.8);
   shot(cue('tSecret', 'a secret island', 29.9), 'card', { draw(t, lt, u, s) {
-    panel(); polaroid(W * 0.5, H * 0.55, 560 * U, t, s.t0, -0.04, [59.3, 45.15, 9.8], 1);
+    bgSet('office', u); polaroid(W * 0.5, H * 0.55, 560 * U, t, s.t0, -0.04, [59.3, 45.15, 9.8], 1);
     stampQ('CLASSIFIED', W * 0.62, H * 0.66, 56, t, s.t0 + 0.45, { rot: -0.12 });
     title('a secret island', t, s.t0 + 0.1, { size: 50 });
   } });
@@ -299,11 +303,8 @@ export async function create(canvas, W, H) {
   } });
   cue('lab', 'top-secret laboratory', 79);
   shot(cue('y1954', 'By 1954', 82.4), 'doc', { draw(t, lt, u, s) {
-    desk();
-    if (paperSheet(W * 0.5, H * 0.56, 620 * U, 420 * U, t, s.t0, -0.03)) {
-      ctx.save(); ctx.translate(W * 0.5, H * 0.56); ctx.rotate(-0.03); ctx.fillStyle = '#c9a86a'; ctx.fillRect(-310 * U, -250 * U, 200 * U, 50 * U); ctx.restore();
-      q(() => textFx(ctx, 'CODE NAME', W * 0.5, H * 0.44, { font: `700 ${30 * U}px Montserrat`, t, t0: s.t0 + 0.3, per: 0.02, color: '#3a2a16', shadow: false }));
-    }
+    bgSet('office', u);
+    q(() => textFx(ctx, 'CODE NAME', W * 0.5, H * 0.44, { font: `700 ${34 * U}px Montserrat`, t, t0: s.t0 + 0.3, per: 0.02, color: Y, halo: true }));
     stampQ('ARALSK-7', W * 0.5, H * 0.6, 92, t, C.code + 0.05, { rot: -0.07, color: '#b3261e' });
     title('1954', t, s.t0 + 0.1);
   } });
@@ -330,11 +331,9 @@ export async function create(canvas, W, H) {
   } });
   cue('deadly', 'deadliest', 101.7);
   shot(cue('rule', 'There was one safety rule', 104.7), 'doc', { draw(t, lt, u, s) {
-    desk();
-    if (paperSheet(W * 0.5, H * 0.56, 560 * U, 520 * U, t, s.t0, 0.02)) {
-      q(() => textFx(ctx, 'SAFETY RULE', W * 0.5, H * 0.42, { font: `700 ${46 * U}px "Libre Baskerville"`, t, t0: s.t0 + 0.3, per: 0.03, color: '#2c2214', shadow: false }));
-      q(() => textFx(ctx, 'No. 1', W * 0.5, H * 0.52, { font: `700 ${80 * U}px "Libre Baskerville"`, t, t0: s.t0 + 0.7, per: 0.05, color: '#8b1e1e', shadow: false }));
-    }
+    bgSet('desert', u, { dark: 0.3 });
+    q(() => textFx(ctx, 'SAFETY RULE', W * 0.5, H * 0.42, { font: `700 ${50 * U}px "Libre Baskerville"`, t, t0: s.t0 + 0.3, per: 0.03, color: '#fff', halo: true }));
+    q(() => textFx(ctx, 'No. 1', W * 0.5, H * 0.56, { font: `700 ${96 * U}px "Libre Baskerville"`, t, t0: s.t0 + 0.7, per: 0.05, color: Y, halo: true }));
   } });
   shot(cue('colonel', 'A former Soviet colonel', 107), 'set', { set: 'office', push: 0.06, draw(t, lt, u, s) {
     actor(kit.officerSmile, W * 0.3, H * 1.04, 680 * U, t, s.t0, { slide: -0.3, right: 'up' });
@@ -413,7 +412,7 @@ export async function create(canvas, W, H) {
   } });
   cue('smallpox', 'It was smallpox', 164.8);
   shot(cue('ten', 'Ten people caught it', 167.1), 'info', { draw(t, lt, u, s) {
-    panel();
+    bgSet('clinic', u, { dark: 0.45 });
     for (let i = 0; i < 10; i++) {
       const x = W * (0.14 + (i % 5) * 0.18), y = H * (i < 5 ? 0.5 : 0.84), dead = i >= 7 && t > C.three + 0.3 + (i - 7) * 0.15;
       ctx.save(); if (dead) { ctx.translate(x, y); ctx.rotate(-1.3 * clamp((t - C.three - 0.3 - (i - 7) * 0.15) / 0.25)); ctx.translate(-x, -y); }
@@ -440,22 +439,20 @@ export async function create(canvas, W, H) {
   } });
   cue('weeks', 'in under two weeks', 179.3);
   shot(cue('secret2', 'The outbreak stayed secret', 181.4), 'doc', { draw(t, lt, u, s) {
-    desk(); paperSheet(W * 0.5, H * 0.56, 600 * U, 420 * U, t, s.t0, 0.03);
-    q(() => textFx(ctx, 'ARALSK OUTBREAK, 1971', W * 0.5, H * 0.45, { font: `700 ${34 * U}px "Libre Baskerville"`, t, t0: s.t0 + 0.2, per: 0.02, color: '#2c2214', shadow: false }));
+    bgSet('clinic', u);
+    q(() => textFx(ctx, 'ARALSK OUTBREAK, 1971', W * 0.5, H * 0.43, { font: `700 ${44 * U}px "Libre Baskerville"`, t, t0: s.t0 + 0.2, per: 0.02, color: '#fff', halo: true }));
     stampQ('SECRET', W * 0.5, H * 0.6, 100, t, s.t0 + 0.7, { rot: -0.1 }); title('for decades', t, s.t0 + 1.2, { y: H * 0.14 });
   } });
   shot(cue('general', 'Years later', 185.6), 'set', { set: 'office', push: 0.06, draw(t, lt, u, s) {
     actor(kit.officer, W * 0.34, H * 1.04, 640 * U, t, s.t0, { slide: -0.3, hold: 'pen' });
-    paperSheet(W * 0.74, H * 0.62, 300 * U, 380 * U, t, s.t0 + 0.5, 0.05);
-    q(() => textFx(ctx, 'MEMOIRS', W * 0.74, H * 0.5, { font: `700 ${34 * U}px "Libre Baskerville"`, t, t0: s.t0 + 0.7, per: 0.03, color: '#2c2214', shadow: false }));
+    q(() => textFx(ctx, 'MEMOIRS', W * 0.74, H * 0.5, { font: `700 ${54 * U}px "Libre Baskerville"`, t, t0: s.t0 + 0.7, per: 0.03, color: '#fff', halo: true }));
     sub('a Soviet general wrote...', t, s.t0 + 0.3, { y: H * 0.13, size: 34, color: '#fff' });
   } });
   shot(cue('g400', '400 grams', 188.8), 'doc', { draw(t, lt, u, s) {
-    desk(); paperSheet(W * 0.5, H * 0.55, W * 0.8, H * 0.62, t, s.t0 - 0.3, 0);
+    bgSet('office', u, { dark: 0.5 });
     const lines = ['...that summer, on the island,', '400 grams of smallpox', 'were set off during a test.'];
     const hl = ease.cam(clamp((t - s.t0 - 0.4) / 0.4));
-    ctx.save(); ctx.globalAlpha = 0.65; ctx.fillStyle = '#ffe94a'; ctx.fillRect(W * 0.27, H * 0.5, W * 0.46 * hl, H * 0.075); ctx.restore();
-    q(() => lines.forEach((ln, i) => textFx(ctx, ln, W * 0.5, H * (0.44 + i * 0.1), { font: `400 ${(i === 1 ? 50 : 38) * U}px "Libre Baskerville"`, color: '#2c2214', t: 1e9, shadow: false })));
+    q(() => { lines.forEach((ln, i) => textFx(ctx, ln, W * 0.5, H * (0.42 + i * 0.12), { font: `${i === 1 ? 700 : 400} ${(i === 1 ? 62 : 40) * U}px "Libre Baskerville"`, color: i === 1 ? Y : '#fff', t: 1e9, halo: true })); ctx.fillStyle = Y; ctx.fillRect(W * 0.27, H * 0.575, W * 0.46 * hl, 5 * U); });
   } });
   shot(cue('argue', 'Some experts still argue', 195.2), 'set', { set: 'lab', push: 0.07, draw(t, lt, u, s) {
     actor(kit.sciWorried, W * 0.26, H * 1.03, 600 * U, t, s.t0, { slide: -0.3, right: 'up' });
@@ -480,9 +477,9 @@ export async function create(canvas, W, H) {
     title('back to that train', t, s.t0 + 0.2, { size: 48 });
   } });
   shot(cue('treaty', 'By 1988', 208.7), 'doc', { draw(t, lt, u, s) {
-    desk(); paperSheet(W * 0.46, H * 0.56, 560 * U, 560 * U, t, s.t0, -0.04);
-    q(() => { textFx(ctx, 'CONVENTION', W * 0.46, H * 0.38, { font: `700 ${40 * U}px "Libre Baskerville"`, t, t0: s.t0 + 0.3, per: 0.02, color: '#2c2214', shadow: false }); textFx(ctx, 'banning biological weapons', W * 0.46, H * 0.45, { font: `400 ${26 * U}px "Libre Baskerville"`, t, t0: s.t0 + 0.6, per: 0.015, color: '#2c2214', shadow: false }); });
-    const pu = clamp((t - s.t0 - 1.2) / 1.0); ctx.save(); ctx.strokeStyle = '#1f2a6b'; ctx.lineWidth = 3 * U; ctx.beginPath(); for (let i = 0; i <= 30 * pu; i++) { const x = W * 0.38 + i * 6 * U, y = H * 0.7 + Math.sin(i * 0.9) * 10 * U; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); ctx.restore();
+    bgSet('office', u);
+    q(() => { textFx(ctx, 'CONVENTION', W * 0.46, H * 0.4, { font: `700 ${56 * U}px "Libre Baskerville"`, t, t0: s.t0 + 0.3, per: 0.02, color: '#fff', halo: true }); textFx(ctx, 'banning biological weapons', W * 0.46, H * 0.49, { font: `700 ${32 * U}px Montserrat`, t, t0: s.t0 + 0.6, per: 0.015, color: Y, halo: true }); });
+    const pu = clamp((t - s.t0 - 1.2) / 1.0); ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3 * U; ctx.beginPath(); for (let i = 0; i <= 30 * pu; i++) { const x = W * 0.38 + i * 6 * U, y = H * 0.7 + Math.sin(i * 0.9) * 10 * U; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); ctx.restore();
     mapFaceBadge(W * 0.82, H * 0.5, t, s.t0 + 0.5, 'happy');
     title('1988', t, s.t0 + 0.1, { y: H * 0.13 });
   } });
@@ -520,7 +517,7 @@ export async function create(canvas, W, H) {
   cue('miles', 'a thousand miles', 245.4); cue('noone', 'no one would ever go', 248.6);
   shot(cue('dug', 'soldiers dug', 252.6), 'set', { set: 'pitNight', push: 0.08, draw(t, lt, u, s) {
     for (let i = 0; i < 5; i++) { ctx.fillStyle = '#1b140c'; ctx.beginPath(); ctx.ellipse(W * (0.18 + i * 0.16), H * (0.72 + (i % 2) * 0.05), 80 * U, 22 * U, 0, 0, Math.PI * 2); ctx.fill(); }
-    [[0.12, 0.98], [0.42, 1.0], [0.72, 0.98]].forEach(([x, y], i) => { const h = 420 * U, px = W * x, py = H * y, a = -0.5 + Math.sin(t * 6 + i) * 0.35, hp = pegPt(px, py, h, 192, 200 + Math.sin(t * 6 + i) * 10); contactShadow(ctx, px, py, h * 0.55); sprite(ctx, kit.soldier, px, py, h, { shadow: false }); stickArms(ctx, px, py, h, { left: 'hold', lt: [hp[0] - Math.sin(a) * h * 0.14, hp[1] + Math.cos(a) * h * 0.14], right: 'hold', rt: hp }); shovel(ctx, hp[0], hp[1], h * 0.62, a); });
+    [[0.12, 0.98], [0.42, 1.0], [0.72, 0.98]].forEach(([x, y], i) => { const h = 420 * U, px = W * x, py = H * y, a = -0.5 + Math.sin(t * 6 + i) * 0.35, hp = pegPt(px, py, h, 216, 206 + Math.sin(t * 6 + i) * 10); contactShadow(ctx, px, py, h * 0.55); sprite(ctx, kit.soldier, px, py, h, { shadow: false }); stickArms(ctx, px, py, h, { left: 'hold', lt: [hp[0] - Math.sin(a) * h * 0.14, hp[1] + Math.cos(a) * h * 0.14], right: 'hold', rt: hp }); shovel(ctx, hp[0], hp[1], h * 0.62, a); });
     num(W * 0.5, H * 0.13, t, C.pits, 0.8, 0, 11, { suffix: ' pits', size: 60 });
   } });
   cue('pits', '11 pits', 253.3);
@@ -595,12 +592,12 @@ export async function create(canvas, W, H) {
     title('spotted unusual activity', t, s.t0 + 0.6, { size: 46, x: W * 0.66 });
   } });
   shot(cue('photo', 'on the island in 1988', 324.5), 'card', { draw(t, lt, u, s) {
-    panel(); polaroid(W * 0.5, H * 0.55, 600 * U, t, s.t0, 0.03, [59.27, 45.08, 10.4], 0.1, true);
+    bgSet('usOffice', u); polaroid(W * 0.5, H * 0.55, 600 * U, t, s.t0, 0.03, [59.27, 45.08, 10.4], 0.1, true);
     title('1988', t, s.t0 + 0.2, { size: 50 });
   } });
   shot(cue('truth', 'But the truth only came out', 327.3), 'set', { set: 'usOffice', push: 0.06, draw(t, lt, u, s) {
-    actor(kit.officialWorried, W * 0.3, H * 1.04, 620 * U, t, s.t0, { slide: -0.3, hold: 'suitcase' });
-    actor(kit.official, W * 0.78, H * 1.04, 600 * U, t, s.t0 + 0.4, { slide: 0.3, hold: 'clipboard' });
+    actor(kit.officialWorried, W * 0.3, H * 0.98, 600 * U, t, s.t0, { slide: -0.3, hold: 'suitcase' });
+    actor(kit.official, W * 0.78, H * 0.98, 580 * U, t, s.t0 + 0.4, { slide: 0.3, hold: 'clipboard' });
     title('1992', t, s.t0 + 0.2, { size: 50 }); if (t > C.alibek) sub('a senior Soviet official defected', t, C.alibek, { y: H * 0.21, size: 30 });
     if (t > C.told) speech('Anthrax is buried there.', W * 0.5, H * 0.34, t, C.told + 0.2);
   } });
@@ -612,7 +609,7 @@ export async function create(canvas, W, H) {
   } });
   cue('tenYears', '10 years after', 348.5);
   shot(cue('six', 'six of the 11 pits', 350.7), 'info', { draw(t, lt, u, s) {
-    panel();
+    bgSet('pitNight', u, { blur: 3, dark: 0.3 });
     for (let i = 0; i < 11; i++) { const x = W * (0.12 + (i % 6) * 0.152), y = H * (i < 6 ? 0.45 : 0.75), alive = [0, 2, 3, 6, 8, 10].includes(i); ctx.fillStyle = '#2a1d12'; ctx.beginPath(); ctx.ellipse(x, y + 40 * U, 70 * U, 24 * U, 0, 0, Math.PI * 2); ctx.fill(); if (alive && t > s.t0 + 0.6) { ctx.save(); ctx.globalAlpha = 0.5 + 0.3 * Math.sin(t * 5 + i); ctx.fillStyle = 'rgba(160,240,80,0.8)'; ctx.shadowColor = '#a0f050'; ctx.shadowBlur = 30 * U; ctx.beginPath(); ctx.ellipse(x, y + 40 * U, 54 * U, 16 * U, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); bio(x, y - 20 * U, 30 * U * pop(t, s.t0 + 0.6 + i * 0.05)); } }
     num(W * 0.5, H * 0.14, t, s.t0 + 0.4, 0.8, 0, 6, { suffix: ' of 11 pits', size: 60 }); sub('still held living anthrax spores', t, s.t0 + 0.9, { y: H * 0.22, size: 32, color: '#b6ff7a' });
   } });
@@ -785,9 +782,9 @@ export async function create(canvas, W, H) {
       if (t > C.alive) sceneTitle('still alive', t, C.alive, { x: W / 2, y: H * 0.36, align: 'center' }); },
     teams: (t, lt, u, s) => { plate('street', u); ['hazmat', 'hazmat', 'hazmat'].forEach((n, i) => who(n, 'neutral', W * (0.22 + i * 0.28), FLOOR, HH, t, s.t0 + 0.1 + i * 0.12, { hold: i === 1 ? 'syringe' : null })); sceneTitle('2002', t, s.t0 + 0.1, { x: W / 2, align: 'center' }); sub('Cleanup teams arrive', t, s.t0 + 0.5, { y: H * 0.22, color: '#f5e6c8', size: 34 }); },
   };
-  SHOTS.forEach((sh) => { if (sh.fmt !== 'map' && V3[sh.key]) { sh.fmt = 'plate'; sh.draw = V3[sh.key]; } });
+  // (v3 photo-plate remap disabled: the user preferred the illustrated peg2 version)
   // shots still not plate-based (and not maps) fall back to a blurred plate instead of any plain colour
-  SHOTS.forEach((sh) => { if (sh.fmt === 'info' || sh.fmt === 'card' || sh.fmt === 'doc') { const d = sh.draw; sh.fmt = 'plate'; sh.draw = (t, lt, u, s) => { plate('archive', 0.5, { push: 0, blur: 6 }); NOBG = true; d(t, lt, u, s); NOBG = false; }; } });
+
 
   // ------------------------------------------------------------ shared drawers used above
   function rankBadge(x, y, rk, t, t0) {
@@ -827,7 +824,7 @@ export async function create(canvas, W, H) {
     if (withPits) { const save = ctx; }
     const ph = w * 0.78;
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
-    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 30 * U; ctx.fillStyle = '#f4f1ea'; ctx.fillRect(-w / 2, -w * 0.47, w, w * 0.98); ctx.shadowColor = 'transparent';
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 30 * U; ctx.fillStyle = '#1b1814'; ctx.fillRect(-w / 2, -w * 0.47, w, w * 0.98); ctx.shadowColor = 'transparent'; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2 * U; ctx.strokeRect(-w / 2, -w * 0.47, w, w * 0.98); ctx.shadowColor = 'transparent';
     const sh = H * 0.62, sw = sh * (w * 0.9 / ph);
     ctx.drawImage(off, (W - sw) / 2, (H - sh) / 2, sw, sh, -w * 0.45, -w * 0.42, w * 0.9, ph);
     if (withPits) for (let i = 0; i < 3; i++) { ctx.strokeStyle = '#e02b2b'; ctx.lineWidth = 4 * U; ctx.beginPath(); ctx.arc(-w * 0.12 + i * w * 0.1, ph * 0.05 - w * 0.06 + (i % 2) * w * 0.06, w * 0.05, 0, Math.PI * 2); ctx.stroke(); }
