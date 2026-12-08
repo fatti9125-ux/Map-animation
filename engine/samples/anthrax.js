@@ -1028,7 +1028,7 @@ export async function create(canvas, W, H, cfg = {}) {
     if (LANES.bottom > 0) { const g = ctx.createLinearGradient(0, H * 0.7, 0, H); g.addColorStop(0, 'rgba(5,8,12,0)'); g.addColorStop(1, `rgba(5,8,12,${0.62 * LANES.bottom})`); ctx.fillStyle = g; ctx.fillRect(0, H * 0.7, W, H * 0.3); }
     // text last: nothing covers text
     for (const fn of TQ) fn();
-    if (SHORT) drawCaption(ctx, W, H, CAPS, t, { size: 54 * U, yFrac: 0.775 });
+    if (SHORT) drawCaption(ctx, W, H, CAPS, t, { size: 54 * U, yFrac: 0.775, pill: true });
     // snappy entrance for format changes (whip / zoom blur in the first frames)
     const prev = SHOTS[i - 1];
     if (prev && (prev.fmt !== s.fmt || s.fmt !== 'map') && lt < 0.18) {

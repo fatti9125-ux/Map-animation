@@ -260,7 +260,7 @@ export function textFx(ctx, str, x, y, o = {}) {
 
 // Caption system (genre-standard): one centred line, off-white, soft shadow, no box,
 // 1–5 word chunks, instant swap + 3-frame fade/rise in.
-export function drawCaption(ctx, W, H, caps, t, { size = 46, yFrac = 0.86 } = {}) {
+export function drawCaption(ctx, W, H, caps, t, { size = 46, yFrac = 0.86, pill = false } = {}) {
   let cur = null;
   for (let i = 0; i < caps.length; i++) {
     const end = caps[i + 1] ? caps[i + 1][0] : caps[i][0] + (caps[i][2] || 2.5);
@@ -272,9 +272,20 @@ export function drawCaption(ctx, W, H, caps, t, { size = 46, yFrac = 0.86 } = {}
   ctx.font = `500 ${size}px Roboto`;
   ctx.textAlign = 'center';
   ctx.globalAlpha = lerp(0.35, 1, u);
+  const y = H * yFrac + lerp(8, 0, u);
+  if (pill) { // dark rounded backing + outline: readable on any background
+    ctx.font = `700 ${size}px Roboto`;
+    const w = ctx.measureText(cur[1]).width + size * 1.1, h = size * 1.55;
+    ctx.fillStyle = 'rgba(8,10,14,0.72)';
+    ctx.beginPath(); ctx.roundRect(W / 2 - w / 2, y - size * 1.08, w, h, h / 2); ctx.fill();
+    ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.12; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    ctx.strokeText(cur[1], W / 2, y);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillText(cur[1], W / 2, y);
+    ctx.restore(); return;
+  }
   ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
   ctx.fillStyle = '#E9EEF0';
-  ctx.fillText(cur[1], W / 2, H * yFrac + lerp(8, 0, u));
+  ctx.fillText(cur[1], W / 2, y);
   ctx.restore();
 }
 
