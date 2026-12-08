@@ -5,10 +5,10 @@
 // with a dark halo — nothing is ever drawn over text and text is never placed on characters.
 import {
   FPS, clamp, lerp, inv, ease, pop, life, rand, View, TileLayer, geoPath, regionColor,
-  fillRegion, textFx, drawOn, bezierPts, arrowHead, sprite, contactShadow,
+  fillRegion, textFx, drawCaption, drawOn, bezierPts, arrowHead, sprite, contactShadow,
   zoomBlur, dirBlur, vignette, paperTexture, drawRelief,
 } from '../src/core.js';
-import { buildKit, buildKitV3, rodArms, mapFace, stickArms, pegPt, propInHand, shovel, flagCard, person, starBurst, prop, crowd } from '../src/characters.js';
+import { buildKit, buildKitV3, rodArms, mapFace, stickArms, pegPt, propInHand, shovel, flagCard, person, starBurst, prop, crowd as crowd0 } from '../src/characters.js';
 import { routePts, pointAlong, ruler, pin, badge, counter, stamp2, wipeX, wipeLine, neonEdge, nightGrade } from '../src/mograph.js';
 import { drawSet } from '../src/sets.js';
 
@@ -20,13 +20,14 @@ const TRAIN = [SVERD, [61.4, 55.15], [63.0, 54.0], [63.6, 53.2], [64.0, 51.0], [
 const SHIP = [[58.75, 44.25], [59.35, 44.62], [59.62, 45.05], [59.75, 45.5], [60.3, 46.05], [61.1, 46.5], [61.6, 46.76]];
 const BOAT = [ARALSK, [60.9, 46.35], [60.1, 45.8], [59.6, 45.4], [59.36, 45.2]];
 
-export async function create(canvas, W, H) {
+export async function create(canvas, W, H, cfg = {}) {
+  const SHORT = !!cfg.short; // 9:16 summary short (spliced VO, own shot list)
   const ctx = canvas.getContext('2d');
-  const U = H / 1080;
+  const U = Math.min(W, H) / 1080;
   const [manifest, geo, vo] = await Promise.all([
     fetch('../data/tiles/manifest.json').then((r) => r.json()),
     fetch('../data/geo/aral.json').then((r) => r.json()),
-    fetch('../data/vo/voz_edit.json').then((r) => r.json()),
+    fetch(SHORT ? '../data/vo/voz_short.json' : '../data/vo/voz_edit.json').then((r) => r.json()),
   ]);
   const BB = [25, 30, 95, 70];
   const gibs = new TileLayer('gibs', 2, 8, manifest, BB), eox = new TileLayer('eox', 8, 11, manifest, [55, 42, 64, 49]);
@@ -34,6 +35,12 @@ export async function create(canvas, W, H) {
   await Promise.all([gibs.load('../data/tiles'), eox.load('../data/tiles'), relief.load('../data/tiles')]);
   const kit = await buildKit();
   const k3 = await buildKitV3();
+  // CAST = the user's 4K reference characters (peg v3: rounded-square head, boxy coat, rod arms, white hands)
+  const V3MAP = { soldier: 'soldier_neutral', soldierStern: 'soldier_angry', officer: 'general_neutral', officerSmile: 'general_smile', sci: 'scientist_neutral', sciWorried: 'scientist_worried', sciSmile: 'scientist_smile', woman: 'woman_neutral', womanSmile: 'woman_smile', womanSick: 'woman_worried', doctor: 'doctor_neutral', doctorWorried: 'doctor_worried', v0: 'villager_neutral', v1: 'villagerW_neutral', v0s: 'villager_smile', v1s: 'villagerW_smile', v0w: 'villager_worried', v1w: 'villagerW_worried', w1d: 'villager_sad', hazmat: 'hazmat_neutral', official: 'official_neutral', officialWorried: 'official_worried', officialGrey: 'official_neutral', kid0: 'villagerW_smile', kid1: 'worker_smile', kid2: 'worker_neutral' };
+  for (const [a, b] of Object.entries(V3MAP)) kit[a] = k3[b];
+  const crowd = (c, people, o) => crowd0(c, people, { ...o, rod: true });
+  const pose3 = (p) => (p === 'wave' ? 'up' : p);
+  const hand3 = (x, y, h, bob = 0) => [x + 118 * h / 360, y - 108 * h / 360 + bob];
   const PLATE_NAMES = ['train', 'office', 'dock', 'deck', 'deckCabin', 'village', 'street', 'archive', 'cotton', 'room'];
   const PL = {};
   await Promise.all(PLATE_NAMES.map((n) => new Promise((res) => { const im = new Image(); im.onload = () => { PL[n] = im; res(); }; im.onerror = res; im.src = `../data/plates/${n}.jpg`; })));
@@ -78,9 +85,9 @@ export async function create(canvas, W, H) {
     ctx.save(); ctx.translate(X, y); ctx.scale(o.slide ? 1 : s, o.slide ? 1 : s); ctx.translate(-X, -y);
     sprite(ctx, img, X, y, h, { shadow: false, flip: !!o.flip });
     let rt = o.rt, lt = o.lt;
-    if (o.hold) { rt = pegPt(X, y, h, 214, 214 + (o.bob ? Math.sin(t * 7) * 8 : 0)); }
-    if (o.hold) propInHand(ctx, o.hold, rt[0], rt[1], h / 150, o.propRot || 0);
-    stickArms(ctx, X, y, h, { left: o.left || 'rest', right: o.hold ? 'hold' : (o.right || 'rest'), lt, rt, t });
+    if (o.hold) { rt = hand3(X, y, h, o.bob ? Math.sin(t * 7) * 8 * U : 0); }
+    if (o.hold) propInHand(ctx, o.hold, rt[0], rt[1], h / 200, o.propRot || 0);
+    rodArms(ctx, X, y, h, { left: pose3(o.left || 'rest'), right: o.hold ? 'hold' : pose3(o.right || 'rest'), lt, rt, t });
     ctx.restore();
     return { x: X, y, h };
   };
@@ -181,6 +188,7 @@ export async function create(canvas, W, H) {
   const C = {};
   const cue = (k, phrase, fb) => { lastKey = k; return (C[k] = at(phrase, fb)); };
 
+  if (!SHORT) {
   // ===== cold open =====
   shot(cue('open', 'In the spring', 0), 'set', { set: 'railNight', push: 0.05, draw(t, lt, u, s) {
     const x = W * 1.05 - lt * W * 0.1;
@@ -405,7 +413,7 @@ export async function create(canvas, W, H) {
   shot(cue('rash', 'Then a rash appeared', 162.9), 'set', { set: 'clinic', push: 0.07, draw(t, lt, u, s) {
     const a = actor(kit.womanSick, W * 0.34, H * 1.03, 660 * U, t, null, {});
     ctx.save(); ctx.globalAlpha = clamp((t - s.t0 - 0.3) / 0.6); ctx.fillStyle = '#d8423a';
-    for (let i = 0; i < 28; i++) { const p2 = pegPt(a.x, a.y, a.h, 40 + rand(i) * 120, 80 + rand(i + 4) * 90); ctx.beginPath(); ctx.arc(p2[0], p2[1], 5 * U, 0, Math.PI * 2); ctx.fill(); }
+    for (let i = 0; i < 28; i++) { const p2 = [a.x + (rand(i) - 0.5) * a.h * 0.3, a.y - a.h * (0.58 + rand(i + 4) * 0.2)]; ctx.beginPath(); ctx.arc(p2[0], p2[1], 5 * U, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
     actor(kit.doctorWorried, W * 0.78, H * 1.0, 560 * U, t, s.t0 + 0.4, { slide: 0.3, hold: 'clipboard' });
     stampQ('SMALLPOX', W * 0.6, H * 0.24, 80, t, C.smallpox + 0.2, { rot: -0.08 });
@@ -417,7 +425,7 @@ export async function create(canvas, W, H) {
       const x = W * (0.14 + (i % 5) * 0.18), y = H * (i < 5 ? 0.5 : 0.84), dead = i >= 7 && t > C.three + 0.3 + (i - 7) * 0.15;
       ctx.save(); if (dead) { ctx.translate(x, y); ctx.rotate(-1.3 * clamp((t - C.three - 0.3 - (i - 7) * 0.15) / 0.25)); ctx.translate(-x, -y); }
       sprite(ctx, dead ? kit.w1d : [kit.v0w, kit.v1w][i % 2], x, y, 220 * U * pop(t, s.t0 + 0.1 + i * 0.06), { shadow: false });
-      if (!dead) stickArms(ctx, x, y, 220 * U * pop(t, s.t0 + 0.1 + i * 0.06), {});
+      if (!dead) rodArms(ctx, x, y, 220 * U * pop(t, s.t0 + 0.1 + i * 0.06), { t });
       ctx.restore();
     }
     num(W * 0.3, H * 0.12, t, s.t0 + 0.2, 0.6, 0, 10, { suffix: ' infected', size: 52 });
@@ -517,7 +525,7 @@ export async function create(canvas, W, H) {
   cue('miles', 'a thousand miles', 245.4); cue('noone', 'no one would ever go', 248.6);
   shot(cue('dug', 'soldiers dug', 252.6), 'set', { set: 'pitNight', push: 0.08, draw(t, lt, u, s) {
     for (let i = 0; i < 5; i++) { ctx.fillStyle = '#1b140c'; ctx.beginPath(); ctx.ellipse(W * (0.18 + i * 0.16), H * (0.72 + (i % 2) * 0.05), 80 * U, 22 * U, 0, 0, Math.PI * 2); ctx.fill(); }
-    [[0.12, 0.98], [0.42, 1.0], [0.72, 0.98]].forEach(([x, y], i) => { const h = 420 * U, px = W * x, py = H * y, a = -0.5 + Math.sin(t * 6 + i) * 0.35, hp = pegPt(px, py, h, 216, 206 + Math.sin(t * 6 + i) * 10); contactShadow(ctx, px, py, h * 0.55); sprite(ctx, kit.soldier, px, py, h, { shadow: false }); stickArms(ctx, px, py, h, { left: 'hold', lt: [hp[0] - Math.sin(a) * h * 0.14, hp[1] + Math.cos(a) * h * 0.14], right: 'hold', rt: hp }); shovel(ctx, hp[0], hp[1], h * 0.62, a); });
+    [[0.12, 0.98], [0.42, 1.0], [0.72, 0.98]].forEach(([x, y], i) => { const h = 420 * U, px = W * x, py = H * y, a = -0.5 + Math.sin(t * 6 + i) * 0.35, hp = hand3(px, py, h, Math.sin(t * 6 + i) * 10 * U); contactShadow(ctx, px, py, h * 0.55); sprite(ctx, kit.soldier, px, py, h, { shadow: false }); shovel(ctx, hp[0], hp[1], h * 0.62, a); rodArms(ctx, px, py, h, { left: 'hold', lt: [hp[0] - Math.sin(a) * h * 0.14, hp[1] + Math.cos(a) * h * 0.14], right: 'hold', rt: hp, t }); });
     num(W * 0.5, H * 0.13, t, C.pits, 0.8, 0, 11, { suffix: ' pits', size: 60 });
   } });
   cue('pits', '11 pits', 253.3);
@@ -680,7 +688,149 @@ export async function create(canvas, W, H) {
   } });
   cue('notway', 'just not the way', 434.5);
 
-  SHOTS.forEach((s, i) => { s.t1 = i < SHOTS.length - 1 ? SHOTS[i + 1].t0 : DURATION; });
+  } else {
+  // ================================================================ 9:16 SUMMARY SHORT (~1:34)
+  // layout: text lane top (0.08–0.3 H), picture in the middle, captions at 0.74 H, characters stand on 0.70 H.
+  const FL = H * 0.675, CH = 540 * U;
+  shot(cue('open', 'In the spring', 0.2), 'set', { set: 'railNight', push: 0.05, draw(t, lt, u, s) {
+    const x = W * 1.0 - lt * W * 0.22; trainSide(x, H * 0.66, 170 * U, 9);
+    title('Spring 1988', t, s.t0 + 0.2, { y: H * 0.13, size: 72 }); sub('somewhere in the USSR', t, s.t0 + 0.7, { y: H * 0.18 });
+    if (t > C.secret) stampQ('TOP SECRET', W * 0.5, H * 0.4, 90, t, C.secret + 0.1, { rot: -0.08 });
+  } });
+  cue('secret', 'in secret', 6.5);
+  shot(cue('carry', 'It was carrying', 9), 'set', { set: 'wagonIn', push: 0.1, draw(t, lt, u, s) {
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 3; i++) sprite(ctx, kit.canister, W * (0.12 + i * 0.2) + r * 50 * U, H * (0.6 + r * 0.08), (190 + r * 40) * U * pop(t, s.t0 + 0.1 + (r * 3 + i) * 0.05), { anchor: 'bottom' });
+    actor(kit.soldierStern, W * 0.8, FL, CH, t, null, { hold: 'rifle' });
+    num(W * 0.5, H * 0.13, t, s.t0 + 0.3, 0.8, 0, 100, { suffix: 's of tons', size: 80 });
+    if (t > C.anthrax) { sub('of ANTHRAX', t, C.anthrax + 0.1, { y: H * 0.19, size: 52, color: '#ff6b5a' }); bio(W * 0.5, H * 0.3, 70 * U * pop(t, C.anthrax)); }
+  } });
+  cue('anthrax', 'of anthrax', 11);
+  shot(cue('island', 'Near its middle', 12.6), 'map', { style: 'sat', from: [60.3, 45.6, 6.6], cam: [59.3, 45.15, 9.2], snap: 1.2, sea: 1, draw(t, lt, u, s, v) {
+    const [ix, iy] = v.p(...ISLAND);
+    fillRegion(ctx, geoPath(v, geo.island), { color: '#d9b56a', a: 1 }, { alpha: 0.5, lw: 3 * U, rim: 0.9, glow: 12 * U });
+    mapFace(ctx, ix, iy, 130 * U, { s: pop(t, s.t0 + 1.0), mood: 'happy', mouth: 'smile', look: [0.3, 0.2] });
+    title('Vozrozhdeniya', t, s.t0 + 1.0, { y: H * 0.13, size: 74 }); if (t > C.hopeful) sub('a hopeful name', t, C.hopeful, { y: H * 0.19, size: 44 });
+  } });
+  cue('hopeful', 'a hopeful name', 15.5);
+  shot(cue('rebirth', 'In Russian', 18.6), 'map', { style: 'relief', cam: [59.3, 45.15, 9.6], snap: 0.5, draw(t, lt, u, s, v) {
+    const [ix, iy] = v.p(...ISLAND); fillRegion(ctx, geoPath(v, geo.island), { color: '#c9a35e', a: 1 }, { alpha: 0.35, lw: 3 * U, outline: 'rgba(40,26,12,0.9)' });
+    mapFace(ctx, ix, iy, 140 * U, { s: 1, mood: 'happy', mouth: 'grin', look: [0, 0.2] });
+    title('“Rebirth”', t, s.t0 + 0.4, { y: H * 0.14, size: 96, color: Y });
+  } });
+  shot(cue('range', 'And on the test range', 21.3), 'set', { set: 'desert', push: 0.1, draw(t, lt, u, s) {
+    for (let i = 0; i < 3; i++) { const x = W * (0.22 + i * 0.28); sprite(ctx, kit.canister, x, H * 0.62, 110 * U * pop(t, s.t0 + 0.2 + i * 0.1), { anchor: 'bottom' }); cloud(x, H * 0.5, 150 * U, t, s.t0 + 0.6 + i * 0.4, i % 2 ? 'rgba(200,220,100,0.55)' : 'rgba(170,200,80,0.55)', 2.6); }
+    title('the test range', t, s.t0 + 0.1, { y: H * 0.13, size: 66 });
+    if (t > C.deadly) sub('the deadliest diseases known', t, C.deadly, { y: H * 0.19, size: 40, color: '#ff8a7a' });
+  } });
+  cue('deadly', 'deadliest', 24);
+  shot(cue('only', 'They only tested', 27), 'set', { set: 'office', push: 0.06, draw(t, lt, u, s) {
+    actor(kit.officerSmile, W * 0.5, FL, CH * 1.2, t, s.t0, { slide: -0.4, right: 'up' });
+    q(() => { textFx(ctx, '“Only when the wind', W * 0.5, H * 0.13, { font: `700 ${62 * U}px "Libre Baskerville"`, t, t0: s.t0 + 0.2, per: 0.025, halo: true }); textFx(ctx, 'blew south.”', W * 0.5, H * 0.19, { font: `700 ${62 * U}px "Libre Baskerville"`, t, t0: C.south, per: 0.025, halo: true }); }, H * 0.13);
+  } });
+  cue('south', 'blowing south', 29.5);
+  shot(cue('away', 'away from where', 30.8), 'map', { style: 'relief', cam: [59.3, 45.2, 9.3], snap: 0.6, draw(t, lt, u, s, v) {
+    fillRegion(ctx, geoPath(v, geo.island), { color: '#c9a35e', a: 1 }, { alpha: 0.35, lw: 3 * U, outline: 'rgba(40,26,12,0.9)' });
+    wind(v, t, s.t0, ISLAND, 0.2, [0, 1], 'rgba(255,255,255,0.95)');
+    for (let i = 0; i < 6; i++) { const [px, py] = v.p(KANTUBEK[0] - 0.035 + i * 0.014, KANTUBEK[1] + 0.03); person(ctx, px, py, 50 * U, { s: pop(t, s.t0 + 0.2 + i * 0.04) }); }
+    title('wind → south', t, s.t0 + 0.1, { y: H * 0.13, size: 64 }); sub('people stayed north', t, s.t0 + 0.5, { y: H * 0.19, size: 42 });
+  } });
+  shot(cue('ship', 'But in the summer', 33.2), 'set', { set: 'deck', push: 0.06, draw(t, lt, u, s) {
+    actor(kit.womanSmile, W * 0.5, FL, CH * 1.15, t, s.t0, { slide: 0.4, hold: 'jar', bob: true });
+    title('Summer 1971', t, s.t0 + 0.1, { y: H * 0.13, size: 70 }); if (t > C.aral) sub('research ship “Lev Berg”', t, C.aral, { y: H * 0.19, size: 42 });
+  } });
+  cue('aral', 'was out on', 37.5);
+  shot(C.aral, 'map', { style: 'sat', from: [59.6, 45.2, 8.6], cam: [60.0, 45.3, 7.4], snap: 0.8, sea: 1, draw(t, lt, u, s, v) {
+    const pts = routePts(v, SHIP, 8), uu = 0.05 + 0.15 * ease.cam(inv(t, s.t0, s.t1));
+    drawOn(ctx, pts, uu, { color: '#ffcf5a', width: 5 * U, dash: [12 * U, 9 * U] });
+    const sp = pointAlong(pts, uu); sprite(ctx, kit.ship, sp.p[0], sp.p[1], 90 * U, { anchor: 'center' });
+    const [ix, iy] = v.p(...ISLAND); fillRegion(ctx, geoPath(v, geo.island), { color: '#e6c27a', a: 1 }, { alpha: 0.4, lw: 3 * U, rim: 0.9, glow: 10 * U });
+    title('the Aral Sea', t, s.t0 + 0.1, { y: H * 0.13, size: 66 }); sub('ships: stay 40 km away', t, s.t0 + 0.4, { y: H * 0.19, size: 40, color: '#ff8a7a' });
+    ring(v, ISLAND, 40, inv(t, s.t0 + 0.3, s.t0 + 1.2), '#ff3b4d');
+  } });
+  shot(cue('passed', 'At one point', 41.3), 'map', { style: 'sat', cam: [59.5, 45.12, 8.9], snap: 0.6, sea: 1, draw(t, lt, u, s, v) {
+    const [ix, iy] = v.p(...ISLAND), [ex, ey] = v.p(59.62, 45.05);
+    const pts = routePts(v, SHIP, 8), uu = 0.18 + 0.22 * ease.cam(inv(t, s.t0, s.t1));
+    drawOn(ctx, pts, uu, { color: '#ffcf5a', width: 5 * U, dash: [12 * U, 9 * U] });
+    const sp = pointAlong(pts, uu); sprite(ctx, kit.ship, sp.p[0], sp.p[1], 80 * U, { anchor: 'center' });
+    fillRegion(ctx, geoPath(v, geo.island), { color: '#e6c27a', a: 1 }, { alpha: 0.4, lw: 3 * U, rim: 0.9, glow: 10 * U });
+    if (t > C.km15) { drawOn(ctx, [[ix, iy], [ex, ey]], ease.cam(inv(t, C.km15, C.km15 + 0.5)), { color: Y, width: 5 * U, dash: [10 * U, 8 * U] }); num(W * 0.5, H * 0.14, t, C.km15 + 0.2, 0.6, 0, 15, { suffix: ' km', size: 96 }); wind(v, t, C.km15 + 0.3, [59.45, 45.1], 0.2, [1, 0], 'rgba(200,240,120,0.85)'); }
+    mapFace(ctx, ix, iy, 120 * U, { s: pop(t, s.t0 + 0.3), mood: t > C.km15 ? 'shock' : 'worried', look: [0.9, 0] });
+  } });
+  cue('km15', '15 kilometers', 44);
+  shot(cue('rash', 'Then a rash', 47.2), 'set', { set: 'clinic', push: 0.07, draw(t, lt, u, s) {
+    const a = actor(kit.womanSick, W * 0.3, FL, CH * 1.05, t, null, {});
+    ctx.save(); ctx.globalAlpha = clamp((t - s.t0 - 0.2) / 0.5); ctx.fillStyle = '#d8423a';
+    for (let i = 0; i < 28; i++) { const p2 = [a.x + (rand(i) - 0.5) * a.h * 0.3, a.y - a.h * (0.58 + rand(i + 4) * 0.2)]; ctx.beginPath(); ctx.arc(p2[0], p2[1], 6 * U, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+    actor(kit.doctorWorried, W * 0.75, FL, CH, t, s.t0 + 0.3, { slide: 0.3, hold: 'clipboard' });
+    if (t > C.smallpox) stampQ('SMALLPOX', W * 0.5, H * 0.16, 100, t, C.smallpox + 0.1, { rot: -0.08 });
+  } });
+  cue('smallpox', 'It was smallpox', 48.4);
+  shot(cue('ten', 'Ten people', 50), 'info', { draw(t, lt, u, s) {
+    bgSet('clinic', u, { dark: 0.45 });
+    for (let i = 0; i < 10; i++) {
+      const x = W * (0.2 + (i % 3) * 0.3) + (i === 9 ? W * 0.3 : 0), y = H * (0.37 + Math.floor(i / 3) * 0.095), dead = i >= 7 && t > C.three + 0.3 + (i - 7) * 0.15;
+      const hh = 170 * U * pop(t, s.t0 + 0.1 + i * 0.05);
+      ctx.save(); if (dead) { ctx.translate(x, y); ctx.rotate(-1.3 * clamp((t - C.three - 0.3 - (i - 7) * 0.15) / 0.25)); ctx.translate(-x, -y); }
+      sprite(ctx, dead ? kit.w1d : [kit.v0w, kit.v1w][i % 2], x, y, hh, { shadow: false }); if (!dead) rodArms(ctx, x, y, hh, { t });
+      ctx.restore();
+    }
+    num(W * 0.5, H * 0.13, t, s.t0 + 0.1, 0.6, 0, 10, { suffix: ' infected', size: 80 });
+    if (t > C.three) num(W * 0.5, H * 0.2, t, C.three + 0.1, 0.5, 0, 3, { suffix: ' died', size: 64, color: '#ff6b5a' });
+  } });
+  cue('three', 'Three of them', 52);
+  shot(cue('poured', 'So scientists poured', 54), 'set', { set: 'lab', push: 0.07, draw(t, lt, u, s) {
+    actor(kit.sci, W * 0.24, FL, CH, t, s.t0, { slide: -0.3, hold: 'jar' });
+    actor(kit.sciWorried, W * 0.76, FL, CH, t, s.t0 + 0.2, { slide: 0.3, hold: 'bleach' });
+    title('Sverdlovsk lab', t, s.t0 + 0.1, { y: H * 0.13, size: 66 }); sub('the stockpile had to vanish', t, s.t0 + 0.4, { y: H * 0.19, size: 40 });
+  } });
+  cue('l250', '250 litre', 56); cue('bleach', 'bleach', 60);
+  shot(C.l250, 'set', { set: 'warehouse', push: 0.1, draw(t, lt, u, s) {
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) sprite(ctx, kit.canister, W * (0.14 + i * 0.24) + (r % 2) * 50 * U, H * (0.46 + r * 0.1), (150 + r * 30) * U * pop(t, s.t0 + 0.05 + (r * 4 + i) * 0.04), { anchor: 'bottom' });
+    num(W * 0.5, H * 0.13, t, s.t0 + 0.1, 0.6, 0, 250, { suffix: ' litres each', size: 72 }); if (t > C.bleach) sub('+ filled with bleach', t, C.bleach, { y: H * 0.19, size: 46, color: '#9fe8ff' });
+  } });
+  shot(cue('dug', 'soldiers dug', 63), 'set', { set: 'pitNight', push: 0.08, draw(t, lt, u, s) {
+    for (let i = 0; i < 3; i++) { ctx.fillStyle = '#1b140c'; ctx.beginPath(); ctx.ellipse(W * (0.2 + i * 0.3), H * (0.69 + (i % 2) * 0.02), 110 * U, 28 * U, 0, 0, Math.PI * 2); ctx.fill(); }
+    [[0.27, 0.675], [0.73, 0.675]].forEach(([x, y], i) => { const h = CH, px = W * x, py = H * y, a = -0.5 + Math.sin(t * 6 + i) * 0.35, hp = hand3(px, py, h, Math.sin(t * 6 + i) * 10 * U); contactShadow(ctx, px, py, h * 0.55); sprite(ctx, kit.soldier, px, py, h, { shadow: false }); shovel(ctx, hp[0], hp[1], h * 0.62, a); rodArms(ctx, px, py, h, { left: 'hold', lt: [hp[0] - Math.sin(a) * h * 0.14, hp[1] + Math.cos(a) * h * 0.14], right: 'hold', rt: hp, t }); });
+    num(W * 0.5, H * 0.13, t, C.pits, 0.8, 0, 11, { suffix: ' pits', size: 90 });
+  } });
+  cue('pits', '11 pits', 64.5);
+  shot(cue('sludge', 'poured the sludge', 65.5), 'map', { style: 'relief', cam: [59.26, 45.07, 10.6], snap: 0.6, draw(t, lt, u, s, v) {
+    fillRegion(ctx, geoPath(v, geo.island), { color: '#c9a35e', a: 1 }, { alpha: 0.35, lw: 3 * U, outline: 'rgba(40,26,12,0.9)' });
+    pits(v, t, s.t0 + 0.1, s.t0 + 2.0);
+    title('into the sand', t, s.t0 + 0.3, { y: H * 0.13, size: 66 });
+  } });
+  shot(cue('samples', 'When samples', 69.7), 'set', { set: 'lab', push: 0.07, draw(t, lt, u, s) {
+    actor(kit.hazmat, W * 0.27, FL, CH, t, s.t0, { slide: -0.3, hold: 'jar' });
+    actor(kit.hazmat, W * 0.73, FL, CH, t, s.t0 + 0.3, { slide: 0.3, hold: 'magnifier' });
+    if (t > C.tenYears) { title('10 years later', t, C.tenYears, { y: H * 0.13, size: 66 }); sub('the pits were tested', t, C.tenYears + 0.3, { y: H * 0.19, size: 42 }); }
+  } });
+  cue('tenYears', '10 years after', 71.5);
+  shot(cue('six', 'six of the', 75.5), 'info', { draw(t, lt, u, s) {
+    bgSet('pitNight', u, { blur: 3, dark: 0.3 });
+    for (let i = 0; i < 11; i++) { const x = W * (0.2 + (i % 3) * 0.3) + (i === 10 ? W * 0.3 : 0), y = H * (0.34 + Math.floor(i / 3) * 0.095), alive = [0, 2, 3, 6, 8, 10].includes(i); ctx.fillStyle = '#2a1d12'; ctx.beginPath(); ctx.ellipse(x, y + 40 * U, 90 * U, 28 * U, 0, 0, Math.PI * 2); ctx.fill(); if (alive && t > s.t0 + 0.6) { ctx.save(); ctx.globalAlpha = 0.5 + 0.3 * Math.sin(t * 5 + i); ctx.fillStyle = 'rgba(160,240,80,0.8)'; ctx.shadowColor = '#a0f050'; ctx.shadowBlur = 30 * U; ctx.beginPath(); ctx.ellipse(x, y + 40 * U, 70 * U, 20 * U, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); bio(x, y - 20 * U, 34 * U * pop(t, s.t0 + 0.6 + i * 0.05)); } }
+    num(W * 0.5, H * 0.13, t, s.t0 + 0.3, 0.8, 0, 6, { suffix: ' of 11 pits', size: 80 }); sub('still held LIVING anthrax', t, s.t0 + 0.9, { y: H * 0.19, size: 44, color: '#b6ff7a' });
+  } });
+  shot(cue('joined', 'The water pulled back', 81), 'map', { style: 'sat', cam: [59.6, 45.3, 8.0], snap: 0.6, sea: (t) => 1 - ease.cam(inv(t, C.joined, C.joined + 2.5)) * 0.9, draw(t, lt, u, s, v) {
+    const k = ease.cam(clamp((t - C.mainland) / 1.5));
+    const [a, b] = [v.p(59.42, 45.2), v.p(59.9, 45.35)];
+    ctx.save(); ctx.strokeStyle = '#d8c290'; ctx.lineCap = 'round'; ctx.lineWidth = 60 * U * k; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(lerp(a[0], b[0], k), lerp(a[1], b[1], k)); ctx.stroke(); ctx.restore();
+    title('2001', t, s.t0 + 0.1, { y: H * 0.13, size: 80 }); if (t > C.mainland) sub('the island joined the mainland', t, C.mainland, { y: H * 0.19, size: 42 });
+  } });
+  cue('mainland', 'joined the mainland', 84);
+  shot(cue('rebirth2', 'Rebirth Island', 86.5), 'map', { style: 'sat', cam: [59.3, 45.1, 9.3], snap: 1.0, sea: 0, draw(t, lt, u, s, v) {
+    const [ix, iy] = v.p(...ISLAND); fillRegion(ctx, geoPath(v, geo.island), { color: '#e6c27a', a: 1 }, { alpha: 0.4, lw: 3 * U, rim: 0.9, glow: 12 * U });
+    if (t > s.t0 + 1.4) pits(v, t, s.t0 + 1.4, -1, true);
+    mapFace(ctx, ix, iy, 140 * U, { s: pop(t, s.t0 + 0.3), mood: 'sad', look: [0, 0.3] });
+    title('Rebirth Island', t, s.t0 + 0.2, { y: H * 0.13, size: 80 });
+    if (t > C.notway) sub('just not the way anyone hoped', t, C.notway, { y: H * 0.19, size: 40, color: '#fff' });
+  } });
+  cue('notway', 'just not the way', 91);
+  }
+  const DUR = SHORT ? vo.duration : DURATION;
+  const CAPS = [];
+  if (SHORT) { let cur = [], st = 0; vo.words.forEach(([ws, we, w], i) => { if (!cur.length) st = ws; cur.push(w.trim()); const nx = vo.words[i + 1]; if (cur.length >= 4 || /[.,?!]$/.test(w.trim()) || !nx || nx[0] - we > 0.35) { CAPS.push([st, cur.join(' '), we - st + 0.15]); if (!nx || nx[0] - we > 0.35) CAPS.push([we + 0.15, '']); cur = []; } }); }
+  SHOTS.forEach((s, i) => { s.t1 = i < SHOTS.length - 1 ? SHOTS[i + 1].t0 : DUR; });
 
   // ============================================================ PHOTOREAL-PLATE CHARACTER SCENES (v3)
   // Replaces every non-map shot: real background plate + slow push, rod-arm cast on the floor,
@@ -878,6 +1028,7 @@ export async function create(canvas, W, H) {
     if (LANES.bottom > 0) { const g = ctx.createLinearGradient(0, H * 0.7, 0, H); g.addColorStop(0, 'rgba(5,8,12,0)'); g.addColorStop(1, `rgba(5,8,12,${0.62 * LANES.bottom})`); ctx.fillStyle = g; ctx.fillRect(0, H * 0.7, W, H * 0.3); }
     // text last: nothing covers text
     for (const fn of TQ) fn();
+    if (SHORT) drawCaption(ctx, W, H, CAPS, t, { size: 54 * U, yFrac: 0.775 });
     // snappy entrance for format changes (whip / zoom blur in the first frames)
     const prev = SHOTS[i - 1];
     if (prev && (prev.fmt !== s.fmt || s.fmt !== 'map') && lt < 0.18) {
@@ -891,5 +1042,5 @@ export async function create(canvas, W, H) {
 
   const sfx = [];
   SHOTS.forEach((s, i) => { if (i) sfx.push(s.fmt === 'map' && SHOTS[i - 1].fmt === 'map' ? [s.t0, 'whoosh', 0.7, 0.45] : [s.t0, 'slide']); });
-  return { render, duration: DURATION, sfx, music: true, vo: 'data/vo/voz_edit.wav', cues: C, shots: SHOTS.map((s) => [s.t0.toFixed(1), s.fmt, s.key, s.set || '']) };
+  return { render, duration: DUR, sfx, music: true, vo: SHORT ? 'data/vo/voz_short.wav' : 'data/vo/voz_edit.wav', cues: C, shots: SHOTS.map((s) => [s.t0.toFixed(1), s.fmt, s.key, s.set || '']) };
 }

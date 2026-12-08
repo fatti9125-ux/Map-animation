@@ -696,7 +696,7 @@ export function prop(ctx, kind, x, y, s, rot = 0, alpha = 1) {
 
 // ---------- crowd in depth rows (reference: overlapping rows, back smaller/higher, arms on everyone) ----------
 // people: array of sprite images; returns nothing. opts: rows, x0,x1 (screen), yBack,yFront, hBack,hFront, t, t0 (stagger), hold: optional prop kind
-export function crowd(ctx, people, { rows = 3, perRow = 6, x0, x1, yBack, yFront, hBack, hFront, t = 0, t0 = 0, stagger = 0.04, hold = null, seed = 1, alpha = 1, wave = false } = {}) {
+export function crowd(ctx, people, { rows = 3, perRow = 6, x0, x1, yBack, yFront, hBack, hFront, t = 0, t0 = 0, stagger = 0.04, hold = null, seed = 1, alpha = 1, wave = false, rod = false } = {}) {
   const list = [];
   for (let r = 0; r < rows; r++) {
     const f = rows === 1 ? 1 : r / (rows - 1), y = lerp(yBack, yFront, f), h = lerp(hBack, hFront, f);
@@ -715,9 +715,15 @@ export function crowd(ctx, people, { rows = 3, perRow = 6, x0, x1, yBack, yFront
     contactShadow(ctx, p.x, p.y, p.h * 0.6, 0.4);
     ctx.translate(p.x, p.y); ctx.scale(s * sc, s * sc); ctx.translate(-p.x, -p.y);
     sprite(ctx, p.img, p.x, p.y, p.h, { shadow: false });
-    const hand = pegPt(p.x, p.y, p.h, 210, 214);
-    if (hold && p.k % 3 === 0) { propInHand(ctx, hold, hand[0], hand[1], p.h / 140); stickArms(ctx, p.x, p.y, p.h, { right: 'hold', rt: hand }); }
-    else stickArms(ctx, p.x, p.y, p.h, { right: wave && p.k % 4 === 1 ? 'wave' : 'rest', t: t + p.k });
+    if (rod) { // v3 cast (user's 4K reference): rod arms with white round hands
+      const hand = [p.x + 118 * p.h / 360, p.y - 108 * p.h / 360];
+      if (hold && p.k % 3 === 0) { propInHand(ctx, hold, hand[0], hand[1], p.h / 200); rodArms(ctx, p.x, p.y, p.h, { right: 'hold', rt: hand, t: t + p.k }); }
+      else rodArms(ctx, p.x, p.y, p.h, { right: wave && p.k % 4 === 1 ? 'up' : 'rest', t: t + p.k });
+    } else {
+      const hand = pegPt(p.x, p.y, p.h, 210, 214);
+      if (hold && p.k % 3 === 0) { propInHand(ctx, hold, hand[0], hand[1], p.h / 140); stickArms(ctx, p.x, p.y, p.h, { right: 'hold', rt: hand }); }
+      else stickArms(ctx, p.x, p.y, p.h, { right: wave && p.k % 4 === 1 ? 'wave' : 'rest', t: t + p.k });
+    }
     ctx.restore();
   });
 }
