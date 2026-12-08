@@ -58,12 +58,14 @@ if (args.cues) {
   await probe.close();
   fs.writeFileSync(out.replace(/\.mp4$/, '.sfx.json'), JSON.stringify(meta));
   const total = Math.round(meta.duration * FPS);
+  // optional --from/--to (seconds): render only that range (for patching a finished render)
+  const F0 = args.from ? Math.round(+args.from * FPS) : 0, F1 = args.to ? Math.min(total, Math.round(+args.to * FPS)) : total;
   const workers = +(args.workers || 4);
-  const per = Math.ceil(total / workers);
+  const per = Math.ceil((F1 - F0) / workers);
   const parts = [];
   const t0 = Date.now();
   await Promise.all(Array.from({ length: workers }, async (_, w) => {
-    const from = w * per, to = Math.min(total, from + per);
+    const from = F0 + w * per, to = Math.min(F1, from + per);
     if (from >= to) return;
     const part = out.replace(/\.mp4$/, `.part${w}.mp4`);
     parts[w] = part;

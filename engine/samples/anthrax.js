@@ -206,7 +206,7 @@ export async function create(canvas, W, H, cfg = {}) {
     num(W * 0.5, H * 0.14, t, s.t0 + 0.6, 0.8, 0, 100, { suffix: 's of tons' }); sub('of anthrax', t, C.anthrax + 0.1, { y: H * 0.205 });
   } });
   cue('anthrax', 'of anthrax', 11);
-  shot(cue('dest', 'Its destination', 12.8), 'map', { style: 'sat', from: [62, 50, 4.3], cam: [60.2, 45.8, 6.3], snap: 1.4, sea: 1, draw(t, lt, u, s, v) {
+  shot(cue('dest', 'Its destination', 12.8), 'map', { style: 'sat', from: [62, 50, 5.2], cam: [60.2, 45.8, 6.3], snap: 1.4, sea: 1, draw(t, lt, u, s, v) {
     if (t > C.island0) { const [x, y] = v.p(...ISLAND); q(() => pin(ctx, x, y, t, C.island0, { U })); }
     title('an island in the middle of a sea', t, s.t0 + 1.6, { y: H * 0.13, size: 48 });
   } });
@@ -491,7 +491,7 @@ export async function create(canvas, W, H, cfg = {}) {
     mapFaceBadge(W * 0.82, H * 0.5, t, s.t0 + 0.5, 'happy');
     title('1988', t, s.t0 + 0.1, { y: H * 0.13 });
   } });
-  shot(cue('stock', 'Yet it still kept', 215.3), 'map', { style: 'relief', cam: [62, 53.5, 5.0], snap: 0.8, wipe: true, draw(t, lt, u, s, v) {
+  shot(cue('stock', 'Yet it still kept', 215.3), 'map', { style: 'relief', cam: [66, 53.5, 5.0], snap: 0.8, wipe: true, draw(t, lt, u, s, v) {
     fillRegion(ctx, geoPath(v, geo.ussr), { color: SOV, a: 1 }, { alpha: 0.38, lw: 3 * U, outline: 'rgba(40,26,12,0.9)' });
     const [sx, sy] = v.p(...SVERD);
     for (let i = 0; i < 10; i++) { const row = i < 4 ? 0 : i < 7 ? 1 : i < 9 ? 2 : 3, col = i - [0, 4, 7, 9][row]; sprite(ctx, kit.canister, sx + 120 * U + col * 50 * U + row * 25 * U, sy + 60 * U - row * 55 * U, 64 * U * pop(t, s.t0 + 0.6 + i * 0.07), { anchor: 'center' }); }
@@ -515,7 +515,7 @@ export async function create(canvas, W, H, cfg = {}) {
     actor(kit.soldier, W * 0.16, H * 1.03, 520 * U, t, null, { left: 'up', right: 'up' });
     title('two dozen cars', t, s.t0 + 0.6, { size: 46 });
   } });
-  shot(cue('journey', 'for a journey', 243.5), 'map', { style: 'relief', cam: [62.5, 51.5, 4.9], snap: 0.8, draw(t, lt, u, s, v) {
+  shot(cue('journey', 'for a journey', 243.5), 'map', { style: 'relief', cam: [64, 51.5, 5.1], snap: 0.8, draw(t, lt, u, s, v) {
     const uu = ease.cam(inv(t, s.t0 + 0.3, s.t1 - 0.3));
     drawOn(ctx, routePts(v, TRAIN, 8), uu, { color: '#ffcf5a', width: 4 * U, dash: [12 * U, 9 * U], glow: 'rgba(255,207,90,0.7)' });
     trainMap(v, Math.max(0.1, uu), 2);
@@ -569,11 +569,11 @@ export async function create(canvas, W, H, cfg = {}) {
     ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k); ctx.translate(-cx, -cy); fillRegion(ctx, p, { color: '#e6c27a', a: 1 }, { alpha: 0.55, lw: 3 * U / k, rim: 0.9, glow: 10 * U }); ctx.restore();
     num(W * 0.8, H * 0.15, t, C.grew + 0.5, 4.5, 200, 2000, { suffix: ' km²', size: 56 });
   } });
-  shot(cue('collapsed', 'Then the Soviet Union itself collapsed', 298.1), 'map', { style: 'relief', cam: [62, 53, 3.9], snap: 0.8, wipe: true, draw(t, lt, u, s, v) {
+  shot(cue('collapsed', 'Then the Soviet Union itself collapsed', 298.1), 'map', { style: 'relief', cam: [66, 53, 5.0], snap: 0.8, wipe: true, draw(t, lt, u, s, v) {
     const crack = clamp((t - s.t0 - 0.8) / 0.6);
     fillRegion(ctx, geoPath(v, geo.ussr), { color: SOV, a: 1 }, { alpha: 0.42 * (1 - crack * 0.6), lw: 3 * U, outline: 'rgba(40,26,12,0.9)' });
     if (crack > 0) { fillRegion(ctx, geoPath(v, geo.kazakhstan), { color: '#d9b13b', a: 1 }, { alpha: 0.5 * crack, lw: 3 * U, outline: 'rgba(40,26,12,0.9)' }); fillRegion(ctx, geoPath(v, geo.uzbekistan), { color: '#3fb26b', a: 1 }, { alpha: 0.5 * crack, lw: 3 * U, outline: 'rgba(40,26,12,0.9)' }); }
-    const [ux, uy] = v.p(80, 62); mapFace(ctx, ux, uy, 180 * U, { s: pop(t, s.t0 + 0.2), mood: 'shock', look: [0, 0.5] });
+    const [ux, uy] = v.p(84, 58); mapFace(ctx, ux, uy, 180 * U, { s: pop(t, s.t0 + 0.2), mood: 'shock', look: [0, 0.5] });
     q(() => ruler(ctx, W, H, [{ t: s.t0, v: 1991 }], t, { y: 0.11, show: [s.t0 + 0.3, s.t1], U }), H * 0.11);
     if (t > C.stop) stampQ('STOP ALL WORK', W * 0.3, H * 0.6, 64, t, C.stop + 0.2, { rot: -0.08 });
   } });
