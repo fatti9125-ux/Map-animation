@@ -967,7 +967,7 @@ export async function create(canvas, W, H, cfg = {}) {
   }
   function polaroid(x, y, w, t, t0, rot, camLL, sea, withPits = false) { // satellite photo card
     const s = pop(t, t0, 0.3); if (s <= 0) return;
-    const pv = new View(W, H, { x: 0, y: 0, z: camLL[2], rot: 0, sx: 0, sy: 0 });
+    const pv = new View(W, H, { x: 0, y: 0, z: camLL[2], k: U, rot: 0, sx: 0, sy: 0 });
     const m = (lon, lat) => { const sn = Math.sin((lat * Math.PI) / 180); return [(lon + 180) / 360, 0.5 - Math.log((1 + sn) / (1 - sn)) / (4 * Math.PI)]; };
     [pv.cam.x, pv.cam.y] = m(camLL[0], camLL[1]);
     octx.save(); drawSat(octx, pv, sea); octx.restore();
@@ -993,7 +993,7 @@ export async function create(canvas, W, H, cfg = {}) {
     const lt = t - s.t0, u = ease.cam(clamp(lt / (s.snap || 0.6)));
     const a = merc(s.camFrom[0], s.camFrom[1]), b = merc(s.cam[0], s.cam[1]);
     const z = lerp(s.camFrom[2], s.cam[2], u) + Math.max(0, lt - (s.snap || 0.6)) * (s.drift ?? 0.012);
-    return { x: lerp(a[0], b[0], u), y: lerp(a[1], b[1], u), z, rot: 0, sx: 0, sy: 0 };
+    return { x: lerp(a[0], b[0], u), y: lerp(a[1], b[1], u), z, k: U, rot: 0, sx: 0, sy: 0 };
   }
 
   // ------------------------------------------------------------ frame

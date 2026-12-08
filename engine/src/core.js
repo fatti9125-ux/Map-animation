@@ -97,7 +97,7 @@ export class Camera {
 export class View {
   constructor(W, H, cam) {
     this.W = W; this.H = H; this.cam = cam;
-    this.S = 256 * Math.pow(2, cam.z);
+    this.S = 256 * Math.pow(2, cam.z) * (cam.k || 1); // k: output px per design px (e.g. 2 at 4K)
     this.cos = Math.cos(cam.rot); this.sin = Math.sin(cam.rot);
   }
   // lon/lat -> screen px
