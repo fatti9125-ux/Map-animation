@@ -1040,6 +1040,50 @@ export async function create(canvas, W, H, cfg = {}) {
     ctx.restore();
   }
 
+  // ------------------------------------------------------------ thumbnail (cfg.thumb): one still for the short
+  if (cfg.thumb) {
+    const thumbRender = () => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none';
+      const mc = merc(ISLAND[0], ISLAND[1]);
+      const v = new View(W, H, { x: mc[0], y: mc[1], z: 10.1, k: U, rot: 0, sx: 0, sy: -H * 0.06 });
+      drawMap(ctx, v, 'sat', cfg.sea ?? 0.4);
+      // toxic island + face
+      const [ix, iy] = v.p(...ISLAND);
+      ctx.save(); ctx.shadowColor = '#b6ff5a'; ctx.shadowBlur = 60 * U;
+      fillRegion(ctx, geoPath(v, geo.island), { color: '#b8f04a', a: 1 }, { alpha: 0.88, lw: 7 * U, rim: 0.9, glow: 34 * U, outline: '#1a2a08' });
+      ctx.restore();
+      // mood: darken edges, red-tinted top and bottom bands for text / characters
+      vignette(ctx, W, H, 0.75);
+      let g = ctx.createLinearGradient(0, 0, 0, H * 0.36); g.addColorStop(0, 'rgba(8,4,4,0.92)'); g.addColorStop(0.7, 'rgba(30,6,6,0.55)'); g.addColorStop(1, 'rgba(30,6,6,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * 0.36);
+      g = ctx.createLinearGradient(0, H * 0.6, 0, H); g.addColorStop(0, 'rgba(8,4,4,0)'); g.addColorStop(1, 'rgba(8,4,4,0.85)'); ctx.fillStyle = g; ctx.fillRect(0, H * 0.6, W, H * 0.4);
+      mapFace(ctx, ix, iy, 230 * U, { s: 1, mood: 'shock', look: [0, 0.4] });
+      // glowing biohazard badges around the island
+      for (const [dx, dy, r] of [[-330, -170, 58], [340, -60, 70], [-320, 190, 46]]) {
+        ctx.save(); ctx.shadowColor = '#ffd23a'; ctx.shadowBlur = 40 * U; bio(ix + dx * U, iy + dy * U, r * U); ctx.restore();
+      }
+      // characters
+      actor(kit.hazmat, W * 0.25, H * 0.965, 620 * U, 0, null, { hold: 'jar' });
+      actor(kit.soldierStern, W * 0.76, H * 0.965, 620 * U, 0, null, { right: 'out', flip: true });
+      // title block (drawn last, nothing covers it)
+      const big = (str, y, size, fill) => {
+        ctx.save(); ctx.font = `900 ${size}px Montserrat`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+        ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 24 * U; ctx.shadowOffsetY = 6 * U;
+        ctx.lineWidth = size * 0.14; ctx.strokeStyle = '#120808'; ctx.strokeText(str, W / 2, y);
+        ctx.shadowColor = 'transparent'; ctx.fillStyle = fill; ctx.fillText(str, W / 2, y); ctx.restore();
+      };
+      big('ANTHRAX', H * 0.115, 172 * U, '#ffd23a');
+      big('ISLAND', H * 0.2, 172 * U, '#ffffff');
+      // subline pill
+      ctx.save(); ctx.font = `800 ${50 * U}px Montserrat`; ctx.textAlign = 'center';
+      const sl = "THE USSR'S DEADLIEST SECRET", tw = ctx.measureText(sl).width + 70 * U, py = H * 0.258;
+      ctx.fillStyle = '#c8211f'; ctx.beginPath(); ctx.roundRect(W / 2 - tw / 2, py - 56 * U, tw, 80 * U, 16 * U); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillText(sl, W / 2, py); ctx.restore();
+      // stamp
+      stamp2(ctx, 'TOP SECRET', W * 0.5, H * 0.585, 70 * U, 10, 0, { rot: -0.09 });
+    };
+    return { render: thumbRender, duration: 1, sfx: [], music: false, vo: null, cues: C, shots: [] };
+  }
+
   const sfx = [];
   SHOTS.forEach((s, i) => { if (i) sfx.push(s.fmt === 'map' && SHOTS[i - 1].fmt === 'map' ? [s.t0, 'whoosh', 0.7, 0.45] : [s.t0, 'slide']); });
   return { render, duration: DUR, sfx, music: true, vo: SHORT ? 'data/vo/voz_short.wav' : 'data/vo/voz_edit.wav', cues: C, shots: SHOTS.map((s) => [s.t0.toFixed(1), s.fmt, s.key, s.set || '']) };

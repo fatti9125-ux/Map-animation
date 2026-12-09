@@ -46,8 +46,9 @@ if (args.cues) {
   fs.mkdirSync(outdir, { recursive: true });
   const page = await openPage();
   for (const t of String(args.stills).split(',').map(Number)) {
-    const data = await page.evaluate((tt) => window.grab(tt, 0.9), t);
-    fs.writeFileSync(path.join(outdir, `t${t.toFixed(2)}.jpg`), Buffer.from(data.split(',')[1], 'base64'));
+    const png = !!args.png; // --png: lossless stills (thumbnails)
+    const data = await page.evaluate(([tt, p]) => { if (!p) return window.grab(tt, 0.9); window.renderFrame(tt); return document.getElementById('c').toDataURL('image/png'); }, [t, png]);
+    fs.writeFileSync(path.join(outdir, `t${t.toFixed(2)}.${png ? 'png' : 'jpg'}`), Buffer.from(data.split(',')[1], 'base64'));
   }
   console.log('stills ->', outdir);
 } else {
