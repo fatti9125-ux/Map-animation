@@ -1,0 +1,383 @@
+// "Atlas" style kit — the look of the long-form history reference (docs/analysis/mongols-empire-longform-16x9.md):
+// grey relief plates with a near-black sea, translucent territory floods with thin white borders, painted
+// portrait diamonds + cards, painted isometric icons, gold-ringed badges, a year pill, typewriter tags,
+// a locator minimap, cinematic stills with a slow push, and dissolves instead of cuts.
+// Geography is plain lon/lat (equirectangular, same px/deg on both axes), matching the supplied 8K plates.
+
+export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+export const lerp = (a, b, u) => a + (b - a) * u;
+export const ease = (u) => { u = clamp(u); return u * u * u * (u * (u * 6 - 15) + 10); };
+export const easeOut = (u) => 1 - Math.pow(1 - clamp(u), 3);
+/** fade-in over [a, a+fi], hold, fade-out over [b-fo, b] */
+export const env = (t, a, b, fi = 0.35, fo = 0.35) => (t < a || t > b ? 0 : Math.min(fi > 0 ? clamp((t - a) / fi) : 1, fo > 0 ? clamp((b - t) / fo) : 1));
+export const popIn = (t, a, d = 0.3) => { const u = clamp((t - a) / d); return u <= 0 ? 0 : 1 + Math.sin(u * Math.PI) * 0.08 * (1 - u) - (1 - easeOut(u)) * 0.2; };
+
+export const COL = {
+  sea: '#101c24', gold: '#e9c46a', goldDeep: '#b8923f', ink: '#121a1f', card: 'rgba(16,22,27,0.86)',
+  white: '#f6f1e6', ottoman: '#c8473c', byz: '#7a5aa0', beylik: '#c9b48a', yellow: '#f2c94c',
+};
+
+export function loadImages(base, names) {
+  const out = {};
+  return Promise.all(names.map((n) => new Promise((res) => {
+    const im = new Image();
+    im.onload = () => { out[n] = im; res(); };
+    im.onerror = () => { out[n] = null; res(); };
+    im.src = `${base}/${n}${/\.(jpg|png)$/.test(n) ? '' : '.png'}`;
+  }))).then(() => out);
+}
+
+// ---------------------------------------------------------------- camera / view
+/** moves: [{t0, t1, to:[lon,lat,span]}] in time order; between moves the camera keeps a slow push-in. */
+export function cameraPath(start, moves, push = 0.010) {
+  return (t) => {
+    let s = start.slice(), tEnd = 0;
+    for (const m of moves) {
+      const at = (tt) => [s[0], s[1], s[2] * Math.exp(-push * Math.max(0, tt - tEnd))];
+      if (t < m.t0) return at(t);
+      const b = at(m.t0);
+      if (t < m.t1) { const u = ease((t - m.t0) / (m.t1 - m.t0)); return [lerp(b[0], m.to[0], u), lerp(b[1], m.to[1], u), Math.exp(lerp(Math.log(b[2]), Math.log(m.to[2]), u))]; }
+      s = m.to.slice(); tEnd = m.t1;
+    }
+    return [s[0], s[1], s[2] * Math.exp(-push * Math.max(0, t - tEnd))];
+  };
+}
+
+export class View {
+  constructor(W, H, cam, shake = [0, 0]) {
+    this.W = W; this.H = H; this.lon = cam[0]; this.lat = cam[1]; this.span = cam[2];
+    this.k = W / cam[2]; this.ox = shake[0]; this.oy = shake[1];
+  }
+  p(lon, lat) { return [(lon - this.lon) * this.k + this.W / 2 + this.ox, (this.lat - lat) * this.k + this.H / 2 + this.oy]; }
+  bbox() { const hw = this.span / 2, hh = (this.H / this.k) / 2; return [this.lon - hw, this.lat - hh, this.lon + hw, this.lat + hh]; }
+}
+
+/** plates: [{img, bb:[w,s,e,n]}] coarse -> fine. The coarsest is always drawn; finer ones fade in when they cover the view and add detail. */
+export function drawPlates(ctx, v, plates) {
+  ctx.fillStyle = COL.sea; ctx.fillRect(0, 0, v.W, v.H);
+  const vb = v.bbox(), vw = vb[2] - vb[0], vh = vb[3] - vb[1];
+  plates.forEach((pl, i) => {
+    if (!pl.img) return;
+    const [w, s, e, n] = pl.bb;
+    let a = 1;
+    if (i > 0) {
+      const m = Math.min((vb[0] - w) / vw, (e - vb[2]) / vw, (vb[1] - s) / vh, (n - vb[3]) / vh);
+      const need = v.k / (pl.img.width / (e - w)), base = v.k / (plates[0].img.width / (plates[0].bb[2] - plates[0].bb[0]));
+      a = clamp(m / 0.06) * clamp((base - 1.05) / 0.6) * (need < 4 ? 1 : 1);
+      if (a <= 0) return;
+    }
+    const [x0, y0] = v.p(w, n), [x1, y1] = v.p(e, s);
+    // crop the source to the visible part (big speed-up for 8K plates)
+    const sx = Math.max(0, (-x0) / (x1 - x0)), sy = Math.max(0, (-y0) / (y1 - y0));
+    const ex = Math.min(1, (v.W - x0) / (x1 - x0)), ey = Math.min(1, (v.H - y0) / (y1 - y0));
+    if (ex <= sx || ey <= sy) return;
+    const iw = pl.img.width, ih = pl.img.height;
+    ctx.globalAlpha = a;
+    ctx.drawImage(pl.img, sx * iw, sy * ih, (ex - sx) * iw, (ey - sy) * ih, lerp(x0, x1, sx), lerp(y0, y1, sy), (ex - sx) * (x1 - x0), (ey - sy) * (y1 - y0));
+    ctx.globalAlpha = 1;
+  });
+}
+
+/** Chaikin corner-cutting: turns a hand-drawn polygon into a soft, natural-looking border. */
+export function smooth(poly, it = 3) {
+  let p = poly;
+  for (let k = 0; k < it; k++) { const q = []; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; q.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); }); p = q; }
+  return p;
+}
+
+export function geoPath(ctx, v, polys) {
+  ctx.beginPath();
+  for (const poly of polys) poly.forEach(([lo, la], i) => { const [x, y] = v.p(lo, la); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+}
+
+/** territory fill: translucent flat colour + thin white border. reveal: {lon, lat, u} radial flood from a seed (u 0..1). */
+export function fillGeo(ctx, v, polys, { color, alpha = 0.55, edge = 'rgba(255,255,255,0.85)', lw = 2, reveal = null, hatch = false, glow = 0, clip = null } = {}, U = 1) {
+  if (!polys || alpha <= 0) return;
+  ctx.save();
+  if (clip) { geoPath(ctx, v, clip); ctx.clip('nonzero'); } // e.g. land mask: hand-drawn regions get crisp coasts
+  if (reveal && reveal.u < 1) {
+    const [cx, cy] = v.p(reveal.lon, reveal.lat), R = Math.hypot(v.W, v.H) * (reveal.r || 1) * ease(reveal.u);
+    if (R <= 0) { ctx.restore(); return; }
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+  }
+  geoPath(ctx, v, polys);
+  if (glow) { ctx.save(); ctx.shadowColor = color; ctx.shadowBlur = glow * U; ctx.globalAlpha = alpha * 0.5; ctx.fillStyle = color; ctx.fill('evenodd'); ctx.restore(); }
+  ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fill('evenodd');
+  if (hatch) {
+    ctx.save(); ctx.clip('evenodd'); ctx.globalAlpha = Math.min(1, alpha * 1.3); ctx.strokeStyle = typeof hatch === 'string' ? hatch : 'rgba(255,255,255,0.55)'; ctx.lineWidth = 3 * U;
+    ctx.beginPath(); for (let x = -v.H; x < v.W + v.H; x += 16 * U) { ctx.moveTo(x, 0); ctx.lineTo(x + v.H, v.H); } ctx.stroke(); ctx.restore();
+  }
+  geoPath(ctx, v, polys); // (hatching replaced the current path)
+  ctx.globalAlpha = clamp(alpha * 1.6); ctx.strokeStyle = edge; ctx.lineWidth = lw * U; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.restore();
+}
+
+export function vignette(ctx, W, H, a = 0.55) {
+  const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 1.05);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+export function dim(ctx, W, H, a) { if (a <= 0) return; ctx.fillStyle = `rgba(8,11,14,${a})`; ctx.fillRect(0, 0, W, H); }
+
+// ---------------------------------------------------------------- text
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function spaced(ctx, text, sp) { ctx.letterSpacing = `${sp}px`; return ctx.measureText(text).width; }
+
+/** big letter-spaced map label (region / continent). Dark outline keeps it readable on any background. */
+export function mapLabel(ctx, text, x, y, { size = 30, alpha = 1, italic = false, spacing = 0.18, color = COL.white, serif = false, U = 1 } = {}) {
+  if (alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.font = `${italic ? 'italic ' : ''}${serif ? '700' : '800'} ${size * U}px ${serif ? '"Libre Baskerville"' : 'Montserrat'}`;
+  ctx.letterSpacing = `${size * spacing * U}px`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(10,14,18,0.85)'; ctx.lineWidth = size * 0.22 * U; ctx.strokeText(text, x, y);
+  ctx.fillStyle = color; ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+/** year pill, bottom centre: dark pill, thin gold border, yellow bold number. */
+export function yearPill(ctx, W, H, text, alpha, U) {
+  if (alpha <= 0 || !text) return;
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.font = `900 ${44 * U}px Montserrat`; ctx.letterSpacing = '0px';
+  const w = ctx.measureText(text).width + 64 * U, h = 74 * U, x = W / 2 - w / 2, y = H - 46 * U - h;
+  ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 18 * U; ctx.shadowOffsetY = 4 * U;
+  rr(ctx, x, y, w, h, h / 2); ctx.fillStyle = 'rgba(14,18,22,0.92)'; ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(233,196,106,0.55)'; ctx.lineWidth = 2.5 * U; ctx.stroke();
+  ctx.fillStyle = COL.yellow; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, W / 2, y + h / 2 + 2 * U);
+  ctx.restore();
+}
+
+/** typewriter tag. kind 'white' = fact (black on white), 'yellow' = estimate, 'dark' = note (white on dark, gold rule). */
+export function tag(ctx, x, y, text, { kind = 'white', reveal = 1, alpha = 1, size = 34, align = 'center', U = 1 } = {}) {
+  if (alpha <= 0 || reveal <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.font = `800 ${size * U}px Montserrat`; ctx.letterSpacing = '0px';
+  const full = ctx.measureText(text).width, n = Math.max(1, Math.ceil(text.length * clamp(reveal)));
+  const shown = text.slice(0, n), padX = 18 * U, h = size * 1.55 * U, w = full + padX * 2;
+  const x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  const bw = lerp(h, w, clamp(reveal * 1.6));
+  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 14 * U; ctx.shadowOffsetY = 3 * U;
+  rr(ctx, x0, y - h / 2, bw, h, 6 * U);
+  ctx.fillStyle = kind === 'white' ? '#f7f3ea' : kind === 'yellow' ? COL.yellow : 'rgba(14,18,22,0.93)'; ctx.fill();
+  ctx.shadowColor = 'transparent';
+  if (kind === 'dark') { ctx.strokeStyle = 'rgba(233,196,106,0.6)'; ctx.lineWidth = 2 * U; ctx.stroke(); }
+  ctx.fillStyle = kind === 'dark' ? COL.white : '#111'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.save(); rr(ctx, x0, y - h / 2, bw, h, 6 * U); ctx.clip(); ctx.fillText(shown, x0 + padX, y + 2 * U); ctx.restore();
+  ctx.restore();
+}
+
+/** name tag under a portrait: white box, black bold italic caps. */
+export function nameTag(ctx, x, y, text, alpha, U, size = 22) {
+  if (alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.font = `italic 900 ${size * U}px Montserrat`; ctx.letterSpacing = `${size * 0.04 * U}px`;
+  const w = ctx.measureText(text).width + 22 * U, h = size * 1.45 * U;
+  ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 10 * U;
+  ctx.fillStyle = '#f7f3ea'; ctx.fillRect(x - w / 2, y, w, h); ctx.shadowColor = 'transparent';
+  ctx.fillStyle = '#111'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y + h / 2 + 1 * U);
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- portraits
+function bustBack(ctx, s, grey) {
+  const g = ctx.createLinearGradient(0, -s, 0, s);
+  g.addColorStop(0, grey ? '#4a4d50' : '#35505a'); g.addColorStop(1, grey ? '#26282a' : '#18252c');
+  return g;
+}
+function drawBust(ctx, img, s, grey, name) {
+  if (img) {
+    const r = img.width / img.height, h = s * 1.75, w = h * r;
+    ctx.filter = grey ? 'grayscale(1) brightness(0.8)' : 'none';
+    ctx.drawImage(img, -w / 2, -s * 0.78, w, h);
+    ctx.filter = 'none';
+  } else { // placeholder until the painted portrait arrives
+    ctx.fillStyle = 'rgba(233,196,106,0.85)'; ctx.font = `900 ${s * 0.9}px Montserrat`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', 0, 0);
+  }
+}
+/** painted bust in a white-outlined diamond, name tag below. s = half-diagonal in px. */
+export function diamond(ctx, img, x, y, s, { label = '', alpha = 1, grey = 0, scale = 1, glow = 0, U = 1 } = {}) {
+  if (alpha <= 0 || scale <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.scale(scale, scale);
+  const dpath = () => { ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s, 0); ctx.lineTo(0, s); ctx.lineTo(-s, 0); ctx.closePath(); };
+  if (glow > 0) { ctx.save(); ctx.globalAlpha = alpha * glow; const g = ctx.createRadialGradient(0, 0, s * 0.3, 0, 0, s * 1.9); g.addColorStop(0, 'rgba(242,201,76,0.55)'); g.addColorStop(1, 'rgba(242,201,76,0)'); ctx.fillStyle = g; ctx.fillRect(-s * 2, -s * 2, s * 4, s * 4); ctx.restore(); }
+  ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 16 * U; ctx.shadowOffsetY = 5 * U;
+  dpath(); ctx.fillStyle = bustBack(ctx, s, grey > 0.5); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.save(); dpath(); ctx.clip(); drawBust(ctx, img, s, grey > 0.5); ctx.restore();
+  dpath(); ctx.strokeStyle = '#f7f3ea'; ctx.lineWidth = Math.max(3, s * 0.06); ctx.lineJoin = 'miter'; ctx.stroke();
+  ctx.restore();
+  if (label) nameTag(ctx, x, y + s * scale * 1.02, label, alpha * clamp((scale - 0.6) / 0.4), U, Math.max(16, s * 0.2 / U));
+}
+
+/** big rounded-square portrait card (top-right), italic name at the bottom. */
+export function portraitCard(ctx, W, img, name, alpha, U, { grey = 0, x = null, y = 34, size = 300 } = {}) {
+  if (alpha <= 0) return;
+  const s = size * U, X = x ?? W - 40 * U - s, Y = y * U + (1 - alpha) * 18 * U;
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 24 * U; ctx.shadowOffsetY = 6 * U;
+  rr(ctx, X, Y, s, s, 18 * U); ctx.fillStyle = bustBack(ctx, s, grey > 0.5); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.save(); rr(ctx, X, Y, s, s, 18 * U); ctx.clip(); ctx.translate(X + s / 2, Y + s * 0.56); drawBust(ctx, img, s * 0.52, grey > 0.5);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const g = ctx.createLinearGradient(0, Y + s * 0.62, 0, Y + s); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.85)'); ctx.fillStyle = g; ctx.fillRect(X, Y, s, s);
+  ctx.restore();
+  rr(ctx, X, Y, s, s, 18 * U); ctx.strokeStyle = 'rgba(247,243,234,0.35)'; ctx.lineWidth = 2 * U; ctx.stroke();
+  ctx.font = `italic 900 ${30 * U}px Montserrat`; ctx.letterSpacing = '0px'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff';
+  ctx.fillText(name, X + s / 2, Y + s - 22 * U);
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- icons & marks
+/** painted cutout, anchored at the bottom centre, with a soft ground shadow. h = height in px. */
+export function icon(ctx, img, x, y, h, { alpha = 1, scale = 1, flip = false, grey = 0, rise = 0 } = {}) {
+  if (!img || alpha <= 0 || scale <= 0) return;
+  const w = h * img.width / img.height;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y - rise); ctx.scale(scale * (flip ? -1 : 1), scale);
+  ctx.save(); ctx.globalAlpha = alpha * 0.45; ctx.fillStyle = '#000'; ctx.filter = `blur(${h * 0.05}px)`; ctx.beginPath(); ctx.ellipse(0, rise / scale, w * 0.42, h * 0.07, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  if (grey) ctx.filter = `grayscale(${grey})`;
+  ctx.drawImage(img, -w / 2, -h, w, h);
+  ctx.restore();
+}
+
+/** thin gold highlight ring + faint outer ring, drawn on over ~0.3 s, slow pulse after. */
+export function ring(ctx, x, y, r, t, t0, { alpha = 1, color = COL.gold, U = 1 } = {}) {
+  const u = clamp((t - t0) / 0.35); if (u <= 0 || alpha <= 0) return;
+  const p = 1 + 0.04 * Math.sin((t - t0) * 3.2);
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = 3.5 * U;
+  ctx.beginPath(); ctx.arc(x, y, r * p, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * easeOut(u)); ctx.stroke();
+  ctx.globalAlpha = alpha * 0.35 * u; ctx.lineWidth = 2 * U; ctx.beginPath(); ctx.arc(x, y, r * 1.6 * p, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+/** expanding pulse ring (one-shot). */
+export function pulse(ctx, x, y, r, t, t0, { dur = 1.2, color = COL.gold, U = 1, lw = 3 } = {}) {
+  const u = (t - t0) / dur; if (u <= 0 || u >= 1) return;
+  ctx.save(); ctx.globalAlpha = (1 - u) * 0.9; ctx.strokeStyle = color; ctx.lineWidth = lw * U;
+  ctx.beginPath(); ctx.arc(x, y, r * easeOut(u), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+}
+/** concentric rings of small dots, growing out (gathering / spreading) or shrinking in (encircling). */
+export function dotRings(ctx, x, y, R, u, { rings = 4, alpha = 1, color = COL.gold, U = 1, inward = false } = {}) {
+  if (alpha <= 0 || u <= 0) return;
+  ctx.save(); ctx.fillStyle = color;
+  for (let i = 1; i <= rings; i++) {
+    const k = clamp(u * rings - (i - 1) * 0.6), rr0 = R * (i / rings) * (inward ? lerp(1.6, 1, ease(k)) : ease(k));
+    if (k <= 0) continue;
+    const n = Math.round(10 + i * 9);
+    ctx.globalAlpha = alpha * clamp(k * 2) * 0.9;
+    for (let j = 0; j < n; j++) { const a = (j / n) * Math.PI * 2 + i * 0.3; ctx.beginPath(); ctx.arc(x + Math.cos(a) * rr0, y + Math.sin(a) * rr0, 3.2 * U, 0, Math.PI * 2); ctx.fill(); }
+  }
+  ctx.restore();
+}
+
+/** round gold-ringed badge with "?" or an image, pops in. */
+export function badge(ctx, x, y, r, { img = null, text = '?', alpha = 1, scale = 1, glow = 0, U = 1, lit = 1 } = {}) {
+  if (alpha <= 0 || scale <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.scale(scale, scale);
+  if (glow > 0) { const g = ctx.createRadialGradient(0, 0, r * 0.8, 0, 0, r * 2); g.addColorStop(0, `rgba(242,201,76,${0.45 * glow})`); g.addColorStop(1, 'rgba(242,201,76,0)'); ctx.fillStyle = g; ctx.fillRect(-r * 2, -r * 2, r * 4, r * 4); }
+  ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 16 * U;
+  const g = ctx.createRadialGradient(0, -r * 0.3, 0, 0, 0, r); g.addColorStop(0, '#3a3222'); g.addColorStop(1, '#17140e');
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.lineWidth = r * 0.09; ctx.strokeStyle = lit ? COL.gold : 'rgba(233,196,106,0.45)'; ctx.stroke();
+  if (img) { const s = r * 1.25; ctx.drawImage(img, -s / 2, -s / 2, s, s * img.height / img.width); }
+  else { ctx.fillStyle = lit ? COL.gold : 'rgba(233,196,106,0.5)'; ctx.font = `900 ${r * 1.05}px Montserrat`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.letterSpacing = '0px'; ctx.fillText(text, 0, r * 0.06); }
+  ctx.restore();
+}
+
+/** route line (screen points, quadratic via middle control), drawn on with progress u, arrowhead leads. */
+export function route(ctx, a, c, b, u, { color = COL.gold, width = 6, dash = [22, 16], alpha = 1, U = 1, head = true } = {}) {
+  if (u <= 0 || alpha <= 0) return;
+  const N = 60, pts = [];
+  for (let i = 0; i <= N; i++) { const s = (i / N) * clamp(u); pts.push([(1 - s) ** 2 * a[0] + 2 * (1 - s) * s * c[0] + s * s * b[0], (1 - s) ** 2 * a[1] + 2 * (1 - s) * s * c[1] + s * s * b[1]]); }
+  ctx.save(); ctx.globalAlpha = alpha; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.setLineDash(dash.map((d) => d * U)); ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = (width + 4) * U;
+  ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+  ctx.strokeStyle = color; ctx.lineWidth = width * U; ctx.stroke(); ctx.setLineDash([]);
+  if (head && pts.length > 2) {
+    const [x1, y1] = pts[pts.length - 1], [x0, y0] = pts[pts.length - 3], ang = Math.atan2(y1 - y0, x1 - x0), L = width * 3.6 * U;
+    ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x1 + Math.cos(ang) * L * 0.5, y1 + Math.sin(ang) * L * 0.5);
+    ctx.lineTo(x1 + Math.cos(ang + 2.5) * L, y1 + Math.sin(ang + 2.5) * L); ctx.lineTo(x1 + Math.cos(ang - 2.5) * L, y1 + Math.sin(ang - 2.5) * L); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** map pin: gold ring dot + dark label pill. */
+export function pin(ctx, x, y, text, { alpha = 1, U = 1, side = 'right', star = false, size = 26 } = {}) {
+  if (alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8 * U;
+  if (star) {
+    ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = (i % 2 ? 0.45 : 1) * 17 * U, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath();
+    ctx.fillStyle = COL.gold; ctx.fill(); ctx.lineWidth = 2.5 * U; ctx.strokeStyle = '#1a1a1a'; ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.arc(x, y, 11 * U, 0, Math.PI * 2); ctx.fillStyle = '#1d272c'; ctx.fill(); ctx.lineWidth = 3 * U; ctx.strokeStyle = COL.gold; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, 4.5 * U, 0, Math.PI * 2); ctx.fillStyle = COL.gold; ctx.fill();
+  }
+  ctx.shadowColor = 'transparent';
+  if (text) {
+    ctx.font = `700 ${size * U}px Montserrat`; ctx.letterSpacing = '0px';
+    const w = ctx.measureText(text).width + 22 * U, h = size * 1.5 * U, lx = side === 'right' ? x + 20 * U : x - 20 * U - w;
+    rr(ctx, lx, y - h / 2, w, h, 8 * U); ctx.fillStyle = 'rgba(14,20,24,0.9)'; ctx.fill();
+    ctx.fillStyle = '#f9ebcf'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText(text, lx + 11 * U, y + 1 * U);
+  }
+  ctx.restore();
+}
+
+/** locator minimap card (bottom-left): small overview plate + yellow ring at the view centre. */
+export function minimap(ctx, W, H, small, bb, v, alpha, U) {
+  if (!small || alpha <= 0) return;
+  const w = 300 * U, h = w * 9 / 16, x = 40 * U, y = H - 40 * U - h;
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 16 * U;
+  rr(ctx, x, y, w, h, 12 * U); ctx.fillStyle = '#11181d'; ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.save(); rr(ctx, x, y, w, h, 12 * U); ctx.clip(); ctx.filter = 'brightness(0.62) saturate(0.6)'; ctx.drawImage(small, x, y, w, h); ctx.restore();
+  rr(ctx, x, y, w, h, 12 * U); ctx.strokeStyle = 'rgba(233,196,106,0.45)'; ctx.lineWidth = 2 * U; ctx.stroke();
+  const mx = x + ((v.lon - bb[0]) / (bb[2] - bb[0])) * w, my = y + ((bb[3] - v.lat) / (bb[3] - bb[1])) * h;
+  ctx.strokeStyle = COL.yellow; ctx.lineWidth = 2.5 * U; ctx.beginPath(); ctx.arc(mx, my, 9 * U, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = COL.yellow; ctx.beginPath(); ctx.arc(mx, my, 3 * U, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+/** full-screen cinematic still: cover-fit, slow push, slight desaturation, vignette. */
+export function cinematic(ctx, W, H, img, t, t0, alpha, { push = 0.022, fx = 0.5, fy = 0.5 } = {}) {
+  if (!img || alpha <= 0) return;
+  const s = Math.max(W / img.width, H / img.height) * (1.02 + push * Math.max(0, t - t0));
+  const w = img.width * s, h = img.height * s;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.filter = 'saturate(0.72) contrast(1.05) brightness(0.92)';
+  ctx.drawImage(img, (W - w) * fx, (H - h) * fy, w, h); ctx.filter = 'none';
+  vignette(ctx, W, H, 0.65); ctx.restore();
+}
+
+/** VS card pair: left & right rounded panels (colour gradients) with portraits + names, crossed-swords coin in the middle. */
+export function vsCard(ctx, W, H, L, R, alpha, U, imgs = {}) {
+  if (alpha <= 0) return;
+  const s = 1 - (1 - alpha) * 0.06, pw = 520 * U, ph = 420 * U, gap = 150 * U, cy = H * 0.47;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(W / 2, cy); ctx.scale(s, s); ctx.translate(-W / 2, -cy);
+  [[L, W / 2 - gap / 2 - pw], [R, W / 2 + gap / 2]].forEach(([side, x]) => {
+    const y = cy - ph / 2, g = ctx.createLinearGradient(0, y, 0, y + ph);
+    g.addColorStop(0, side.c0); g.addColorStop(1, 'rgba(16,20,24,0.95)');
+    ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 26 * U; rr(ctx, x, y, pw, ph, 14 * U); ctx.fillStyle = g; ctx.fill(); ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = side.edge || 'rgba(233,196,106,0.6)'; ctx.lineWidth = 2.5 * U; ctx.stroke();
+    if (side.flag) { const fh = 46 * U, fw = fh * side.flag.width / side.flag.height; ctx.drawImage(side.flag, x + pw / 2 - fw / 2, y + 22 * U, fw, fh); }
+    const items = side.items || [];
+    items.forEach((it, i) => {
+      const ix = x + pw * ((i + 1) / (items.length + 1));
+      if (it.cut) icon(ctx, it.cut, ix, y + ph * 0.74, ph * 0.5);
+      else diamond(ctx, it.img, ix, y + ph * 0.43, 92 * U, { label: it.label, U });
+    });
+    ctx.font = `900 ${36 * U}px Montserrat`; ctx.letterSpacing = '0px'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = COL.yellow;
+    ctx.lineWidth = 6 * U; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.strokeText(side.name, x + pw / 2, y + ph - 30 * U); ctx.fillText(side.name, x + pw / 2, y + ph - 30 * U);
+  });
+  if (imgs.swords) { const r = 62 * U; ctx.beginPath(); ctx.arc(W / 2, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#efe6d2'; ctx.fill(); ctx.drawImage(imgs.swords, W / 2 - r, cy - r, r * 2, r * 2); }
+  ctx.restore();
+}
+
+/** shared 'card' panel (dark, gold hairline) with a title + body lines. */
+export function infoCard(ctx, x, y, w, lines, alpha, U, { title = '' } = {}) {
+  if (alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha;
+  const lh = 46 * U, h = (title ? 70 * U : 24 * U) + lines.length * lh + 20 * U;
+  ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 20 * U; rr(ctx, x, y, w, h, 14 * U); ctx.fillStyle = COL.card; ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(233,196,106,0.5)'; ctx.lineWidth = 2 * U; ctx.stroke();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.letterSpacing = '0px';
+  let yy = y + 20 * U;
+  if (title) { ctx.font = `900 ${26 * U}px Montserrat`; ctx.fillStyle = COL.gold; ctx.fillText(title, x + 26 * U, yy + 18 * U); yy += 54 * U; ctx.fillStyle = 'rgba(233,196,106,0.35)'; ctx.fillRect(x + 26 * U, yy - 10 * U, w - 52 * U, 2 * U); }
+  lines.forEach((l, i) => { ctx.font = `${l.b ? 900 : 700} ${30 * U}px Montserrat`; ctx.fillStyle = l.c || COL.white; ctx.fillText(l.t ?? l, x + 26 * U, yy + lh * i + lh / 2); });
+  ctx.restore();
+}
