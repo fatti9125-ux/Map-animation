@@ -143,8 +143,12 @@ export async function create(canvas, W, H) {
     bey.forEach(([name, ll, col], i) => {
       const t0 = 59.5 + i * 0.22, a = env(t, t0, 112.8, 0.25, 0.8) * (t > 88.1 ? lerp(1, 0.35, clamp((t - 88.1) / 0.6)) : 1) * clamp((v.span - 7.2) / 1.5);
       if (a <= 0) return;
-      fillGeo(ctx, v, blob(ll[0], ll[1], 0.3, i * 1.7), { color: col, alpha: 0.5 * a, edge: 'rgba(255,255,255,0.6)', lw: 1.5 }, U);
-      const [x, y] = S(ll); mapLabel(ctx, name.toUpperCase(), x, y, { size: v.span < 8 ? 22 : 19, alpha: a, U, spacing: 0.12 });
+      const [x, y] = S(ll);
+      // keep labels clear of the top-right portrait card / BEY tags
+      const inCard = x > W - 420 * U && y < 400 * U, inTags = x > W * 0.6 && y < H * 0.33;
+      const hide = Math.max(inCard ? env(t, 79.2, 96.6, 0.4, 0.5) : 0, inTags ? env(t, 63.9, 72.0, 0.1, 0.5) : 0);
+      fillGeo(ctx, v, blob(ll[0], ll[1], 0.3, i * 1.7), { color: col, alpha: 0.5 * a * (1 - 0.75 * hide), edge: 'rgba(255,255,255,0.6)', lw: 1.5 }, U);
+      mapLabel(ctx, name.toUpperCase(), x, y, { size: v.span < 8 ? 22 : 19, alpha: a * (1 - hide), U, spacing: 0.12 });
     });
     tag(ctx, W * 0.78, H * 0.17, 'BEY = CHIEF', { kind: 'white', reveal: (t - 63.9) / 0.35, alpha: env(t, 63.9, 72.0, 0.1, 0.5), U, size: 32 });
     tag(ctx, W * 0.78, H * 0.255, 'BEYLIK = PRINCIPALITY', { kind: 'white', reveal: (t - 66.1) / 0.45, alpha: env(t, 66.1, 72.0, 0.1, 0.5), U, size: 32 });
