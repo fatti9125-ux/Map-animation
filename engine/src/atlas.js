@@ -13,9 +13,12 @@ export const env = (t, a, b, fi = 0.35, fo = 0.35) => (t < a || t > b ? 0 : Math
 export const popIn = (t, a, d = 0.3) => { const u = clamp((t - a) / d); return u <= 0 ? 0 : 1 + Math.sin(u * Math.PI) * 0.08 * (1 - u) - (1 - easeOut(u)) * 0.2; };
 
 export const COL = {
-  sea: '#101c24', gold: '#e9c46a', goldDeep: '#b8923f', ink: '#121a1f', card: 'rgba(16,22,27,0.86)',
-  white: '#f6f1e6', ottoman: '#c8473c', byz: '#7a5aa0', beylik: '#c9b48a', yellow: '#f2c94c',
+  sea: '#101c24', gold: '#d9b26b', goldDeep: '#b8923f', ink: '#0a1619', card: 'rgba(10,22,26,0.9)',
+  white: '#f4ead5', ivory: '#f4ead5', ottoman: '#c8473c', byz: '#7a5aa0', beylik: '#c9b48a', yellow: '#36c2b4',
+  teal: '#36c2b4', tealDeep: '#1d7f78', mint: '#a6efe5',
 };
+// typography: Cinzel (classical caps) for places, years and names on cards; Oswald (condensed) for tags and pins
+export const FONT = { title: 'Cinzel', ui: 'Oswald' };
 
 export function loadImages(base, names) {
   const out = {};
@@ -112,6 +115,39 @@ export function fillGeo(ctx, v, polys, { color, alpha = 0.55, edge = 'rgba(255,2
   ctx.restore();
 }
 
+
+/** Union of several territory layers in one colour, drawn on an offscreen layer so overlaps don't double up and only
+ *  the outer edge gets a border. layers: [{polys, reveal?, alpha?}] (alpha multiplies that layer's own coverage).
+ *  clip: optional land mask so coarse historical outlines end at the coastline. */
+let _off = null;
+export function fillUnion(ctx, v, layers, { color, alpha = 0.58, edge = 'rgba(255,255,255,0.9)', lw = 2, clip = null, glow = 0, hatch = false } = {}, U = 1) {
+  const live = layers.filter((l) => l && l.polys && (l.alpha ?? 1) > 0 && !(l.reveal && l.reveal.u <= 0));
+  if (!live.length || alpha <= 0) return;
+  if (!_off || _off.width !== v.W || _off.height !== v.H) { _off = document.createElement('canvas'); _off.width = v.W; _off.height = v.H; }
+  const o = _off.getContext('2d');
+  o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, v.W, v.H);
+  o.save();
+  if (clip) { geoPath(o, v, clip); o.clip('nonzero'); } // per-layer `clip` narrows further (hand-drawn regions -> fine coastline)
+  const each = (fn) => live.forEach((l) => {
+    o.save();
+    if (l.clip) { geoPath(o, v, l.clip); o.clip('nonzero'); }
+    // `deg`: a partial reveal that stays clipped to a circle of that many degrees (one region of a larger trace)
+    if (l.reveal && (l.reveal.u < 1 || l.reveal.deg)) { const [cx, cy] = v.p(l.reveal.lon, l.reveal.lat), R = (l.reveal.deg ? Math.abs(v.p(l.reveal.lon + l.reveal.deg, l.reveal.lat)[0] - cx) : Math.hypot(v.W, v.H) * (l.reveal.r || 1)) * ease(l.reveal.u); o.beginPath(); o.arc(cx, cy, R, 0, Math.PI * 2); o.clip(); }
+    o.globalAlpha = l.alpha ?? 1; geoPath(o, v, l.polys); fn(l); o.restore();
+  });
+  // each fill is grown by a few px (stroke in the fill colour) so hairline gaps between neighbouring traces close;
+  // the edge pass is widened by the same amount so only the outer border shows
+  const grow = 6 * U;
+  each(() => { o.strokeStyle = edge; o.lineWidth = lw * 2 * U + grow; o.lineJoin = 'round'; o.stroke(); });
+  each(() => { o.fillStyle = color; o.fill('nonzero'); o.strokeStyle = color; o.lineWidth = grow; o.lineJoin = 'round'; o.stroke(); });
+  if (hatch) { o.globalCompositeOperation = 'source-atop'; o.strokeStyle = typeof hatch === 'string' ? hatch : 'rgba(255,255,255,0.4)'; o.lineWidth = 3 * U; o.beginPath(); for (let x = -v.H; x < v.W + v.H; x += 16 * U) { o.moveTo(x, 0); o.lineTo(x + v.H, v.H); } o.stroke(); o.globalCompositeOperation = 'source-over'; }
+  o.restore();
+  ctx.save();
+  if (glow) { ctx.shadowColor = color; ctx.shadowBlur = glow * U; }
+  ctx.globalAlpha = alpha; ctx.drawImage(_off, 0, 0);
+  ctx.restore();
+}
+
 export function vignette(ctx, W, H, a = 0.55) {
   const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 1.05);
   g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`);
@@ -123,58 +159,66 @@ export function dim(ctx, W, H, a) { if (a <= 0) return; ctx.fillStyle = `rgba(8,
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
 function spaced(ctx, text, sp) { ctx.letterSpacing = `${sp}px`; return ctx.measureText(text).width; }
 
-/** big letter-spaced map label (region / continent). Dark outline keeps it readable on any background. */
-export function mapLabel(ctx, text, x, y, { size = 30, alpha = 1, italic = false, spacing = 0.18, color = COL.white, serif = false, U = 1 } = {}) {
+/** big letter-spaced map label (region / continent), Cinzel caps, ivory with a dark halo. */
+export function mapLabel(ctx, text, x, y, { size = 30, alpha = 1, italic = false, spacing = 0.18, color = COL.ivory, serif = false, U = 1 } = {}) {
   if (alpha <= 0) return;
   ctx.save(); ctx.globalAlpha = alpha;
-  ctx.font = `${italic ? 'italic ' : ''}${serif ? '700' : '800'} ${size * U}px ${serif ? '"Libre Baskerville"' : 'Montserrat'}`;
-  ctx.letterSpacing = `${size * spacing * U}px`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(10,14,18,0.85)'; ctx.lineWidth = size * 0.22 * U; ctx.strokeText(text, x, y);
-  ctx.fillStyle = color; ctx.fillText(text, x, y);
+  ctx.font = `${serif ? 700 : 900} ${size * (serif ? 0.95 : 1) * U}px Cinzel`;
+  ctx.letterSpacing = `${size * spacing * 0.8 * U}px`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = size * 0.35 * U;
+  ctx.strokeStyle = 'rgba(8,16,20,0.8)'; ctx.lineWidth = size * 0.2 * U; ctx.strokeText(text, x, y); ctx.shadowColor = 'transparent';
+  ctx.fillStyle = serif ? '#cfe9ee' : color; ctx.fillText(text, x, y);
   ctx.restore();
 }
 
-/** year pill, bottom centre: dark pill, thin gold border, yellow bold number. */
+/** year plaque, bottom centre: chamfered dark-teal plate, turquoise rim + gold hairline, ivory Cinzel numerals, diamond studs. */
 export function yearPill(ctx, W, H, text, alpha, U) {
   if (alpha <= 0 || !text) return;
   ctx.save(); ctx.globalAlpha = alpha;
-  ctx.font = `900 ${44 * U}px Montserrat`; ctx.letterSpacing = '0px';
-  const w = ctx.measureText(text).width + 64 * U, h = 74 * U, x = W / 2 - w / 2, y = H - 46 * U - h;
-  ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 18 * U; ctx.shadowOffsetY = 4 * U;
-  rr(ctx, x, y, w, h, h / 2); ctx.fillStyle = 'rgba(14,18,22,0.92)'; ctx.fill(); ctx.shadowColor = 'transparent';
-  ctx.strokeStyle = 'rgba(233,196,106,0.55)'; ctx.lineWidth = 2.5 * U; ctx.stroke();
-  ctx.fillStyle = COL.yellow; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, W / 2, y + h / 2 + 2 * U);
+  ctx.font = `900 ${42 * U}px Cinzel`; ctx.letterSpacing = `${2 * U}px`;
+  const w = ctx.measureText(text).width + 120 * U, h = 72 * U, x = W / 2 - w / 2, y = H - 46 * U - h, c = 18 * U;
+  const plate = (inset) => { const a = x + inset, b = y + inset, ww = w - inset * 2, hh = h - inset * 2, cc = c - inset * 0.6; ctx.beginPath(); ctx.moveTo(a + cc, b); ctx.lineTo(a + ww - cc, b); ctx.lineTo(a + ww, b + hh / 2); ctx.lineTo(a + ww - cc, b + hh); ctx.lineTo(a + cc, b + hh); ctx.lineTo(a, b + hh / 2); ctx.closePath(); };
+  ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 20 * U; ctx.shadowOffsetY = 5 * U;
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#11353a'); g.addColorStop(1, '#071417');
+  plate(0); ctx.fillStyle = g; ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = COL.teal; ctx.lineWidth = 2.5 * U; ctx.stroke();
+  plate(6 * U); ctx.strokeStyle = 'rgba(217,178,107,0.55)'; ctx.lineWidth = 1.2 * U; ctx.stroke();
+  [x + 30 * U, x + w - 30 * U].forEach((dx) => { const r = 6 * U, cy = y + h / 2; ctx.beginPath(); ctx.moveTo(dx, cy - r); ctx.lineTo(dx + r, cy); ctx.lineTo(dx, cy + r); ctx.lineTo(dx - r, cy); ctx.closePath(); ctx.fillStyle = COL.teal; ctx.fill(); });
+  ctx.fillStyle = '#f6e6c4'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, W / 2 + 1 * U, y + h / 2 + 3 * U);
   ctx.restore();
 }
 
-/** typewriter tag. kind 'white' = fact (black on white), 'yellow' = estimate, 'dark' = note (white on dark, gold rule). */
+/** typewriter tag (Oswald caps). kind 'white' = fact (ivory on ink, turquoise bar), 'yellow' = estimate / key number
+ *  (ink on turquoise), 'dark' = note / caveat (mint on ink, turquoise rim). */
 export function tag(ctx, x, y, text, { kind = 'white', reveal = 1, alpha = 1, size = 34, align = 'center', U = 1 } = {}) {
   if (alpha <= 0 || reveal <= 0) return;
   ctx.save(); ctx.globalAlpha = alpha;
-  ctx.font = `800 ${size * U}px Montserrat`; ctx.letterSpacing = '0px';
+  ctx.font = `600 ${size * 1.04 * U}px Oswald`; ctx.letterSpacing = `${size * 0.04 * U}px`;
   const full = ctx.measureText(text).width, n = Math.max(1, Math.ceil(text.length * clamp(reveal)));
-  const shown = text.slice(0, n), padX = 18 * U, h = size * 1.55 * U, w = full + padX * 2;
+  const shown = text.slice(0, n), bar = kind === 'white' ? 8 * U : 0, padX = 20 * U, h = size * 1.62 * U, w = full + padX * 2 + bar;
   const x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
   const bw = lerp(h, w, clamp(reveal * 1.6));
-  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 14 * U; ctx.shadowOffsetY = 3 * U;
-  rr(ctx, x0, y - h / 2, bw, h, 6 * U);
-  ctx.fillStyle = kind === 'white' ? '#f7f3ea' : kind === 'yellow' ? COL.yellow : 'rgba(14,18,22,0.93)'; ctx.fill();
+  ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 16 * U; ctx.shadowOffsetY = 4 * U;
+  rr(ctx, x0, y - h / 2, bw, h, 3 * U);
+  ctx.fillStyle = kind === 'yellow' ? COL.teal : 'rgba(9,20,24,0.93)'; ctx.fill();
   ctx.shadowColor = 'transparent';
-  if (kind === 'dark') { ctx.strokeStyle = 'rgba(233,196,106,0.6)'; ctx.lineWidth = 2 * U; ctx.stroke(); }
-  ctx.fillStyle = kind === 'dark' ? COL.white : '#111'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-  ctx.save(); rr(ctx, x0, y - h / 2, bw, h, 6 * U); ctx.clip(); ctx.fillText(shown, x0 + padX, y + 2 * U); ctx.restore();
+  if (kind === 'dark') { ctx.strokeStyle = 'rgba(54,194,180,0.8)'; ctx.lineWidth = 2 * U; ctx.stroke(); }
+  if (bar) { ctx.fillStyle = COL.teal; ctx.fillRect(x0, y - h / 2, bar, h); }
+  ctx.fillStyle = kind === 'yellow' ? '#071417' : kind === 'dark' ? COL.mint : COL.ivory; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.save(); rr(ctx, x0, y - h / 2, bw, h, 3 * U); ctx.clip(); ctx.fillText(shown, x0 + bar + padX, y + 2 * U); ctx.restore();
   ctx.restore();
 }
 
-/** name tag under a portrait: white box, black bold italic caps. */
+/** name tag under a portrait: ink plate, ivory Oswald caps, turquoise underline. */
 export function nameTag(ctx, x, y, text, alpha, U, size = 22) {
   if (alpha <= 0) return;
   ctx.save(); ctx.globalAlpha = alpha;
-  ctx.font = `italic 900 ${size * U}px Montserrat`; ctx.letterSpacing = `${size * 0.04 * U}px`;
-  const w = ctx.measureText(text).width + 22 * U, h = size * 1.45 * U;
+  ctx.font = `600 ${size * 1.05 * U}px Oswald`; ctx.letterSpacing = `${size * 0.08 * U}px`;
+  const w = ctx.measureText(text).width + 24 * U, h = size * 1.5 * U;
   ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 10 * U;
-  ctx.fillStyle = '#f7f3ea'; ctx.fillRect(x - w / 2, y, w, h); ctx.shadowColor = 'transparent';
-  ctx.fillStyle = '#111'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y + h / 2 + 1 * U);
+  ctx.fillStyle = 'rgba(9,20,24,0.94)'; ctx.fillRect(x - w / 2, y, w, h); ctx.shadowColor = 'transparent';
+  ctx.fillStyle = COL.teal; ctx.fillRect(x - w / 2, y + h - 3 * U, w, 3 * U);
+  ctx.fillStyle = COL.ivory; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x + size * 0.04 * U, y + h / 2);
   ctx.restore();
 }
 
@@ -191,7 +235,7 @@ function drawBust(ctx, img, s, grey, name) {
     ctx.drawImage(img, -w / 2, -s * 0.78, w, h);
     ctx.filter = 'none';
   } else { // placeholder until the painted portrait arrives
-    ctx.fillStyle = 'rgba(233,196,106,0.85)'; ctx.font = `900 ${s * 0.9}px Montserrat`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', 0, 0);
+    ctx.fillStyle = 'rgba(54,194,180,0.85)'; ctx.font = `900 ${s * 0.9}px Cinzel`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', 0, 0);
   }
 }
 /** painted bust in a white-outlined diamond, name tag below. s = half-diagonal in px. */
@@ -199,11 +243,12 @@ export function diamond(ctx, img, x, y, s, { label = '', alpha = 1, grey = 0, sc
   if (alpha <= 0 || scale <= 0) return;
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.scale(scale, scale);
   const dpath = () => { ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s, 0); ctx.lineTo(0, s); ctx.lineTo(-s, 0); ctx.closePath(); };
-  if (glow > 0) { ctx.save(); ctx.globalAlpha = alpha * glow; const g = ctx.createRadialGradient(0, 0, s * 0.3, 0, 0, s * 1.9); g.addColorStop(0, 'rgba(242,201,76,0.55)'); g.addColorStop(1, 'rgba(242,201,76,0)'); ctx.fillStyle = g; ctx.fillRect(-s * 2, -s * 2, s * 4, s * 4); ctx.restore(); }
+  if (glow > 0) { ctx.save(); ctx.globalAlpha = alpha * glow; const g = ctx.createRadialGradient(0, 0, s * 0.3, 0, 0, s * 1.9); g.addColorStop(0, 'rgba(54,194,180,0.55)'); g.addColorStop(1, 'rgba(54,194,180,0)'); ctx.fillStyle = g; ctx.fillRect(-s * 2, -s * 2, s * 4, s * 4); ctx.restore(); }
   ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 16 * U; ctx.shadowOffsetY = 5 * U;
   dpath(); ctx.fillStyle = bustBack(ctx, s, grey > 0.5); ctx.fill(); ctx.shadowColor = 'transparent';
   ctx.save(); dpath(); ctx.clip(); drawBust(ctx, img, s, grey > 0.5); ctx.restore();
-  dpath(); ctx.strokeStyle = '#f7f3ea'; ctx.lineWidth = Math.max(3, s * 0.06); ctx.lineJoin = 'miter'; ctx.stroke();
+  dpath(); ctx.strokeStyle = COL.gold; ctx.lineWidth = Math.max(3, s * 0.07); ctx.lineJoin = 'miter'; ctx.stroke();
+  ctx.save(); ctx.scale(0.9, 0.9); dpath(); ctx.restore(); ctx.strokeStyle = 'rgba(54,194,180,0.9)'; ctx.lineWidth = Math.max(1.5, s * 0.022); ctx.stroke();
   ctx.restore();
   if (label) nameTag(ctx, x, y + s * scale * 1.02, label, alpha * clamp((scale - 0.6) / 0.4), U, Math.max(16, s * 0.2 / U));
 }
@@ -219,9 +264,10 @@ export function portraitCard(ctx, W, img, name, alpha, U, { grey = 0, x = null, 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const g = ctx.createLinearGradient(0, Y + s * 0.62, 0, Y + s); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.85)'); ctx.fillStyle = g; ctx.fillRect(X, Y, s, s);
   ctx.restore();
-  rr(ctx, X, Y, s, s, 18 * U); ctx.strokeStyle = 'rgba(247,243,234,0.35)'; ctx.lineWidth = 2 * U; ctx.stroke();
-  ctx.font = `italic 900 ${30 * U}px Montserrat`; ctx.letterSpacing = '0px'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff';
-  ctx.fillText(name, X + s / 2, Y + s - 22 * U);
+  rr(ctx, X, Y, s, s, 18 * U); ctx.strokeStyle = 'rgba(54,194,180,0.85)'; ctx.lineWidth = 2.5 * U; ctx.stroke();
+  ctx.font = `700 ${28 * U}px Cinzel`; ctx.letterSpacing = `${1.5 * U}px`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = COL.ivory;
+  ctx.fillText(name, X + s / 2, Y + s - 24 * U);
+  ctx.fillStyle = COL.teal; ctx.fillRect(X + s / 2 - 28 * U, Y + s - 14 * U, 56 * U, 2.5 * U);
   ctx.restore();
 }
 
@@ -238,7 +284,7 @@ export function icon(ctx, img, x, y, h, { alpha = 1, scale = 1, flip = false, gr
 }
 
 /** thin gold highlight ring + faint outer ring, drawn on over ~0.3 s, slow pulse after. */
-export function ring(ctx, x, y, r, t, t0, { alpha = 1, color = COL.gold, U = 1 } = {}) {
+export function ring(ctx, x, y, r, t, t0, { alpha = 1, color = COL.teal, U = 1 } = {}) {
   const u = clamp((t - t0) / 0.35); if (u <= 0 || alpha <= 0) return;
   const p = 1 + 0.04 * Math.sin((t - t0) * 3.2);
   ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = 3.5 * U;
@@ -247,7 +293,7 @@ export function ring(ctx, x, y, r, t, t0, { alpha = 1, color = COL.gold, U = 1 }
   ctx.restore();
 }
 /** expanding pulse ring (one-shot). */
-export function pulse(ctx, x, y, r, t, t0, { dur = 1.2, color = COL.gold, U = 1, lw = 3 } = {}) {
+export function pulse(ctx, x, y, r, t, t0, { dur = 1.2, color = COL.teal, U = 1, lw = 3 } = {}) {
   const u = (t - t0) / dur; if (u <= 0 || u >= 1) return;
   ctx.save(); ctx.globalAlpha = (1 - u) * 0.9; ctx.strokeStyle = color; ctx.lineWidth = lw * U;
   ctx.beginPath(); ctx.arc(x, y, r * easeOut(u), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
@@ -270,18 +316,19 @@ export function dotRings(ctx, x, y, R, u, { rings = 4, alpha = 1, color = COL.go
 export function badge(ctx, x, y, r, { img = null, text = '?', alpha = 1, scale = 1, glow = 0, U = 1, lit = 1 } = {}) {
   if (alpha <= 0 || scale <= 0) return;
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.scale(scale, scale);
-  if (glow > 0) { const g = ctx.createRadialGradient(0, 0, r * 0.8, 0, 0, r * 2); g.addColorStop(0, `rgba(242,201,76,${0.45 * glow})`); g.addColorStop(1, 'rgba(242,201,76,0)'); ctx.fillStyle = g; ctx.fillRect(-r * 2, -r * 2, r * 4, r * 4); }
+  if (glow > 0) { const g = ctx.createRadialGradient(0, 0, r * 0.8, 0, 0, r * 2); g.addColorStop(0, `rgba(54,194,180,${0.45 * glow})`); g.addColorStop(1, 'rgba(54,194,180,0)'); ctx.fillStyle = g; ctx.fillRect(-r * 2, -r * 2, r * 4, r * 4); }
   ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 16 * U;
-  const g = ctx.createRadialGradient(0, -r * 0.3, 0, 0, 0, r); g.addColorStop(0, '#3a3222'); g.addColorStop(1, '#17140e');
+  const g = ctx.createRadialGradient(0, -r * 0.3, 0, 0, 0, r); g.addColorStop(0, '#16393d'); g.addColorStop(1, '#071417');
   ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill(); ctx.shadowColor = 'transparent';
-  ctx.lineWidth = r * 0.09; ctx.strokeStyle = lit ? COL.gold : 'rgba(233,196,106,0.45)'; ctx.stroke();
+  ctx.lineWidth = r * 0.09; ctx.strokeStyle = lit ? COL.teal : 'rgba(54,194,180,0.45)'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2); ctx.lineWidth = r * 0.025; ctx.strokeStyle = 'rgba(217,178,107,0.6)'; ctx.stroke();
   if (img) { const s = r * 1.25; ctx.drawImage(img, -s / 2, -s / 2, s, s * img.height / img.width); }
-  else { ctx.fillStyle = lit ? COL.gold : 'rgba(233,196,106,0.5)'; ctx.font = `900 ${r * 1.05}px Montserrat`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.letterSpacing = '0px'; ctx.fillText(text, 0, r * 0.06); }
+  else { ctx.fillStyle = lit ? COL.ivory : 'rgba(244,234,213,0.5)'; ctx.font = `900 ${r * (text.length > 2 ? 0.5 : text.length > 1 ? 0.7 : 1.0)}px Cinzel`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.letterSpacing = '0px'; ctx.fillText(text, 0, r * 0.06); }
   ctx.restore();
 }
 
 /** route line (screen points, quadratic via middle control), drawn on with progress u, arrowhead leads. */
-export function route(ctx, a, c, b, u, { color = COL.gold, width = 6, dash = [22, 16], alpha = 1, U = 1, head = true } = {}) {
+export function route(ctx, a, c, b, u, { color = '#ecd9a8', width = 6, dash = [22, 16], alpha = 1, U = 1, head = true } = {}) {
   if (u <= 0 || alpha <= 0) return;
   const N = 60, pts = [];
   for (let i = 0; i <= N; i++) { const s = (i / N) * clamp(u); pts.push([(1 - s) ** 2 * a[0] + 2 * (1 - s) * s * c[0] + s * s * b[0], (1 - s) ** 2 * a[1] + 2 * (1 - s) * s * c[1] + s * s * b[1]]); }
@@ -306,15 +353,16 @@ export function pin(ctx, x, y, text, { alpha = 1, U = 1, side = 'right', star = 
     ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = (i % 2 ? 0.45 : 1) * 17 * U, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath();
     ctx.fillStyle = COL.gold; ctx.fill(); ctx.lineWidth = 2.5 * U; ctx.strokeStyle = '#1a1a1a'; ctx.stroke();
   } else {
-    ctx.beginPath(); ctx.arc(x, y, 11 * U, 0, Math.PI * 2); ctx.fillStyle = '#1d272c'; ctx.fill(); ctx.lineWidth = 3 * U; ctx.strokeStyle = COL.gold; ctx.stroke();
-    ctx.beginPath(); ctx.arc(x, y, 4.5 * U, 0, Math.PI * 2); ctx.fillStyle = COL.gold; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, 11 * U, 0, Math.PI * 2); ctx.fillStyle = '#0a1619'; ctx.fill(); ctx.lineWidth = 3 * U; ctx.strokeStyle = COL.teal; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, 4.5 * U, 0, Math.PI * 2); ctx.fillStyle = COL.ivory; ctx.fill();
   }
   ctx.shadowColor = 'transparent';
   if (text) {
-    ctx.font = `700 ${size * U}px Montserrat`; ctx.letterSpacing = '0px';
-    const w = ctx.measureText(text).width + 22 * U, h = size * 1.5 * U, lx = side === 'right' ? x + 20 * U : x - 20 * U - w;
-    rr(ctx, lx, y - h / 2, w, h, 8 * U); ctx.fillStyle = 'rgba(14,20,24,0.9)'; ctx.fill();
-    ctx.fillStyle = '#f9ebcf'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText(text, lx + 11 * U, y + 1 * U);
+    ctx.font = `500 ${size * 1.04 * U}px Oswald`; ctx.letterSpacing = `${size * 0.03 * U}px`;
+    const w = ctx.measureText(text).width + 24 * U, h = size * 1.5 * U, lx = side === 'right' ? x + 20 * U : x - 20 * U - w;
+    rr(ctx, lx, y - h / 2, w, h, 3 * U); ctx.fillStyle = 'rgba(9,20,24,0.9)'; ctx.fill();
+    ctx.fillStyle = COL.teal; ctx.fillRect(side === 'right' ? lx : lx + w - 3 * U, y - h / 2, 3 * U, h);
+    ctx.fillStyle = COL.ivory; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText(text, lx + 12 * U, y + 1 * U);
   }
   ctx.restore();
 }
@@ -327,10 +375,10 @@ export function minimap(ctx, W, H, small, bb, v, alpha, U) {
   ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 16 * U;
   rr(ctx, x, y, w, h, 12 * U); ctx.fillStyle = '#11181d'; ctx.fill(); ctx.shadowColor = 'transparent';
   ctx.save(); rr(ctx, x, y, w, h, 12 * U); ctx.clip(); ctx.filter = 'brightness(0.62) saturate(0.6)'; ctx.drawImage(small, x, y, w, h); ctx.restore();
-  rr(ctx, x, y, w, h, 12 * U); ctx.strokeStyle = 'rgba(233,196,106,0.45)'; ctx.lineWidth = 2 * U; ctx.stroke();
+  rr(ctx, x, y, w, h, 12 * U); ctx.strokeStyle = 'rgba(54,194,180,0.6)'; ctx.lineWidth = 2 * U; ctx.stroke();
   const mx = x + ((v.lon - bb[0]) / (bb[2] - bb[0])) * w, my = y + ((bb[3] - v.lat) / (bb[3] - bb[1])) * h;
-  ctx.strokeStyle = COL.yellow; ctx.lineWidth = 2.5 * U; ctx.beginPath(); ctx.arc(mx, my, 9 * U, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = COL.yellow; ctx.beginPath(); ctx.arc(mx, my, 3 * U, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = COL.teal; ctx.lineWidth = 2.5 * U; ctx.beginPath(); ctx.arc(mx, my, 9 * U, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = COL.teal; ctx.beginPath(); ctx.arc(mx, my, 3 * U, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
 
@@ -353,7 +401,7 @@ export function vsCard(ctx, W, H, L, R, alpha, U, imgs = {}) {
     const y = cy - ph / 2, g = ctx.createLinearGradient(0, y, 0, y + ph);
     g.addColorStop(0, side.c0); g.addColorStop(1, 'rgba(16,20,24,0.95)');
     ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 26 * U; rr(ctx, x, y, pw, ph, 14 * U); ctx.fillStyle = g; ctx.fill(); ctx.shadowColor = 'transparent';
-    ctx.strokeStyle = side.edge || 'rgba(233,196,106,0.6)'; ctx.lineWidth = 2.5 * U; ctx.stroke();
+    ctx.strokeStyle = side.edge || 'rgba(54,194,180,0.75)'; ctx.lineWidth = 2.5 * U; ctx.stroke();
     if (side.flag) { const fh = 46 * U, fw = fh * side.flag.width / side.flag.height; ctx.drawImage(side.flag, x + pw / 2 - fw / 2, y + 22 * U, fw, fh); }
     const items = side.items || [];
     items.forEach((it, i) => {
@@ -361,10 +409,10 @@ export function vsCard(ctx, W, H, L, R, alpha, U, imgs = {}) {
       if (it.cut) icon(ctx, it.cut, ix, y + ph * 0.74, ph * 0.5);
       else diamond(ctx, it.img, ix, y + ph * 0.43, 92 * U, { label: it.label, U });
     });
-    ctx.font = `900 ${36 * U}px Montserrat`; ctx.letterSpacing = '0px'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = COL.yellow;
+    ctx.font = `900 ${36 * U}px Cinzel`; ctx.letterSpacing = `${2 * U}px`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = COL.ivory;
     ctx.lineWidth = 6 * U; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.strokeText(side.name, x + pw / 2, y + ph - 30 * U); ctx.fillText(side.name, x + pw / 2, y + ph - 30 * U);
   });
-  if (imgs.swords) { const r = 62 * U; ctx.beginPath(); ctx.arc(W / 2, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#efe6d2'; ctx.fill(); ctx.drawImage(imgs.swords, W / 2 - r, cy - r, r * 2, r * 2); }
+  if (imgs.swords) { const r = 62 * U; ctx.beginPath(); ctx.arc(W / 2, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#0d2a2d'; ctx.fill(); ctx.lineWidth = 3 * U; ctx.strokeStyle = COL.teal; ctx.stroke(); ctx.drawImage(imgs.swords, W / 2 - r, cy - r, r * 2, r * 2); }
   ctx.restore();
 }
 
@@ -374,10 +422,57 @@ export function infoCard(ctx, x, y, w, lines, alpha, U, { title = '' } = {}) {
   ctx.save(); ctx.globalAlpha = alpha;
   const lh = 46 * U, h = (title ? 70 * U : 24 * U) + lines.length * lh + 20 * U;
   ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 20 * U; rr(ctx, x, y, w, h, 14 * U); ctx.fillStyle = COL.card; ctx.fill(); ctx.shadowColor = 'transparent';
-  ctx.strokeStyle = 'rgba(233,196,106,0.5)'; ctx.lineWidth = 2 * U; ctx.stroke();
+  ctx.strokeStyle = 'rgba(54,194,180,0.6)'; ctx.lineWidth = 2 * U; ctx.stroke();
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.letterSpacing = '0px';
   let yy = y + 20 * U;
-  if (title) { ctx.font = `900 ${26 * U}px Montserrat`; ctx.fillStyle = COL.gold; ctx.fillText(title, x + 26 * U, yy + 18 * U); yy += 54 * U; ctx.fillStyle = 'rgba(233,196,106,0.35)'; ctx.fillRect(x + 26 * U, yy - 10 * U, w - 52 * U, 2 * U); }
-  lines.forEach((l, i) => { ctx.font = `${l.b ? 900 : 700} ${30 * U}px Montserrat`; ctx.fillStyle = l.c || COL.white; ctx.fillText(l.t ?? l, x + 26 * U, yy + lh * i + lh / 2); });
+  if (title) { ctx.font = `900 ${28 * U}px Cinzel`; ctx.fillStyle = COL.teal; ctx.fillText(title, x + 26 * U, yy + 18 * U); yy += 54 * U; ctx.fillStyle = 'rgba(54,194,180,0.35)'; ctx.fillRect(x + 26 * U, yy - 10 * U, w - 52 * U, 2 * U); }
+  lines.forEach((l, i) => { ctx.font = `${l.b ? 700 : 500} ${31 * U}px Oswald`; ctx.fillStyle = l.c || COL.white; ctx.fillText(l.t ?? l, x + 26 * U, yy + lh * i + lh / 2); });
   ctx.restore();
+}
+
+/** big centred quote / title line on a dim: Cinzel, ivory, with turquoise rules either side. */
+export function bigLine(ctx, W, y, text, alpha, U, { size = 64, color = COL.ivory, rule = true } = {}) {
+  if (alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.font = `900 ${size * U}px Cinzel`; ctx.letterSpacing = `${size * 0.06 * U}px`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(text).width;
+  ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 18 * U; ctx.fillStyle = color; ctx.fillText(text, W / 2, y); ctx.shadowColor = 'transparent';
+  if (rule) { ctx.fillStyle = COL.teal; const L = 90 * U * alpha; ctx.fillRect(W / 2 - w / 2 - 40 * U - L, y - 1.5 * U, L, 3 * U); ctx.fillRect(W / 2 + w / 2 + 40 * U, y - 1.5 * U, L, 3 * U); }
+  ctx.restore();
+}
+
+/** horizontal comparison bars: items [{label, value, color}] scaled to max; grows with u. */
+export function bars(ctx, x, y, w, items, u, alpha, U, { max = null, unit = '' } = {}) {
+  if (alpha <= 0) return;
+  const m = max ?? Math.max(...items.map((i) => i.value)), bh = 54 * U, gap = 26 * U;
+  ctx.save(); ctx.globalAlpha = alpha;
+  items.forEach((it, i) => {
+    const yy = y + i * (bh + gap), bw = w * (it.value / m) * ease(clamp(u * 1.3 - i * 0.25));
+    ctx.font = `600 ${26 * U}px Oswald`; ctx.letterSpacing = `${1 * U}px`; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillStyle = COL.ivory;
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 8 * U; ctx.fillText(it.label, x, yy - 6 * U); ctx.shadowColor = 'transparent';
+    ctx.fillStyle = 'rgba(9,20,24,0.85)'; ctx.fillRect(x, yy, w, bh);
+    ctx.fillStyle = it.color || COL.teal; ctx.fillRect(x, yy, bw, bh);
+    if (it.text && bw > 10 * U) { ctx.font = `700 ${28 * U}px Oswald`; ctx.textBaseline = 'middle'; ctx.fillStyle = '#071417'; const tw = ctx.measureText(it.text).width; if (bw > tw + 30 * U) ctx.fillText(it.text, x + 14 * U, yy + bh / 2 + 1 * U); else { ctx.fillStyle = COL.ivory; ctx.fillText(it.text, x + bw + 12 * U, yy + bh / 2 + 1 * U); } }
+  });
+  ctx.restore();
+}
+
+/** timeline ruler with two end years and a filling bar (used for "600 years"). */
+export function timeline(ctx, W, y, a, b, u, alpha, U, { label = '' } = {}) {
+  if (alpha <= 0) return;
+  const x0 = W * 0.2, x1 = W * 0.8, k = ease(u);
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.fillStyle = 'rgba(9,20,24,0.85)'; ctx.fillRect(x0, y - 7 * U, x1 - x0, 14 * U);
+  ctx.fillStyle = COL.ottoman; ctx.fillRect(x0, y - 7 * U, (x1 - x0) * k, 14 * U);
+  ctx.font = `900 ${46 * U}px Cinzel`; ctx.textBaseline = 'bottom'; ctx.fillStyle = COL.ivory; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12 * U;
+  ctx.textAlign = 'center'; ctx.fillText(a, x0, y - 26 * U); ctx.globalAlpha = alpha * clamp(k * 3 - 2); ctx.fillText(b, x1, y - 26 * U); ctx.globalAlpha = alpha;
+  [x0, x1].forEach((x) => { ctx.beginPath(); ctx.arc(x, y, 12 * U, 0, Math.PI * 2); ctx.fillStyle = COL.teal; ctx.fill(); });
+  if (label) { ctx.globalAlpha = alpha * clamp(k * 2 - 1); ctx.font = `600 ${34 * U}px Oswald`; ctx.letterSpacing = `${3 * U}px`; ctx.textBaseline = 'top'; ctx.fillStyle = COL.mint; ctx.fillText(label, W / 2, y + 30 * U); }
+  ctx.restore();
+}
+
+/** draw an image centred at x,y with height h (no shadow), alpha/scale. */
+export function sprite(ctx, img, x, y, h, { alpha = 1, scale = 1, rot = 0 } = {}) {
+  if (!img || alpha <= 0 || scale <= 0) return;
+  const w = h * img.width / img.height;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale); ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore();
 }
