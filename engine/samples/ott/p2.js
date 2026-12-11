@@ -264,7 +264,7 @@ export function draw(K, t) {
     K.P(LL.sogut, 'Söğüt', 349.8, 356.6, { side: 'right' });
     K.R(LL.sogut, LL.konst, 350.2, 356.6, { bend: 0.18, dur: 1.4 });
     T(W / 2, H * 0.14, 'FRONTIER TOWN → CITY OF THE ROMAN EMPERORS', 351.2, 356.4, { size: 32 });
-    [[[33.5, 41.6], 354.2], [[24.5, 43.5], 354.4], [[33.0, 37.6], 354.6]].forEach(([ll, t0]) => K.R(LL.konst, ll, t0, 357.0, { color: COL.ottoman, dash: [1, 0], width: 6, dur: 0.9, bend: 0.1 }));
+    [[[30.5, 41.15], 354.2], [[27.7, 41.6], 354.4], [[29.9, 39.9], 354.6]].forEach(([ll, t0]) => K.R(LL.konst, ll, t0, 356.4, { color: '#f4ead5', dash: [1, 0], width: 7, dur: 0.8, bend: 0.1 }));
   }
   return { cin: Math.max(cA, ghA), dim: fA, nomap: hA };
 }

@@ -147,8 +147,7 @@ export function draw(K, t) {
   // ---------------- the end
   { const [kx, ky] = S(LL.konst);
     T(W / 2, H * 0.14, 'THE FIRST WORLD WAR BEGINS', 654.6, 656.6, { size: 32 });
-    sprite(ctx, im.Central_Powers_Map_Marker, kx - 120 * U, ky - 80 * U, 80 * U, { alpha: env(t, 657.6, 664.0, 0.3, 0.5), scale: popIn(t, 657.6) });
-    T(W / 2, H * 0.14, 'THE OTTOMANS JOIN GERMANY’S SIDE', 657.8, 659.6, { kind: 'yellow', size: 32 });
+    T(W / 2, H * 0.8, 'THE OTTOMANS JOIN GERMANY’S SIDE', 657.8, 659.6, { kind: 'yellow', size: 32 });
     I(im.WWI_Steam_Warship, ...S([33.5, 43.2], 40), 120, 657.2, 660.0, { flip: true });
     // Gallipoli 1915
     const [gx, gy] = S([26.25, 40.2]);
@@ -215,7 +214,7 @@ export function draw(K, t) {
   recap(733.4, 753.0, 'AND WHY DID IT FALL IN THE END?', [
     { t: 735.8, title: 'STRONGER ENEMIES', ts: 737.8, sub: 'AFTER 1683 · LOSSES AT THE EDGES NEVER STOPPED', draw: (x, y, a) => icon(ctx, im.Winged_Hussar, x, y + 80 * U, 170 * U, { alpha: a }) },
     { t: 741.9, title: 'LATE REFORMS', ts: 743.1, sub: 'OFTEN ONLY AFTER DEFEATS', draw: (x, y, a) => icon(ctx, im.Tanzimat_Reform_Ledger, x, y + 70 * U, 140 * U, { alpha: a }) },
-    { t: 746.0, title: 'THE LOSING SIDE', ts: 746.6, sub: 'IN THE FIRST WORLD WAR', draw: (x, y, a) => sprite(ctx, im.Central_Powers_Map_Marker, x, y, 90 * U, { alpha: a }) },
+    { t: 746.0, title: 'THE LOSING SIDE', ts: 746.6, sub: 'IN THE FIRST WORLD WAR', draw: (x, y, a) => sprite(ctx, im.WWI_Steam_Warship, x, y, 100 * U, { alpha: a }) },
   ]);
   tag(ctx, W / 2, H * 0.92, 'HISTORIANS STILL ARGUE WHICH REASON MATTERED MOST', { kind: 'yellow', reveal: (t - 749.5) / 0.8, alpha: d3 * clamp((t - 749.5) / 0.1), U, size: 28 });
 

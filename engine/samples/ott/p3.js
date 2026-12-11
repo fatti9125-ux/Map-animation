@@ -107,7 +107,7 @@ export function draw(K, t) {
   // ---------------- Selim I
   { const [kx, ky] = S(LL.konst);
     P(LL.konst, 'Constantinople', 403.0, 413.6, { star: true, side: 'left' });
-    D(im.Selim_I, kx + 230 * U, ky + 60 * U, 96, 'SELIM I', 406.5, 413.8);
+    D(im.Selim_I, kx + 230 * U, ky + 60 * U, 96, 'SELIM I', 406.5, 411.4);
     K.card(im.Selim_I, 'Selim I', 406.8, 431.0);
     T(kx + 230 * U, ky + 185 * U, 'RULES ONLY 8 YEARS', 408.5, 412.0, { kind: 'yellow', size: 28 });
     T(W / 2, H * 0.14, 'THE MAP CHANGES MORE THAN EVER BEFORE', 411.6, 414.6, { size: 32 }); }
