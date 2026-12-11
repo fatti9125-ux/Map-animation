@@ -1,5 +1,5 @@
 // Part 2 (3:06–5:56): Kosovo 1389 → Nicopolis 1396 → Bayezid → Timur & Ankara 1402 → civil war → 1413 → Mehmed II → the siege of 1453.
-import { clamp, lerp, ease, env, popIn, COL, mapLabel, tag, diamond, portraitCard, icon, ring, pulse, dotRings, badge, route, pin, cinematic, bars, sprite } from '../../src/atlas.js';
+import { clamp, lerp, ease, env, popIn, COL, mapLabel, tag, diamond, portraitCard, icon, ring, pulse, dotRings, badge, route, pin, cinematic, bars, sprite, BOX } from '../../src/atlas.js';
 
 export const T0 = 185, T1 = 357;
 export const IMG = ['bg_Constantinople_1453_Land_Walls.jpg', 'bg_Golden_Horn_1453.jpg', 'harbour.jpg',
@@ -7,7 +7,7 @@ export const IMG = ['bg_Constantinople_1453_Land_Walls.jpg', 'bg_Golden_Horn_145
   'Timurid_War_Elephant', 'Timurid_Map_Standard_Symbolic', 'Suleyman_Celebi', 'Isa_Celebi', 'Musa_Celebi', 'Mehmed_I', 'Mehmed_II', 'Constantine_XI', 'Orban',
   'Theodosian_Triple_Walls', 'Golden_Horn_Harbour_Chain', 'Ottoman_Field_Camp', 'Ottoman_Imperial_Map_Standard_Symbolic', 'Janissary', 'Orban_Bombard',
   'Stone_Bombard_Ball', 'Yoked_Oxen', 'Breached_Wall', 'Bombard_Muzzle_Flash', 'Galley_on_Land_Rollers', 'Ottoman_1571_Galley', 'Galley_Splash_and_Wake',
-  'Question_Medallion', 'Capital_Star'];
+  'Question_Medallion', 'Capital_Star', 'Ottoman_Light_Cavalry', 'Safavid_Cavalry', 'Byzantine_Palaiologan_Inspired_Symbolic', 'Collapsed_Formation_Mark', 'Infantry_Clash_Emblem', 'Siege_Dust_Puff', 'Ottoman_Frontier_Footman', 'Byzantine_Defender'];
 const BALK = [23.4, 42.6, 12.5], CITY = [28.97, 41.02, 2.6];
 export const moves = [
   { t0: 186.4, t1: 190.0, to: BALK },
@@ -52,31 +52,32 @@ export function draw(K, t) {
     P(LL.edirne, 'Edirne', 186.8, 210.8, { side: 'right' });
     P(LL.kosovo, 'Kosovo', 190.6, 196.4, { side: 'right', dy: -6 });
     K.R(LL.edirne, LL.kosovo, 189.5, 194.8, { bend: -0.15, dash: [1, 0], color: '#ffffff', width: 5, dur: 1.1 });
-    K.flag(im.Serbian_Host_Map_Standard_Symbolic, kx - 140 * U, ky - 110 * U, 54, 190.4, 195.2);
-    I(im.Serbian_Horseman, kx - 140 * U, ky + 250 * U, 150, 190.4, 195.2, { greyAt: 192.3 });
-    I(im.Ottoman_Light_Cavalry, kx + 140 * U, ky + 250 * U, 150, 190.0, 195.2, { flip: false });
-    K.mark(im.Infantry_Clash_Emblem, kx, ky + 170 * U, 110, 191.0, 192.4);
-    K.puff(kx, ky + 240 * U, 191.0, 300);
-    K.mark(im.Collapsed_Formation_Mark, kx - 140 * U, ky + 170 * U, 120, 192.3, 195.2);
-    T(W / 2, H * 0.14, 'SERBIAN POWER IS BROKEN', 193.3, 196.2, { size: 34 });
+    K.flag(im.Serbian_Host_Map_Standard_Symbolic, kx - 200 * U, ky + 40 * U, 40, 190.4, 195.2, { pole: 0.5, greyAt: 192.4 });
+    K.flag(im.Ottoman_Imperial_Map_Standard_Symbolic, kx + 230 * U, ky + 40 * U, 40, 190.0, 195.2, { pole: 0.5 });
+    K.A(im.Serbian_Horseman, kx - 190 * U, ky + 260 * U, 140, 3, 190.4, 195.2, { greyAt: 192.3 });
+    K.A(im.Ottoman_Light_Cavalry, kx + 190 * U, ky + 260 * U, 140, 3, 190.0, 195.2, { flip: true });
+    K.mark(im.Infantry_Clash_Emblem, kx, ky + 190 * U, 100, 191.0, 192.4);
+    K.puff(kx, ky + 250 * U, 191.0, 300);
+    K.mark(im.Collapsed_Formation_Mark, kx - 190 * U, ky + 190 * U, 120, 192.3, 195.2);
+    T(W / 2, H * 0.14, 'SERBIAN POWER IS BROKEN', 193.3, 196.2, { size: 34, flag: im.Serbian_Host_Map_Standard_Symbolic });
   }
   // ---------------- Nicopolis 1396
   { const [nx, ny] = S(LL.nicop), [bx, by] = S(LL.buda);
     P(LL.buda, 'Buda', 197.6, 204.6, { side: 'left' });
-    K.flag(im.Crusader_Coalition_Map_Standard_Symbolic, bx, by - 70 * U, 56, 198.0, 204.6);
-    T(bx, by + 70 * U, 'CRUSADER ARMY', 198.4, 201.6, { size: 26 });
+    T(bx, by - 80 * U, 'CRUSADER ARMY FROM ACROSS EUROPE', 198.4, 201.6, { size: 26, flag: im.Crusader_Coalition_Map_Standard_Symbolic });
     // down the Danube: Buda → Belgrade → Nicopolis
     const path = [LL.buda, [20.3, 45.6], LL.belgrade, [22.6, 44.6], [23.6, 43.85], LL.nicop];
     const u = clamp((t - 198.5) / 2.2), a = env(t, 198.5, 204.6, 0.1, 0.6);
     if (a > 0) { ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#ecd9a8'; ctx.lineWidth = 6 * U; ctx.setLineDash([22 * U, 16 * U]); ctx.lineCap = 'round'; ctx.beginPath();
       const N = 80; for (let i = 0; i <= N * u; i++) { const s = (i / N) * (path.length - 1), j = Math.min(path.length - 2, Math.floor(s)), f = s - j; const [x, y] = S([lerp(path[j][0], path[j + 1][0], f), lerp(path[j][1], path[j + 1][1], f)]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
       ctx.stroke(); ctx.restore(); }
-    const s = u * (path.length - 1), j = Math.min(path.length - 2, Math.floor(s)), f = s - j, [cx, cy] = S([lerp(path[j][0], path[j + 1][0], f), lerp(path[j][1], path[j + 1][1], f)]);
-    I(im.Crusader_Knight, cx, cy + 40 * U, 140, 198.6, 204.6, { greyAt: 202.2, pop: false });
+    const ua = u * 0.86, s = ua * (path.length - 1), j = Math.min(path.length - 2, Math.floor(s)), f = s - j, [cx, cy] = S([lerp(path[j][0], path[j + 1][0], f), lerp(path[j][1], path[j + 1][1], f)]);
+    K.A(im.Crusader_Knight, cx, cy + 150 * U, 115, 4, 198.6, 203.6, { greyAt: 202.2, pop: false, march: u < 1 ? 1 : 0, gap: 0.55 });
+    K.flag(im.Crusader_Coalition_Map_Standard_Symbolic, cx - 120 * U, cy + 10 * U, 34, 198.6, 203.6, { pole: 0.4, greyAt: 202.2 });
     P(LL.nicop, 'Nicopolis', 199.9, 204.6, { side: 'right' });
-    K.mark(im.Collapsed_Formation_Mark, nx - 10 * U, ny - 60 * U, 110, 202.2, 204.6);
-    K.puff(nx, ny + 30 * U, 202.0, 260);
-    T(nx, ny + 150 * U, 'THE CRUSADE FAILS', 202.2, 205.0, { kind: 'yellow', size: 30 });
+    K.mark(im.Collapsed_Formation_Mark, cx, cy + 90 * U, 110, 202.2, 203.6);
+    K.puff(cx, cy + 120 * U, 202.0, 260);
+    T(nx, ny - 90 * U, 'THE CRUSADE FAILS', 202.2, 205.0, { kind: 'yellow', size: 30 });
     [[[21.0, 45.6], 203.4], [[19.6, 43.5], 203.7]].forEach(([ll, t0]) => K.R(LL.nicop, ll, t0, 205.6, { color: COL.ottoman, width: 6, dash: [1, 0], dur: 0.9, bend: 0.1 }));
   }
   // ---------------- Bayezid I
@@ -87,31 +88,40 @@ export function draw(K, t) {
   }
   // ---------------- Timur → Ankara 1402
   { const [ax, ay] = S(LL.ankara);
-    const [tx, ty] = S([49.0, 38.4]);
-    D(im.Timur, tx, ty - 60 * U, 100, 'TIMUR', 215.8, 223.8);
     K.card(im.Timur, 'Timur', 216.0, 237.8);
-    K.flag(im.Timurid_Map_Standard_Symbolic, tx, ty - 230 * U, 54, 216.2, 223.8);
-    T(tx, ty + 100 * U, 'CONQUEROR FROM CENTRAL ASIA', 216.6, 221.0, { size: 26 });
-    [[[47.0, 40.4], 218.0], [[47.5, 37.6], 218.3], [[45.5, 39.0], 218.6]].forEach(([ll, t0]) => K.R(ll, [LL.ankara[0] + 1.2, LL.ankara[1]], t0, 223.6, { color: '#9cc77c', width: 7, dash: [1, 0], dur: 1.6, bend: (ll[1] - 39) * 0.06 }));
-    dotRings(ctx, ...S([44.5, 39.2]), 220 * U, clamp((t - 219.6) / 1.4), { rings: 3, alpha: env(t, 219.6, 223.6, 0.2, 0.5), U, color: '#9cc77c' });
+    T(W * 0.5, H * 0.14, 'TIMUR · CONQUEROR FROM CENTRAL ASIA', 216.2, 219.9, { size: 30, flag: im.Timurid_Map_Standard_Symbolic });
     T(W * 0.5, H * 0.14, 'ENORMOUS ARMY · MOSTLY CAVALRY', 220.0, 223.6, { size: 30 });
-    I(im.Timurid_War_Elephant, ...S([42.5, 38.2], 60), 210, 222.6, 223.8);
-    T(...S([42.5, 38.2], 100), '+ WAR ELEPHANTS', 222.8, 223.8, { kind: 'yellow', size: 26 });
+    const tgt = [LL.ankara[0] + 1.6, LL.ankara[1]];
+    const col = [[[50.5, 41.0], 218.0, 0.06], [[51.0, 37.4], 218.3, -0.08], [[49.0, 39.2], 218.6, 0]];
+    col.forEach(([ll, t0, bend]) => K.R(ll, tgt, t0, 223.6, { color: '#9cc77c', width: 7, dash: [1, 0], dur: 1.6, bend }));
+    const along = ([ll, , bend], u) => { const [ax0, ay0] = S(ll), [bx0, by0] = S(tgt), mx = (ax0 + bx0) / 2 - (by0 - ay0) * bend, my = (ay0 + by0) / 2 + (bx0 - ax0) * bend, a = 1 - u; return [a * a * ax0 + 2 * a * u * mx + u * u * bx0, a * a * ay0 + 2 * a * u * my + u * u * by0]; };
+    // three columns of horse archers (the outer two lead, the middle one carries the banner and brings the elephants)
+    const kk = (t0) => 0.12 + 0.3 * ease((t - t0) / 5.4);
+    [0, 1].forEach((i) => { const c = col[i], [x, y] = along(c, kk(c[1]) + 0.06);
+      K.A(im.Safavid_Cavalry, x, y + (i ? 140 : 40) * U, 115, 5, c[1], 223.6, { flip: true, march: 1, pop: false, gap: 0.42 }); });
+    { const c = col[2], k = kk(218.6) - 0.04, [x, y] = along(c, k);
+      K.A(im.Safavid_Cavalry, x, y + 70 * U, 115, 3, 218.6, 223.6, { flip: true, march: 1, pop: false, gap: 0.45 });
+      K.flag(im.Timurid_Map_Standard_Symbolic, x - 130 * U, y - 10 * U, 34, 218.8, 223.6, { pole: 0.4 });
+      const [ex2, ey2] = along(c, Math.max(0.02, k - 0.16));
+      K.A(im.Timurid_War_Elephant, ex2 + 60 * U, ey2 + 80 * U, 120, 3, 221.6, 223.6, { march: 0.6, gap: 0.55 });
+      T(ex2 + 60 * U, ey2 + 125 * U, '+ WAR ELEPHANTS', 221.9, 223.6, { kind: 'yellow', size: 26 }); }
     // the battle
-    P(LL.ankara, 'Ankara', 225.0, 237.8, { side: 'right', dy: -10 });
+    P(LL.ankara, 'Ankara', 225.0, 230.9, { side: 'right', dy: -10 });
     D(im.Bayezid_I, ax - 330 * U, ay - 190 * U, 96, 'BAYEZID I', 226.0, 236.0, { greyAt: 229.2 });
     D(im.Timur, ax + 330 * U, ay - 190 * U, 96, 'TIMUR', 226.4, 236.0, { glowAt: [228.6, 231.6] });
     K.mark(im.Infantry_Clash_Emblem, ax, ay - 190 * U, 130, 226.8, 228.8);
     K.puff(ax, ay + 200 * U, 226.9, 340);
-    I(im.Ottoman_Light_Cavalry, ax - 150 * U, ay + 200 * U, 140, 226.2, 230.4, { greyAt: 228.6 });
-    I(im.Timurid_War_Elephant, ax + 170 * U, ay + 210 * U, 170, 226.4, 230.4, { flip: true });
-    K.mark(im.Collapsed_Formation_Mark, ax - 150 * U, ay + 140 * U, 120, 228.6, 230.6);
+    K.A(im.Ottoman_Light_Cavalry, ax - 200 * U, ay + 250 * U, 125, 3, 226.2, 230.4, { greyAt: 228.6 });
+    K.A(im.Timurid_War_Elephant, ax + 200 * U, ay + 250 * U, 125, 2, 226.4, 230.4, { gap: 0.7 });
+    K.flag(im.Ottoman_Imperial_Map_Standard_Symbolic, ax - 330 * U, ay + 60 * U, 34, 226.2, 230.4, { pole: 0.5, greyAt: 228.6 });
+    K.flag(im.Timurid_Map_Standard_Symbolic, ax + 340 * U, ay + 60 * U, 34, 226.4, 230.4, { pole: 0.5 });
+    K.mark(im.Collapsed_Formation_Mark, ax - 200 * U, ay + 180 * U, 120, 228.6, 230.6);
     T(W / 2, H * 0.14, 'THE OTTOMANS ARE CRUSHED', 229.2, 232.0, { size: 34 });
     // escape and capture
     const esc = [31.2, 39.25];
     K.R(LL.ankara, esc, 231.0, 236.2, { color: '#ffffff', dash: [10, 10], width: 5, dur: 1.4, bend: 0.25 });
     const k = ease((t - 231.0) / 1.4), [hx, hy] = S([lerp(LL.ankara[0], esc[0], k), lerp(LL.ankara[1], esc[1], k)]);
-    I(im.Ottoman_Light_Cavalry, hx, hy + 60 * U, 100, 231.0, 236.2, { pop: false, flip: true, greyAt: 234.4 });
+    K.A(im.Ottoman_Light_Cavalry, hx, hy + 60 * U, 80, 3, 231.0, 236.2, { pop: false, flip: true, greyAt: 234.4, march: 1 - k });
     T(hx, hy + 110 * U, 'A FEW HUNDRED HORSEMEN', 232.4, 234.2, { size: 24 });
     const [qx, qy] = S(esc);
     K.mark(im.Collapsed_Formation_Mark, qx, qy - 20 * U, 90, 234.4, 236.4);
@@ -131,7 +141,7 @@ export function draw(K, t) {
       diamond(ctx, img, x, y, 110 * U, { label: name, alpha: cw * clamp((t - t0) / 0.25), scale: popIn(t, t0) * (win ? 1 + 0.12 * ease((t - 249.9) / 0.6) : 1), glow: win ? env(t, 249.9, 252.0, 0.3, 0.8) : 0, U });
       if (!win) diamond(ctx, img, x, y, 110 * U, { label: name, alpha: cw * clamp((t - 249.9) / 0.6), grey: 1, U });
     });
-    tag(ctx, W / 2, H * 0.62, 'BAYEZID’S SONS FIGHT FOR THE THRONE', { kind: 'white', reveal: (t - 239.7) / 0.6, alpha: cw * env(t, 239.7, 243.6, 0.1, 0.4), U, size: 30 });
+    tag(ctx, W / 2, H * 0.62, 'BAYEZID’S SONS FIGHT FOR THE THRONE', { kind: 'white', reveal: (t - 239.7) / 0.6, alpha: cw * env(t, 239.7, 242.3, 0.1, 0.3), U, size: 30 });
     tag(ctx, W / 2, H * 0.62, 'CIVIL WAR: 11 YEARS', { kind: 'yellow', reveal: (t - 242.3) / 0.4, alpha: cw * env(t, 242.3, 248.2, 0.1, 0.4), U, size: 36 });
     tag(ctx, W / 2, H * 0.72, 'WILL THE STATE BREAK APART?', { kind: 'dark', reveal: (t - 245.0) / 0.5, alpha: cw * env(t, 245.0, 248.2, 0.1, 0.4), U, size: 28 });
     tag(ctx, W / 2, H * 0.62, 'ONE SON WINS: MEHMED I', { kind: 'white', reveal: (t - 249.9) / 0.5, alpha: cw * env(t, 249.9, 252.0, 0.1, 0.4), U, size: 34 });
@@ -149,7 +159,7 @@ export function draw(K, t) {
     D(im.Mehmed_II, ex, ey - 200 * U, 100, 'MEHMED II', 266.7, 270.6, { glowAt: [269.6, 271.4] });
     K.card(im.Mehmed_II, 'Mehmed II', 266.9, 274.0);
     T(ex, ey + 80 * U, '19 YEARS OLD', 268.0, 270.4, { kind: 'yellow', size: 28 });
-    P(LL.konst, 'Constantinople', 264.8, 272.4, { star: true, side: 'right' });
+    P(LL.konst, 'Constantinople', 264.8, 272.4, { star: true, side: 'right', flag: im.Byzantine_Palaiologan_Inspired_Symbolic });
     K.R(LL.edirne, LL.konst, 269.8, 271.8, { bend: 0.15, dur: 0.9 });
     ring(ctx, kx, ky, 110 * U, t, 271.0, { alpha: env(t, 271.0, 272.6, 0.1, 0.5), U });
   }
@@ -160,6 +170,7 @@ export function draw(K, t) {
   if (hA > 0) {
     const z = 1.04 + 0.06 * clamp((t - 271.8) / 75), k = (W / 1600) * z, [sx, sy] = K.shakeAt(t);
     const HX = (x, y) => [(x - 800) * k + W / 2 + sx, (y - 450) * k + H / 2 + sy];
+    if (hA >= 0.6) BOX('cover', 0, 0, W, H, 1);
     ctx.save(); ctx.globalAlpha = hA;
     const hi = im['harbour.jpg']; if (hi) { const [x0, y0] = HX(0, 0); ctx.drawImage(hi, x0, y0, 1600 * k, 900 * k); }
     // the city: Byzantine purple, Ottoman red after 29 May
@@ -172,7 +183,7 @@ export function draw(K, t) {
     const lab = (x, y, txt, t0, t1, o = {}) => { const [a, b] = HX(x, y); mapLabel(ctx, txt, a, b, { size: o.size || 34, spacing: 0.2, alpha: hA * env(t, t0, t1, 0.4, 0.5), U, serif: !!o.serif }); };
     lab(1000, 690, 'CONSTANTINOPLE', 272.4, 346.6, { size: 30 });
     lab(990, 265, 'GALATA', 273.0, 346.6, { size: 30 });
-    lab(640, 290, 'GOLDEN HORN', 273.4, 346.6, { size: 26, serif: true });
+    lab(520, 235, 'GOLDEN HORN', 273.4, 346.6, { size: 26, serif: true });
     lab(1300, 640, 'BOSPHORUS', 273.8, 337.2, { size: 26, serif: true });
     // Theodosian walls
     const wu = clamp((t - 273.9) / 1.2), wa = env(t, 273.9, 346.6, 0.2, 0.5);
@@ -190,19 +201,20 @@ export function draw(K, t) {
       ring(ctx, (a0 + a1) / 2, (b0 + b1) / 2, 70 * U, t, 327.8, { alpha: hA * env(t, 327.8, 330.0, 0.1, 0.5), U }); }
     // the siege begins: camp + ring of besiegers
     { const [a, b] = HX(370, 480); icon(ctx, im.Ottoman_Field_Camp, a, b + 60 * U, 230 * U, { alpha: hA * env(t, 285.6, 346.6, 0.3, 0.5), scale: popIn(t, 285.6) });
-      K.flag(im.Ottoman_Imperial_Map_Standard_Symbolic, a, b - 140 * U, 56, 285.8, 346.6);
+      K.flag(im.Ottoman_Imperial_Map_Standard_Symbolic, a + 230 * U, b - 40 * U, 44, 285.8, 346.6, { pole: 0.8 });
       const [cx, cy] = HX(930, 620);
       dotRings(ctx, cx, cy, 460 * U, clamp((t - 285.8) / 1.6), { rings: 3, alpha: hA * env(t, 285.8, 335.8, 0.2, 0.6), U, color: '#e0574b', inward: true }); }
+    { const [a, b] = HX(950, 640); K.flag(im.Byzantine_Palaiologan_Inspired_Symbolic, a, b - 120 * U, 52, 272.6, 335.7, { pole: 0.9 }); }
     // Orban's bombard
     { const [a, b] = HX(470, 700), ca = env(t, 297.8, 318.4, 0.3, 0.6);
       ctx.save(); ctx.globalAlpha = 1; K.dim(0.45 * hA * env(t, 297.6, 318.0, 0.6, 0.6)); ctx.restore();
       icon(ctx, im.Orban_Bombard, a, b + 40 * U, 300 * U, { alpha: hA * ca, scale: popIn(t, 297.8) });
-      const [oa, ob] = HX(300, 330); diamond(ctx, im.Orban, oa, ob, 96 * U, { label: 'ORBAN', alpha: hA * env(t, 299.8, 312.6, 0.25, 0.5), scale: popIn(t, 299.8), U });
+      const [oa, ob] = HX(200, 250); diamond(ctx, im.Orban, oa, ob, 96 * U, { label: 'ORBAN', alpha: hA * env(t, 299.8, 312.6, 0.25, 0.5), scale: popIn(t, 299.8), U });
       // length bar
       const la = env(t, 301.6, 305.0, 0.2, 0.5); if (la > 0) { ctx.save(); ctx.globalAlpha = hA * la; ctx.strokeStyle = COL.teal; ctx.lineWidth = 3 * U; const L = 380 * U * ease((t - 301.6) / 0.6); ctx.beginPath(); ctx.moveTo(a - 190 * U, b + 80 * U); ctx.lineTo(a - 190 * U + L, b + 80 * U); ctx.moveTo(a - 190 * U, b + 68 * U); ctx.lineTo(a - 190 * U, b + 92 * U); ctx.moveTo(a - 190 * U + L, b + 68 * U); ctx.lineTo(a - 190 * U + L, b + 92 * U); ctx.stroke(); ctx.restore(); }
       tag(ctx, a, b + 135 * U, 'MORE THAN 8 METRES LONG', { kind: 'yellow', reveal: (t - 301.9) / 0.5, alpha: hA * env(t, 301.9, 305.0, 0.1, 0.4), U, size: 28 });
-      sprite(ctx, im.Stone_Bombard_Ball, a + 300 * U, b - 40 * U, 110 * U, { alpha: hA * env(t, 303.8, 307.6, 0.2, 0.5), scale: popIn(t, 303.8) });
-      tag(ctx, a + 300 * U, b + 45 * U, 'STONE BALLS: 270 kg', { kind: 'yellow', reveal: (t - 305.1) / 0.5, alpha: hA * env(t, 305.1, 307.6, 0.1, 0.4), U, size: 28 });
+      sprite(ctx, im.Stone_Bombard_Ball, a + 430 * U, b - 40 * U, 110 * U, { alpha: hA * env(t, 303.8, 307.6, 0.2, 0.5), scale: popIn(t, 303.8) });
+      tag(ctx, a + 430 * U, b + 45 * U, 'STONE BALLS: 270 kg', { kind: 'yellow', reveal: (t - 305.1) / 0.5, alpha: hA * env(t, 305.1, 307.6, 0.1, 0.4), U, size: 28 });
       icon(ctx, im.Yoked_Oxen, a - 330 * U, b + 70 * U, 170 * U, { alpha: hA * env(t, 307.9, 312.4, 0.3, 0.5), scale: popIn(t, 307.9) });
       tag(ctx, a - 330 * U, b + 120 * U, '60 OXEN · 400+ MEN', { kind: 'yellow', reveal: (t - 308.4) / 0.6, alpha: hA * env(t, 308.4, 312.4, 0.1, 0.4), U, size: 28 });
       tag(ctx, a, b + 135 * U, 'ONE SHOT EVERY FEW HOURS', { kind: 'dark', reveal: (t - 313.1) / 0.5, alpha: hA * env(t, 313.1, 316.0, 0.1, 0.4), U, size: 28 });
@@ -221,7 +233,9 @@ export function draw(K, t) {
       const ga = W / 2, gb = H * 0.12 + 30 * U;
       tag(ctx, ga, gb - 30 * U, 'GREASED LOGS OVER THE HILLS BEHIND GALATA', { kind: 'white', reveal: (t - 322.6) / 0.6, alpha: hA * env(t, 322.6, 326.6, 0.1, 0.4), U, size: 26 });
       tag(ctx, ga, gb - 30 * U, 'SHIPS DRAGGED OVER LAND', { kind: 'yellow', reveal: (t - 326.6) / 0.5, alpha: hA * env(t, 326.6, 330.4, 0.1, 0.4), U, size: 28 });
-      [[880, 360, 329.0], [790, 330, 329.4], [700, 300, 329.8]].forEach(([x, y, t0]) => { const [a, b] = HX(x, y); icon(ctx, im.Ottoman_1571_Galley, a, b + 30 * U, 80 * U, { alpha: hA * env(t, t0, 346.6, 0.3, 0.5), scale: popIn(t, t0), flip: true }); });
+      [[880, 360, 329.0], [790, 330, 329.4], [700, 300, 329.8]].forEach(([x, y, t0]) => { const [a, b] = HX(x, y);
+        sprite(ctx, im.Galley_Splash_and_Wake, a, b + 22 * U, 46 * U, { alpha: hA * env(t, t0, t0 + 2.4, 0.15, 0.8), scale: popIn(t, t0) });
+        icon(ctx, im.Ottoman_1571_Galley, a, b + 30 * U, 80 * U, { alpha: hA * env(t, t0, 346.6, 0.3, 0.5), scale: popIn(t, t0), flip: true }); });
       [[820, 395], [930, 400]].forEach(([x, y], i) => { const [a, b] = HX(x, y), [c, d] = HX(x + 40, y + 70); route(ctx, [a, b], [(a + c) / 2 + 20 * U, (b + d) / 2], [c, d], (t - 330.6 - i * 0.3) / 0.7, { color: COL.ottoman, width: 6, dash: [1, 0], alpha: hA * env(t, 330.6, 336.0, 0.1, 0.5), U }); });
       tag(ctx, W / 2, H * 0.14, 'NOW ATTACKED FROM THE SEA, TOO', { kind: 'white', reveal: (t - 330.4) / 0.6, alpha: hA * env(t, 330.4, 333.2, 0.1, 0.4), U, size: 32 }); }
     // the fall
@@ -247,18 +261,25 @@ export function draw(K, t) {
   const fA = env(t, 287.3, 295.6, 0.5, 0.6);
   if (fA > 0) {
     K.dim(0.84 * fA);
-    icon(ctx, im.Janissary, W * 0.2, H * 0.62, 300 * U, { alpha: fA, scale: popIn(t, 287.6) });
-    icon(ctx, im.Byzantine_Defender, W * 0.2, H * 0.62 + 30 * U, 0, { alpha: 0 });
-    bars(ctx, W * 0.32, H * 0.36, W * 0.52, [{ label: 'OTTOMAN ARMY — MODERN ESTIMATE', value: 80000, text: '50,000 – 80,000', color: COL.ottoman }], (t - 289.6) / 1.0, fA, U, { max: 80000 });
-    if (t > 292.2) bars(ctx, W * 0.32, H * 0.36 + 160 * U, W * 0.52, [{ label: 'DEFENDERS INSIDE THE CITY', value: 7000, text: '≈ 7,000', color: COL.byz }], (t - 292.4) / 0.8, fA * clamp((t - 292.2) / 0.3), U, { max: 80000 });
-    icon(ctx, im.Byzantine_Defender, W * 0.88, H * 0.7, 230 * U, { alpha: fA * clamp((t - 292.4) / 0.3), scale: popIn(t, 292.4) });
+    const bx0 = W * 0.3, bw = W * 0.58, dA = fA * clamp((t - 292.2) / 0.3);
+    K.flag(im.Ottoman_Imperial_Map_Standard_Symbolic, W * 0.21, H * 0.16, 46, 287.6, 295.6, { pole: 0.4 });
+    bars(ctx, bx0, H * 0.13, bw, [{ label: 'OTTOMAN ARMY — MODERN ESTIMATE', value: 80000, text: '50,000 – 80,000', color: COL.ottoman }], (t - 289.6) / 1.0, fA, U, { max: 80000 });
+    // the besiegers: Janissaries, frontier infantry and cavalry
+    K.A(im.Janissary, W * 0.44, H * 0.5, 150, 16, 288.0, 295.6, { gap: 0.95 });
+    K.A(im.Ottoman_Frontier_Footman, W * 0.68, H * 0.5, 140, 6, 288.4, 295.6, { gap: 0.8 });
+    K.A(im.Ottoman_Light_Cavalry, W * 0.84, H * 0.5, 130, 2, 288.8, 295.6, { gap: 0.8, flip: true });
+    if (dA > 0) {
+      K.flag(im.Byzantine_Palaiologan_Inspired_Symbolic, W * 0.21, H * 0.63, 46, 292.2, 295.6, { pole: 0.4 });
+      bars(ctx, bx0, H * 0.6, bw, [{ label: 'DEFENDERS INSIDE THE CITY', value: 7000, text: '≈ 7,000', color: COL.byz }], (t - 292.4) / 0.8, dA, U, { max: 80000 });
+      K.A(im.Byzantine_Defender, W * 0.38, H * 0.94, 150, 5, 292.4, 295.6, { gap: 0.9 });
+    }
   }
 
   // ---------------- new capital, from a frontier town
   { const [kx, ky] = S(LL.konst), [ex, ey] = S(LL.edirne);
     const k = ease((t - 346.8) / 1.0), a = env(t, 346.4, 356.6, 0.3, 0.6);
-    K.P(LL.konst, 'Constantinople', 346.6, 356.6, { side: 'left' });
-    pin(ctx, lerp(ex, kx, k), lerp(ey, ky, k), '', { alpha: a, U, star: true });
+    K.P(LL.konst, 'Constantinople', 346.6, 356.6, { side: 'left', star: true, flag: im.Ottoman_Imperial_Map_Standard_Symbolic });
+    sprite(ctx, im.Capital_Star, lerp(ex, kx, k), lerp(ey, ky, k), 44 * U, { alpha: env(t, 346.4, 347.9, 0.3, 0.3) });
     ring(ctx, kx, ky, 90 * U, t, 347.6, { alpha: env(t, 347.6, 350.0, 0.1, 0.5), U });
     T(kx, ky + 110 * U, 'NEW CAPITAL', 347.8, 350.4, { size: 28 });
     K.P(LL.sogut, 'Söğüt', 349.8, 356.6, { side: 'right' });

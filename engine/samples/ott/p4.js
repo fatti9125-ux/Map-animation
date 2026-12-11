@@ -9,7 +9,8 @@ export const IMG = ['bg_Lepanto_1571_Water.jpg', 'bg_Vienna_Kahlenberg_1683.jpg'
   'Habsburg_Map_Standard_Symbolic', 'Tanzimat_Reform_Ledger', 'Central_Powers_Map_Marker', 'WWI_Steam_Warship', 'Allied_Landing_Boat',
   'Allied_Landing_Force_Map_Marker', 'WWI_Ottoman_Infantry', 'Broken_Crown', 'Late_Ottoman_and_Republic_Red_Crescent_Star', 'Ankara_Assembly_Building',
   'Bayezid_I', 'Osman_I', 'Janissary', 'Orban_Bombard', 'Edirne_Town_and_Bridge', 'Byzantine_Palaiologan_Inspired_Symbolic', 'Serbian_Host_Map_Standard_Symbolic',
-  'Hungarian_Royal_Host_Symbolic', 'Mamluk_Map_Standard_Symbolic', 'Mehmed_I', 'Earthquake_and_Interregnum_Fracture', 'Collapsed_Formation_Mark', 'Late_Ottoman_Cavalry'];
+  'Hungarian_Royal_Host_Symbolic', 'Mamluk_Map_Standard_Symbolic', 'Mehmed_I', 'Earthquake_and_Interregnum_Fracture', 'Collapsed_Formation_Mark', 'Late_Ottoman_Cavalry',
+  'Ottoman_Imperial_Map_Standard_Symbolic', 'Siege_Dust_Puff', 'Bombard_Muzzle_Flash', 'Belgrade_Fortress'];
 export const moves = [
   { t0: 535.8, t1: 539.6, to: [21.0, 38.4, 9.5] },
   { t0: 547.6, t1: 550.6, to: [25.0, 41.0, 34] },
@@ -57,12 +58,14 @@ export function draw(K, t) {
   { const [lx, ly] = S([21.1, 38.25]);
     const k = ease((t - 540.4) / 2.6);
     const [hx, hy] = S([lerp(18.6, 20.7, k), lerp(37.9, 38.2, k)]), [ox, oy] = S([lerp(23.0, 21.5, k), lerp(38.55, 38.3, k)]);
-    I(im.Holy_League_1571_Galley, hx, hy + 40 * U, 130, 540.2, 546.0, { pop: false });
-    I(im.Ottoman_1571_Galley, ox, oy + 40 * U, 130, 540.4, 546.0, { pop: false, flip: true, greyAt: 543.6 });
-    K.flag(im.Holy_League_Map_Standard_Symbolic, ...S([18.4, 39.4]), 54, 542.2, 546.0);
-    T(...S([18.4, 39.4], 70), 'THE HOLY LEAGUE', 542.3, 546.0, { size: 26 });
+    [[hx, hy, 540.2], [ox, oy, 540.4]].forEach(([x, y, t0]) => sprite(ctx, im.Galley_Splash_and_Wake, x, y + 30 * U, 60 * U, { alpha: env(t, t0, 546.0, 0.3, 0.5) * 0.9 }));
+    K.A(im.Holy_League_1571_Galley, hx, hy + 40 * U, 105, 3, 540.2, 546.0, { pop: false, gap: 0.6 });
+    K.A(im.Ottoman_1571_Galley, ox, oy + 40 * U, 105, 3, 540.4, 546.0, { pop: false, flip: true, greyAt: 543.6, gap: 0.6 });
+    sprite(ctx, im.Naval_Arrow, ...S([19.3, 37.35]), 80 * U, { alpha: env(t, 540.6, 543.4, 0.3, 0.5) });
+    K.flag(im.Holy_League_Map_Standard_Symbolic, ...S([18.4, 39.4]), 46, 542.2, 546.0, { pole: 0.5 });
+    T(...S([18.4, 39.4], 105), 'THE HOLY LEAGUE', 542.3, 546.0, { size: 26 });
     T(W / 2, H * 0.14, 'AN ALLIANCE OF CHRISTIAN STATES', 540.4, 543.0, { size: 30 });
-    P(LL.lepanto, 'Lepanto', 544.6, 546.0, { side: 'right', dy: -30 });
+    P(LL.lepanto, 'Lepanto · Greece', 543.8, 546.0, { side: 'right', dy: -120, flag: K.flags.gr });
     K.puff(lx, ly + 20 * U, 543.4, 360); K.flash(lx - 40 * U, ly - 30 * U, 543.3, 220);
     T(W / 2, H * 0.14, 'THE OTTOMAN FLEET IS DESTROYED', 543.2, 546.0, { kind: 'yellow', size: 32 }); }
   const lA = env(t, 545.2, 549.4, 0.8, 0.9); cin = Math.max(cin, lA);
@@ -73,25 +76,33 @@ export function draw(K, t) {
 
   // ---------------- Vienna 1683
   { const [vx, vy] = S(LL.vienna);
-    P(LL.vienna, 'Vienna', 555.4, 577.8, { side: 'left', dy: -130 });
+    P(LL.vienna, 'Vienna', 555.4, 577.8, { side: 'left', dy: -170, flag: im.Habsburg_Map_Standard_Symbolic });
     I(im.Vienna_Walled_City, vx, vy + 80 * U, 220, 555.6, 577.8);
     D(im.Kara_Mustafa_Pasha, ...S([19.0, 47.0]), 92, 'KARA MUSTAFA', 557.8, 570.2);
     K.card(im.Kara_Mustafa_Pasha, 'Kara Mustafa Pasha', 557.9, 575.2);
-    T(...S([19.0, 47.0], 110), 'GRAND VIZIER', 556.8, 561.0, { size: 24 });
+    T(...S([19.0, 47.0], 150), 'GRAND VIZIER', 556.8, 561.0, { size: 24 });
     I(im.Ottoman_Field_Camp, ...S([17.9, 47.95], 70), 170, 559.5, 593.6, { greyAt: 593.8 });
+    { const [cx0, cy0] = S([17.9, 47.95]); K.flag(im.Ottoman_Imperial_Map_Standard_Symbolic, cx0 + 160 * U, cy0 - 10 * U, 34, 559.5, 593.6, { pole: 0.4, greyAt: 593.8 }); }
+    // the besieging army (his papers: ≈ 170,000)
+    K.A(im.Janissary, ...S([16.2, 47.3]), 120, 8, 561.2, 578.6, { gap: 0.75 });
+    K.A(im.Ottoman_Light_Cavalry, ...S([17.2, 47.35]), 110, 3, 561.6, 578.6, { gap: 0.6 });
     dotRings(ctx, vx, vy, 300 * U, clamp((t - 559.5) / 1.6), { rings: 3, alpha: env(t, 559.5, 594.2, 0.2, 0.6), U, color: '#e0574b', inward: true });
     T(W / 2, H * 0.14, 'HIS OWN PAPERS: ≈ 170,000 MEN', 562.7, 567.4, { kind: 'yellow', size: 34 });
     T(W / 2, H * 0.22, 'HISTORIANS’ ESTIMATES RANGE WIDELY', 565.4, 567.4, { kind: 'dark', size: 28 });
     T(W / 2, H * 0.14, 'UNDER SIEGE FOR TWO MONTHS', 567.6, 570.2, { size: 32 });
     // the relief army from the north
-    const [px, py] = S([19.4, 50.0]);
-    K.flag(im.Polish_Relief_Army_Map_Standard_Symbolic, px, py + 40 * U, 54, 571.0, 577.8);
     K.R([19.4, 49.9], LL.kahl, 570.7, 577.8, { color: '#ecd9a8', width: 7, dur: 1.4, bend: -0.1 });
     K.R([15.0, 49.6], LL.kahl, 571.0, 577.8, { color: '#ecd9a8', width: 7, dur: 1.4, bend: 0.1 });
+    // the relief army marching in: Polish winged hussars under the Polish banner, imperial troops from the west
+    { const k = 0.3 + 0.28 * ease((t - 570.9) / 6.0), [x, y] = S([lerp(19.4, LL.kahl[0], k), lerp(49.9, LL.kahl[1], k)]);
+      K.A(im.Winged_Hussar, x + 60 * U, y + 120 * U, 110, 3, 570.9, 577.8, { flip: true, march: 1, pop: false, gap: 0.55 });
+      K.flag(im.Polish_Relief_Army_Map_Standard_Symbolic, x + 160 * U, y - 40 * U, 34, 571.0, 577.8, { pole: 0.4 });
+      const [x2, y2] = S([lerp(15.0, LL.kahl[0], k), lerp(49.6, LL.kahl[1], k)]);
+      K.flag(im.Habsburg_Map_Standard_Symbolic, x2 - 40 * U, y2 + 20 * U, 34, 571.2, 577.8, { pole: 0.4 }); }
     T(W / 2, H * 0.14, 'RELIEF ARMY: ≈ 70,000 SOLDIERS', 572.1, 576.0, { kind: 'yellow', size: 32 });
-    D(im.Jan_III_Sobieski, ...S([18.6, 49.2]), 92, 'JAN SOBIESKI', 576.5, 579.0);
+    D(im.Jan_III_Sobieski, ...S([19.6, 48.85]), 80, 'JAN SOBIESKI', 576.3, 577.7);
     K.card(im.Jan_III_Sobieski, 'Jan III Sobieski', 575.5, 592.6);
-    T(W / 2, H * 0.14, 'KING OF POLAND', 575.6, 577.8, { size: 30 });
+    T(W / 2, H * 0.14, 'KING OF POLAND', 576.1, 577.8, { size: 30, flag: im.Polish_Relief_Army_Map_Standard_Symbolic });
     const [kx, ky] = S(LL.kahl);
     P(LL.kahl, 'Kahlenberg hills', 579.2, 581.4, { side: 'left' });
     K.R(LL.kahl, LL.vienna, 579.4, 581.4, { color: '#ecd9a8', width: 8, dur: 0.8, bend: 0.1, dash: [1, 0] });
@@ -101,8 +112,8 @@ export function draw(K, t) {
     K.R(LL.vienna, LL.belgrade, 596.2, 602.0, { color: COL.ottoman, width: 6, dash: [12, 10], dur: 1.4, bend: 0.1 });
     P(LL.belgrade, 'Belgrade', 597.2, 602.0, { side: 'right' });
     const [bx, by] = S(LL.belgrade);
-    D(im.Kara_Mustafa_Pasha, bx - 200 * U, by - 100 * U, 86, 'KARA MUSTAFA', 596.4, 602.2, { greyAt: 600.6 });
-    T(bx - 200 * U, by + 30 * U, 'EXECUTED THERE', 600.5, 602.2, { kind: 'dark', size: 24 }); }
+    D(im.Kara_Mustafa_Pasha, bx - 220 * U, by - 250 * U, 86, 'KARA MUSTAFA', 596.4, 602.2, { greyAt: 600.6 });
+    T(bx - 220 * U, by - 85 * U, 'EXECUTED THERE', 600.5, 602.2, { kind: 'dark', size: 24 }); }
   const kA = env(t, 580.6, 593.2, 0.9, 1.0); cin = Math.max(cin, kA);
   if (kA > 0) {
     cinematic(ctx, W, H, im['bg_Vienna_Kahlenberg_1683.jpg'], t, 580.6, kA, { push: 0.02 });
@@ -126,13 +137,14 @@ export function draw(K, t) {
     P(LL.karlo, 'Karlowitz', 622.8, 630.4, { side: 'right' });
     I(im.Karlowitz_Treaty_Scroll, qx - 180 * U, qy + 40 * U, 190, 623.8, 630.4);
     K.flag(im.Habsburg_Map_Standard_Symbolic, ...S(LL.vienna, -20), 50, 626.4, 630.4);
-    K.L([18.8, 47.6], 'HABSBURGS', 626.6, 630.4, { size: 34 });
+    K.L([18.8, 47.6], 'HABSBURGS', 626.6, 630.4, { size: 34, flag: im.Habsburg_Map_Standard_Symbolic });
     T(W / 2, H * 0.14, 'MOST OF HUNGARY GOES TO THE HABSBURGS', 625.4, 628.6, { size: 30 });
     T(W / 2, H * 0.14, 'FIRST TIME THE OTTOMANS GIVE UP A LARGE PART', 628.6, 631.4, { kind: 'yellow', size: 30 });
     T(W / 2, H * 0.14, 'FROM HERE, THE STORY RUNS IN REVERSE', 631.4, 634.2, { kind: 'dark', size: 30 }); }
-  { K.L([39.5, 48.6], 'RUSSIA', 636.4, 639.4, { size: 44, spacing: 0.3 });
+  { K.L([39.5, 48.6], 'RUSSIA', 636.4, 639.4, { size: 44, spacing: 0.3, flag: K.flags.ru });
     P(LL.crimea, 'Crimea', 637.5, 639.4, { side: 'right' });
-    T(W / 2, H * 0.14, 'LONG WAR WITH RUSSIA · ANOTHER LOSING TREATY', 637.4, 639.6, { size: 30 });
+    T(W / 2, H * 0.14, 'LONG WAR WITH RUSSIA · ANOTHER LOSING TREATY', 637.4, 639.6, { size: 30, flag: K.flags.ru });
+    K.A(im.Late_Ottoman_Cavalry, ...S([29.6, 42.3]), 120, 2, 636.0, 639.4, { greyAt: 637.6, gap: 0.6 });
     const [kx, ky] = S(LL.konst);
     I(im.Tanzimat_Reform_Ledger, kx, ky + 80 * U, 170, 641.8, 646.4);
     T(kx, ky + 130 * U, 'MODERNISING REFORMS', 642.6, 646.4, { size: 26 });
@@ -148,10 +160,18 @@ export function draw(K, t) {
   { const [kx, ky] = S(LL.konst);
     T(W / 2, H * 0.14, 'THE FIRST WORLD WAR BEGINS', 654.6, 656.6, { size: 32 });
     T(W / 2, H * 0.8, 'THE OTTOMANS JOIN GERMANY’S SIDE', 657.8, 659.6, { kind: 'yellow', size: 32 });
+    K.flag(im.Late_Ottoman_and_Republic_Red_Crescent_Star, W / 2 - 170 * U, H * 0.63, 50, 657.0, 659.6, { pole: 0.4 });
+    K.flag(K.flags.de, W / 2 + 150 * U, H * 0.63, 50, 657.3, 659.6, { pole: 0.4 });
+    K.mark(im.Central_Powers_Map_Marker, W / 2, H * 0.63, 70, 657.6, 659.6);
     I(im.WWI_Steam_Warship, ...S([33.5, 43.2], 40), 120, 657.2, 660.0, { flip: true });
     // Gallipoli 1915
     const [gx, gy] = S([26.25, 40.2]);
-    K.flag(im.Allied_Landing_Force_Map_Marker, ...S([25.6, 40.5]), 54, 660.6, 665.6);
+    K.flag(K.flags.uk, ...S([25.42, 40.78]), 40, 660.6, 665.6, { pole: 0.4 });
+    K.flag(K.flags.fr, ...S([25.78, 40.78]), 40, 660.9, 665.6, { pole: 0.4 });
+    T(...S([25.6, 40.78], -75), 'ALLIED FORCES', 660.8, 665.6, { size: 24 });
+    { const [ix, iy] = S([26.5, 40.12]);
+      K.A(im.WWI_Ottoman_Infantry, ix, iy, 120, 4, 661.6, 665.6, { gap: 0.7 });
+      K.flag(im.Late_Ottoman_and_Republic_Red_Crescent_Star, ix + 160 * U, iy - 40 * U, 34, 661.6, 665.6, { pole: 0.5 }); }
     [[25.65, 40.05, 661.2], [25.75, 40.3, 661.5], [25.6, 39.85, 661.8]].forEach(([lo, la, t0]) => { const k = ease((t - t0) / 1.6), [x, y] = S([lerp(lo - 0.4, lo + 0.45, k), la]); I(im.Allied_Landing_Boat, x, y + 20 * U, 90, t0, 665.6, { pop: false }); });
     P(LL.gall, 'Gallipoli', 661.8, 665.6, { side: 'right' });
     T(W / 2, H * 0.14, 'THE SAME PENINSULA WHERE THEY FIRST ENTERED EUROPE', 662.6, 665.6, { size: 30 });
@@ -173,9 +193,9 @@ export function draw(K, t) {
     // the Republic, in Ankara
     const [ax, ay] = S(LL.ankara);
     I(im.Ankara_Assembly_Building, ax, ay + 70 * U, 170, 680.8, 690.2);
-    P(LL.ankara, 'Ankara', 681.2, 690.2, { side: 'right', dy: -110 });
+    P(LL.ankara, 'Ankara', 681.2, 690.2, { side: 'right', dy: -130 });
     K.flag(im.Late_Ottoman_and_Republic_Red_Crescent_Star, ax - 200 * U, ay - 60 * U, 60, 680.2, 690.2);
-    T(W / 2, H * 0.14, 'THE REPUBLIC OF TURKEY IS DECLARED', 679.7, 682.4, { size: 32 });
+    T(W / 2, H * 0.14, 'THE REPUBLIC OF TURKEY IS DECLARED', 679.7, 682.4, { size: 32, flag: im.Late_Ottoman_and_Republic_Red_Crescent_Star });
     D(im.Bayezid_I, ax + 340 * U, ay - 150 * U, 74, '1402', 682.5, 686.4, { greyAt: 682.6 });
     T(W / 2, H * 0.14, 'THE SAME CITY WHERE THE OTTOMANS NEARLY DISAPPEARED', 682.8, 686.2, { kind: 'dark', size: 30 });
     T(W / 2, H * 0.14, 'EVEN THE CALIPHATE IS ABOLISHED', 688.0, 690.2, { size: 32 }); }
@@ -214,7 +234,7 @@ export function draw(K, t) {
   recap(733.4, 753.0, 'AND WHY DID IT FALL IN THE END?', [
     { t: 735.8, title: 'STRONGER ENEMIES', ts: 737.8, sub: 'AFTER 1683 · LOSSES AT THE EDGES NEVER STOPPED', draw: (x, y, a) => icon(ctx, im.Winged_Hussar, x, y + 80 * U, 170 * U, { alpha: a }) },
     { t: 741.9, title: 'LATE REFORMS', ts: 743.1, sub: 'OFTEN ONLY AFTER DEFEATS', draw: (x, y, a) => icon(ctx, im.Tanzimat_Reform_Ledger, x, y + 70 * U, 140 * U, { alpha: a }) },
-    { t: 746.0, title: 'THE LOSING SIDE', ts: 746.6, sub: 'IN THE FIRST WORLD WAR', draw: (x, y, a) => sprite(ctx, im.WWI_Steam_Warship, x, y, 100 * U, { alpha: a }) },
+    { t: 746.0, title: 'THE LOSING SIDE', ts: 746.6, sub: 'IN THE FIRST WORLD WAR', draw: (x, y, a) => { sprite(ctx, im.Late_Ottoman_and_Republic_Red_Crescent_Star, x - 60 * U, y, 54 * U, { alpha: a }); sprite(ctx, K.flags.de, x + 60 * U, y, 54 * U, { alpha: a }); } },
   ]);
   tag(ctx, W / 2, H * 0.92, 'HISTORIANS STILL ARGUE WHICH REASON MATTERED MOST', { kind: 'yellow', reveal: (t - 749.5) / 0.8, alpha: d3 * clamp((t - 749.5) / 0.1), U, size: 28 });
 

@@ -1,11 +1,12 @@
 // Part 1 (0:00–3:06): 1683 hook → c.1299 frontier → Osman → Nicomedia → Bursa → Gallipoli → Edirne → Constantinople surrounded.
-import { clamp, lerp, ease, env, popIn, COL, dim, mapLabel, tag, diamond, portraitCard, icon, ring, pulse, dotRings, badge, route, pin, cinematic, vsCard, fillGeo } from '../../src/atlas.js';
+import { clamp, lerp, ease, env, popIn, COL, dim, mapLabel, tag, diamond, portraitCard, icon, ring, pulse, dotRings, badge, route, pin, cinematic, vsCard, fillGeo, sprite } from '../../src/atlas.js';
 
 export const T0 = 0, T1 = 191;
 export const IMG = ['bg_Sogut_Frontier_1299.jpg', 'bg_Gallipoli_1354_Quayside.jpg',
   'Ertugrul', 'Osman_I', 'Orhan', 'Sogut_Village', 'Osmans_Dream_Tree', 'Nicomedia_Fort', 'Bursa_Walled_City', 'Gallipoli_Collapsed_Wall', 'Edirne_Town_and_Bridge',
   'Constantinople_City', 'Ottoman_Light_Cavalry', 'Ottoman_Frontier_Footman', 'Byzantine_Defender', 'Collapsed_Formation_Mark', 'Siege_Dust_Puff',
-  'Earthquake_and_Interregnum_Fracture', 'Infantry_Clash_Emblem', 'Byzantine_Palaiologan_Inspired_Symbolic', 'Early_Ottoman_Frontier_Symbolic', 'City_Fort_Square'];
+  'Earthquake_and_Interregnum_Fracture', 'Infantry_Clash_Emblem', 'Byzantine_Palaiologan_Inspired_Symbolic', 'Early_Ottoman_Frontier_Symbolic', 'City_Fort_Square',
+  'Late_Ottoman_and_Republic_Red_Crescent_Star', 'Ottoman_Imperial_Map_Standard_Symbolic', 'Capital_Star', 'March_Arrow', 'Focus_Ring'];
 const WIDE = [27.1, 35.0, 78.2], ANAT = [31.5, 39.8, 13], SOGUT = [30.3, 40.15, 6.5], FRONT = [30.0, 40.1, 11];
 export const moves = [
   { t0: 0.5, t1: 11, to: [26.5, 36.2, 66] },
@@ -35,8 +36,9 @@ export function draw(K, t) {
   const shakeAt = K.shakeAt;
     // ---- 1683 hook: pins + continents
     const hookA = env(t, 3.6, 13.2, 0.3, 0.6);
-    [[4.9, LL.vienna, 'Vienna', 'left'], [6.3, [48.8, 28.8], 'Persian Gulf', 'right'], [7.4, LL.crimea, 'Crimea', 'right'], [8.2, LL.cairo, 'Egypt', 'left']]
-      .forEach(([t0, ll, txt, side]) => { const [x, y] = K.S(ll); pin(ctx, x, y, txt, { alpha: hookA * clamp((t - t0) / 0.25), U, side, size: 26 }); });
+    const FG = K.flags;
+    [[3.9, LL.buda, 'Hungary', 'right', FG.hu], [4.9, LL.vienna, 'Vienna · Austria', 'left', FG.at], [6.3, [48.8, 28.8], 'Persian Gulf', 'right'], [7.4, LL.crimea, 'Crimea', 'right'], [8.2, LL.cairo, 'Egypt', 'left', FG.eg]]
+      .forEach(([t0, ll, txt, side, flag]) => { const [x, y] = K.S(ll); pin(ctx, x, y, txt, { alpha: hookA * clamp((t - t0) / 0.25), U, side, size: 26, flag }); });
     [[10.3, [12, 51], 'EUROPE'], [10.8, [52, 45.5], 'ASIA'], [11.4, [14, 24.5], 'AFRICA']].forEach(([t0, ll, txt]) => { const [x, y] = K.S(ll); mapLabel(ctx, txt, x, y, { size: 54, alpha: env(t, t0, 15.6, 0.3, 0.6), U, spacing: 0.32 }); });
     tag(ctx, W * 0.80, H * 0.13, '≈ 5.2 MILLION km²', { kind: 'white', reveal: (t - 12.6) / 0.4, alpha: env(t, 12.6, 16.6, 0.1, 0.4), U, size: 40 });
 
@@ -62,14 +64,14 @@ export function draw(K, t) {
     // ---- the frontier: Anatolia, Byzantium, beyliks
     const anA = env(t, 45.3, 66.6, 0.4, 0.6);
     { const [x, y] = K.S([33.6, 39.1]); mapLabel(ctx, 'ANATOLIA', x, y, { size: 60, italic: true, alpha: anA, U, spacing: 0.3 });
-      tag(ctx, x, y + 64 * U, 'TODAY: TÜRKIYE', { kind: 'white', reveal: (t - 46.8) / 0.4, alpha: env(t, 46.8, 57.6, 0.1, 0.5), U, size: 26 }); }
+      tag(ctx, x, y + 64 * U, 'TODAY: TÜRKIYE', { kind: 'white', reveal: (t - 46.8) / 0.4, alpha: env(t, 46.8, 57.6, 0.1, 0.5), U, size: 26, flag: im.Late_Ottoman_and_Republic_Red_Crescent_Star }); }
     const byzL = env(t, 49.2, 66.6, 0.4, 0.6);
     { const [x, y] = K.S([27.7, 41.45]); mapLabel(ctx, 'BYZANTINE EMPIRE', x, y, { size: 38, italic: true, alpha: byzL, U, spacing: 0.16 });
       tag(ctx, x, y + 54 * U, 'LAST OF THE ROMAN EMPIRE', { kind: 'white', reveal: (t - 50.6) / 0.5, alpha: env(t, 50.6, 56.0, 0.1, 0.5), U, size: 24 });
       tag(ctx, x, y + 54 * U, 'MUCH WEAKER NOW', { kind: 'yellow', reveal: (t - 56.0) / 0.4, alpha: env(t, 56.0, 66.6, 0.1, 0.5), U, size: 24 });
-      const f = im.Byzantine_Palaiologan_Inspired_Symbolic; if (f) { const a = byzL, h = 50 * U, w = h * f.width / f.height; ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 10 * U; ctx.drawImage(f, x - w / 2, y - 92 * U, w, h); ctx.restore(); } }
-    const capA = env(t, 53.0, 190.6, 0.3, 0.8);
-    { const [x, y] = K.S(LL.konst); pin(ctx, x, y, t < 176 ? 'Constantinople' : '', { alpha: capA * (t < 66.6 || t > 144.5 ? 1 : 0.0), U, star: true, side: x > W * 0.72 ? 'left' : 'right' });
+      K.flag(im.Byzantine_Palaiologan_Inspired_Symbolic, x, y - 82 * U, 44, 49.2, 66.6, { pole: 0.35 }); }
+    const capA = env(t, 53.0, 186.8, 0.3, 0.6);
+    { const [x, y] = K.S(LL.konst); pin(ctx, x, y, t < 176 ? 'Constantinople' : '', { alpha: capA * (t < 66.6 || (t > 144.5 && t < 178.2) ? 1 : 0.0), U, star: true, side: x > W * 0.72 ? 'left' : 'right' });
       pulse(ctx, x, y, 90 * U, t, 53.0, { U }); }
     // beyliks
     const bey = meta.beyliks;
@@ -78,7 +80,8 @@ export function draw(K, t) {
       if (a <= 0) return;
       const [x, y] = K.S(ll);
       // keep labels clear of the top-right portrait card / BEY tags
-      const inCard = x > W - 420 * U && y < 400 * U, inTags = x > W * 0.6 && y < H * 0.33;
+      const inCard = x > W - 420 * U && y < 400 * U, inTags = x > W * 0.6 && y < H * 0.33, edge = x < 380 * U && y > H - 280 * U || x < 150 * U || x > W - 150 * U || y < 60 * U || y > H - 60 * U;
+      if (edge) return;
       const hide = Math.max(inCard ? env(t, 79.2, 96.6, 0.4, 0.5) : 0, inTags ? env(t, 63.9, 72.0, 0.1, 0.5) : 0);
       fillGeo(ctx, v, blob(ll[0], ll[1], 0.3, i * 1.7), { color: col, alpha: 0.5 * a * (1 - 0.75 * hide), edge: 'rgba(255,255,255,0.6)', lw: 1.5 }, U);
       mapLabel(ctx, name.toUpperCase(), x, y, { size: v.span < 8 ? 22 : 19, alpha: a * (1 - hide), U, spacing: 0.12 });
@@ -88,7 +91,7 @@ export function draw(K, t) {
 
     // ---- Ertuğrul → Osman at Söğüt
     { const [x, y] = K.S(LL.sogut);
-      icon(ctx, im.Sogut_Village, x, y + 70 * U, 190 * U, { alpha: env(t, 69.6, 96.8, 0.3, 0.6), scale: popIn(t, 69.6) });
+      icon(ctx, im.Sogut_Village, x, y + 70 * U, 190 * U, { alpha: env(t, 69.6, 92.6, 0.3, 0.5), scale: popIn(t, 69.6) });
       ring(ctx, x, y + 10 * U, 120 * U, t, 69.8, { alpha: env(t, 69.8, 74.6, 0.1, 0.5), U });
       tag(ctx, x - 300 * U, y - 260 * U, 'BYZANTINE BORDER', { kind: 'yellow', reveal: (t - 72.8) / 0.4, alpha: env(t, 72.8, 76.0, 0.1, 0.5), U, size: 26 });
       const ex = x - 330 * U, ey = y - 30 * U, ox = x + 330 * U, oy = y - 30 * U;
@@ -103,9 +106,9 @@ export function draw(K, t) {
     { const [sx, sy] = K.S(LL.sogut);
       [[29.35, 40.75, 92.8], [29.7, 41.0, 93.3], [29.1, 40.35, 93.8]].forEach(([lo, la, t0]) => { const [bx, by] = K.S([lo, la]); route(ctx, [sx, sy], [(sx + bx) / 2 + 40 * U, (sy + by) / 2 - 30 * U], [bx, by], (t - t0) / 0.9, { color: '#ffffff', width: 5, dash: [1, 0], alpha: env(t, t0, 97.0, 0.1, 0.5), U }); });
       const mv = ease((t - 92.8) / 2.6), [cx, cy] = K.S([lerp(30.0, 29.45, mv), lerp(40.1, 40.6, mv)]);
-      icon(ctx, im.Ottoman_Light_Cavalry, cx, cy, 150 * U, { alpha: env(t, 92.6, 97.0, 0.3, 0.5), flip: true });
+      K.A(im.Ottoman_Light_Cavalry, cx, cy, 130, 3, 92.6, 97.0, { flip: true, march: 1, pop: false });
       const [fx, fy] = K.S([lerp(30.2, 29.85, mv), lerp(40.0, 40.4, mv)]);
-      icon(ctx, im.Ottoman_Frontier_Footman, fx + 60 * U, fy + 40 * U, 120 * U, { alpha: env(t, 92.9, 97.0, 0.3, 0.5), flip: true });
+      K.A(im.Ottoman_Frontier_Footman, fx + 120 * U, fy + 60 * U, 105, 3, 92.9, 97.0, { flip: true, march: 1, pop: false });
       tag(ctx, sx, sy + 150 * U, 'RAID · TAKE LAND · GROW', { kind: 'white', reveal: (t - 93.4) / 0.6, alpha: env(t, 93.4, 97.0, 0.1, 0.4), U, size: 28 }); }
 
     // ---- the dream (dim)
@@ -127,15 +130,15 @@ export function draw(K, t) {
     // ---- 1302 Nicomedia
     { const [nx, ny] = K.S(LL.nico), [sx, sy] = K.S(LL.sogut);
       const mapA = env(t, 120.2, 144.6, 0.5, 0.6);
-      pin(ctx, nx, ny, 'Nicomedia', { alpha: env(t, 115.6, 144.6, 0.3, 0.6), U, side: 'right' });
-      icon(ctx, im.Nicomedia_Fort, nx, ny - 20 * U, 210 * U, { alpha: Math.min(mapA, env(t, 120.2, 131.2, 0.5, 0.6)), scale: popIn(t, 120.2) });
+      pin(ctx, nx, ny, 'Nicomedia', { alpha: env(t, 120.4, 144.6, 0.3, 0.6), U, side: 'right' });
+      icon(ctx, im.Nicomedia_Fort, nx, ny - 20 * U, 210 * U, { alpha: Math.min(mapA, env(t, 120.2, 128.9, 0.5, 0.5)), scale: popIn(t, 120.2) });
       route(ctx, [sx, sy], [sx - 40 * U, (sy + ny) / 2], [nx + 30 * U, ny + 60 * U], (t - 120.4) / 1.0, { alpha: env(t, 120.4, 129.0, 0.1, 0.6), U });
       const cv = ease((t - 120.6) / 1.4);
-      icon(ctx, im.Ottoman_Light_Cavalry, lerp(sx, nx + 160 * U, cv), lerp(sy, ny + 230 * U, cv), 150 * U, { alpha: env(t, 120.6, 128.6, 0.3, 0.6), flip: true });
-      [[-150, 200], [-60, 230]].forEach(([dx, dy]) => icon(ctx, im.Byzantine_Defender, nx + dx * U, ny + dy * U, 130 * U, { alpha: env(t, 120.4, 128.6, 0.3, 0.6) * (t > 121.8 ? 0.55 : 1), grey: t > 121.8 ? 0.7 : 0 }));
+      K.A(im.Ottoman_Light_Cavalry, lerp(sx, nx + 190 * U, cv), lerp(sy, ny + 240 * U, cv), 130, 3, 120.6, 128.6, { flip: true, march: 1 - cv, pop: false });
+      K.A(im.Byzantine_Defender, nx - 110 * U, ny + 225 * U, 120, 4, 120.4, 128.6, { greyAt: 121.8 });
       if (im.Collapsed_Formation_Mark) { const a = env(t, 121.8, 128.6, 0.05, 0.6), sc = popIn(t, 121.8, 0.25), s = 120 * U * sc; ctx.save(); ctx.globalAlpha = a; ctx.drawImage(im.Collapsed_Formation_Mark, nx - 105 * U - s / 2, ny + 150 * U - s / 2, s, s); ctx.restore(); }
       if (im.Siege_Dust_Puff) { const u = clamp((t - 121.6) / 1.6); if (u > 0 && u < 1) { ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI) * 0.85; const s = (220 + 120 * u) * U; ctx.drawImage(im.Siege_Dust_Puff, nx - 100 * U - s / 2, ny + 200 * U - s * 0.6, s, s * 0.6); ctx.restore(); } }
-      tag(ctx, W / 2, H * 0.14, 'FIRST MAJOR OTTOMAN VICTORY', { kind: 'white', reveal: (t - 123.1) / 0.6, alpha: env(t, 123.1, 128.8, 0.1, 0.5), U, size: 34 });
+      tag(ctx, W / 2, H * 0.14, 'FIRST MAJOR OTTOMAN VICTORY', { kind: 'white', reveal: (t - 123.1) / 0.6, alpha: env(t, 123.1, 127.3, 0.1, 0.4), U, size: 34 });
       tag(ctx, W / 2, H * 0.14, 'BYZANTINES LOSE THE COUNTRYSIDE', { kind: 'yellow', reveal: (t - 127.4) / 0.6, alpha: env(t, 127.4, 131.4, 0.1, 0.5), U, size: 34 });
       const [bx, by] = K.S(LL.bursa);
       [[nx, ny], [bx, by]].forEach(([x, y], i) => { if (!im.City_Fort_Square) return; const a = env(t, 126.8 + i * 0.25, 134.6, 0.2, 0.4), s = 48 * U; ctx.save(); ctx.globalAlpha = a; ctx.drawImage(im.City_Fort_Square, x - s / 2, y - s / 2, s, s); ctx.restore(); });
@@ -152,12 +155,12 @@ export function draw(K, t) {
       diamond(ctx, im.Osman_I, sx + 250 * U, sy - 260 * U, 70 * U, { label: 'OSMAN', alpha: oA * (t > 139.6 ? 1 : 0.85), grey: 0, scale: 1, U });
       diamond(ctx, im.Orhan, sx + 250 * U, sy - 20 * U, 86 * U, { label: 'ORHAN', alpha: oA, scale: popIn(t, 130.5), U });
       if (oA > 0) { ctx.save(); ctx.globalAlpha = oA; ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 3 * U; ctx.beginPath(); ctx.moveTo(sx + 250 * U, sy - 160 * U); ctx.lineTo(sx + 250 * U, sy - 20 * U - 86 * U); ctx.stroke(); ctx.restore(); }
-      badge(ctx, sx + 330 * U, sy - 320 * U, 30 * U, { alpha: env(t, 140.4, 144.4, 0.2, 0.5), scale: popIn(t, 140.4), U });
+      badge(ctx, sx + 250 * U + 70 * 0.9 * U, sy - 260 * U - 70 * 0.9 * U, 26 * U, { alpha: env(t, 140.4, 144.4, 0.2, 0.5), scale: popIn(t, 140.4), U });
       tag(ctx, W / 2, H * 0.14, 'SOURCES DISAGREE: DID OSMAN DIE BEFORE OR AFTER?', { kind: 'dark', reveal: (t - 140.5) / 0.4, alpha: env(t, 140.5, 144.4, 0.1, 0.5), U, size: 26 });
       route(ctx, [sx, sy], [(sx + bx) / 2, Math.max(sy, by) + 60 * U], [bx + 40 * U, by + 10 * U], (t - 133.9) / 1.0, { alpha: env(t, 133.9, 143.0, 0.1, 0.6), U });
       icon(ctx, im.Bursa_Walled_City, bx, by + 70 * U, 230 * U, { alpha: env(t, 134.9, 145.4, 0.3, 0.6), scale: popIn(t, 134.9) });
       ring(ctx, bx, by, 140 * U, t, 135.2, { alpha: env(t, 135.2, 139.8, 0.1, 0.5), U });
-      pin(ctx, bx, by - 150 * U, 'Bursa', { alpha: env(t, 134.9, 145.0, 0.3, 0.6), U, side: 'left' });
+      pin(ctx, bx, by - 185 * U, 'Bursa', { alpha: env(t, 134.9, 145.0, 0.3, 0.6), U, side: 'left', star: t > 136.0 });
       tag(ctx, bx, by + 120 * U, 'NEW CAPITAL', { kind: 'white', reveal: (t - 136.8) / 0.4, alpha: env(t, 136.8, 141.0, 0.1, 0.5), U, size: 28 }); }
     portraitCard(ctx, W, im.Orhan, 'Orhan', env(t, 130.8, 144.2, 0.4, 0.5), U);
 
@@ -170,34 +173,36 @@ export function draw(K, t) {
       mapLabel(ctx, 'EUROPE', ex, ey, { size: 70, spacing: 0.4, alpha: env(t, 150.7, 153.0, 0.3, 0.6), U });
       const [gx, gy] = K.S(LL.gall);
       pin(ctx, gx, gy, 'Gallipoli', { alpha: env(t, 155.9, 173.0, 0.3, 0.6), U, side: 'left' });
-      if (im.Earthquake_and_Interregnum_Fracture) { const a = env(t, 158.0, 160.4, 0.1, 0.6), s = 300 * U; ctx.save(); ctx.globalAlpha = a; ctx.drawImage(im.Earthquake_and_Interregnum_Fracture, gx - s / 2 + 120 * U, gy - s * 0.35, s, s * 0.7); ctx.restore(); }
-      icon(ctx, im.Gallipoli_Collapsed_Wall, gx + 120 * U, gy + 120 * U, 210 * U, { alpha: env(t, 158.3, 166.0, 0.2, 0.6), scale: popIn(t, 158.3) });
-      if (im.Siege_Dust_Puff) { const u = clamp((t - 158.5) / 1.8); if (u > 0 && u < 1) { ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI) * 0.8; const s = (260 + 140 * u) * U; ctx.drawImage(im.Siege_Dust_Puff, gx + 120 * U - s / 2, gy + 60 * U - s * 0.6, s, s * 0.6); ctx.restore(); } }
-      tag(ctx, gx + 120 * U, gy - 120 * U, '≈ 1 MONTH LATER: OTTOMAN', { kind: 'yellow', reveal: (t - 160.4) / 0.6, alpha: env(t, 160.4, 164.0, 0.1, 0.4), U, size: 28 });
+      if (im.Earthquake_and_Interregnum_Fracture) { const a = env(t, 158.0, 160.4, 0.1, 0.6), s = 300 * U; ctx.save(); ctx.globalAlpha = a; ctx.drawImage(im.Earthquake_and_Interregnum_Fracture, gx - s / 2 + 230 * U, gy - s * 0.35 + 90 * U, s, s * 0.7); ctx.restore(); }
+      icon(ctx, im.Gallipoli_Collapsed_Wall, gx + 230 * U, gy + 200 * U, 210 * U, { alpha: env(t, 158.3, 166.0, 0.2, 0.6), scale: popIn(t, 158.3) });
+      if (im.Siege_Dust_Puff) { const u = clamp((t - 158.5) / 1.8); if (u > 0 && u < 1) { ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI) * 0.8; const s = (260 + 140 * u) * U; ctx.drawImage(im.Siege_Dust_Puff, gx + 230 * U - s / 2, gy + 140 * U - s * 0.6, s, s * 0.6); ctx.restore(); } }
+      tag(ctx, gx + 230 * U, gy + 250 * U, '≈ 1 MONTH LATER: OTTOMAN', { kind: 'yellow', reveal: (t - 160.4) / 0.6, alpha: env(t, 160.4, 164.0, 0.1, 0.4), U, size: 28 });
       tag(ctx, W / 2, H * 0.14, 'FIRST OTTOMAN STRONGHOLD IN EUROPE', { kind: 'white', reveal: (t - 164.0) / 0.6, alpha: env(t, 164.0, 168.4, 0.1, 0.5), U, size: 34 });
       ring(ctx, gx, gy, 60 * U, t, 163.6, { alpha: env(t, 163.6, 168.0, 0.1, 0.5), U });
       // armies cross into the Balkans
       [[[25.3, 42.25], 166.2], [[26.6, 42.35], 166.5]].forEach(([ll, t0]) => { const [bx, by] = K.S(ll); route(ctx, [gx, gy], [(gx + bx) / 2 - 30 * U, (gy + by) / 2], [bx, by], (t - t0) / 1.2, { color: '#ffffff', width: 5, dash: [1, 0], alpha: env(t, t0, 172.4, 0.1, 0.6), U }); });
       const mv = ease((t - 166.2) / 2.4), [fx, fy] = K.S([lerp(26.7, 25.9, mv), lerp(40.5, 41.9, mv)]);
-      icon(ctx, im.Ottoman_Frontier_Footman, fx, fy, 95 * U, { alpha: env(t, 166.2, 171.0, 0.3, 0.6) });
+      K.A(im.Ottoman_Frontier_Footman, fx, fy, 85, 5, 166.2, 171.0, { march: 1 - mv, pop: false, gap: 0.45 });
+      K.flag(im.Early_Ottoman_Frontier_Symbolic, fx - 95 * U, fy - 120 * U, 32, 166.4, 171.0, { pole: 1.2 });
       const [ix, iy] = K.S(LL.edirne);
-      icon(ctx, im.Edirne_Town_and_Bridge, ix, iy + 50 * U, 150 * U, { alpha: env(t, 170.2, 190.6, 0.3, 0.8), scale: popIn(t, 170.2) });
-      pin(ctx, ix, iy - 95 * U, 'Edirne', { alpha: env(t, 170.2, 190.6, 0.3, 0.8), U, side: 'right' });
+      icon(ctx, im.Edirne_Town_and_Bridge, ix, iy + 50 * U, 150 * U, { alpha: env(t, 170.2, 186.8, 0.3, 0.6), scale: popIn(t, 170.2) });
+      pin(ctx, ix, iy - 125 * U, 'Edirne', { alpha: env(t, 170.2, 186.8, 0.3, 0.6), U, side: 'right', star: t > 172.2 });
       tag(ctx, ix, iy + 90 * U, 'NEW CAPITAL', { kind: 'white', reveal: (t - 171.3) / 0.4, alpha: env(t, 171.3, 175.6, 0.1, 0.5), U, size: 24 });
       // capital star travels Söğüt-area → Bursa → Edirne
       const [bx, by] = K.S(LL.bursa); const k = ease((t - 171.0) / 1.2);
-      const sxp = lerp(bx, ix, k), syp = lerp(by, iy, k);
-      pin(ctx, sxp, syp, '', { alpha: env(t, 136.0, 190.6, 0.3, 0.8), U, star: true });
+      // the capital star: on the Bursa pin, then (once the pin is gone) on Bursa itself, then it travels to Edirne's pin
+      const sxp = lerp(bx, ix, k), syp = lerp(by, iy - 125 * U, k);
+      sprite(ctx, im.Capital_Star, sxp, syp, 40 * U, { alpha: env(t, 145.0, 172.2, 0.4, 0.2) });
     }
 
     // ---- Constantinople surrounded
     { const [kx, ky] = K.S(LL.konst);
       [[[27.4, 41.6], 175.9], [[29.6, 40.5], 176.3]].forEach(([ll, t0]) => { const [x, y] = K.S(ll); route(ctx, [x, y], [(x + kx) / 2, (y + ky) / 2 - 40 * U], [kx + (x < kx ? -60 : 60) * U, ky], (t - t0) / 0.8, { color: '#ffffff', width: 5, dash: [1, 0], alpha: env(t, t0, 180.0, 0.1, 0.6), U }); });
-      icon(ctx, im.Constantinople_City, kx, ky + 70 * U, 200 * U, { alpha: env(t, 178.4, 190.6, 0.3, 0.8), scale: popIn(t, 178.4) });
-      ring(ctx, kx, ky, 150 * U, t, 178.6, { alpha: env(t, 178.6, 190.6, 0.1, 0.8), U });
-      pin(ctx, kx, ky - 130 * U, 'Constantinople', { alpha: env(t, 178.6, 190.6, 0.3, 0.8), U, side: 'left' });
-      dotRings(ctx, kx, ky, 330 * U, clamp((t - 181.3) / 1.6), { rings: 3, alpha: env(t, 181.3, 190.6, 0.2, 0.8), U, color: '#e0574b', inward: true });
-      tag(ctx, kx, ky + 220 * U, 'SURROUNDED FOR ≈ 100 YEARS', { kind: 'yellow', reveal: (t - 184.2) / 0.6, alpha: env(t, 184.2, 190.6, 0.1, 0.8), U, size: 32 }); }
+      icon(ctx, im.Constantinople_City, kx, ky + 70 * U, 200 * U, { alpha: env(t, 178.4, 186.8, 0.3, 0.6), scale: popIn(t, 178.4) });
+      ring(ctx, kx, ky, 150 * U, t, 178.6, { alpha: env(t, 178.6, 186.8, 0.1, 0.6), U });
+      pin(ctx, kx, ky - 160 * U, 'Constantinople', { alpha: env(t, 178.6, 186.8, 0.3, 0.6), U, side: 'left', flag: im.Byzantine_Palaiologan_Inspired_Symbolic });
+      dotRings(ctx, kx, ky, 330 * U, clamp((t - 181.3) / 1.6), { rings: 3, alpha: env(t, 181.3, 186.8, 0.2, 0.6), U, color: '#e0574b', inward: true });
+      tag(ctx, kx, ky + 220 * U, 'SURROUNDED FOR ≈ 100 YEARS', { kind: 'yellow', reveal: (t - 184.2) / 0.6, alpha: env(t, 184.2, 186.8, 0.1, 0.5), U, size: 32 }); }
 
     // ---- cinematic stills (dissolves)
     const sA = env(t, 41.0, 46.4, 0.9, 1.0);

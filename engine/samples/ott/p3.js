@@ -6,17 +6,18 @@ export const T0 = 355, T1 = 537;
 export const IMG = ['Balkan_Mother', 'Balkan_Boy', 'Janissary', 'Ottoman_Light_Cavalry', 'Blank_Brass_Medallion', 'Selim_I', 'Shah_Ismail_I', 'Safavid_Cavalry',
   'Safavid_Map_Standard_Symbolic', 'Orban_Bombard', 'Mamluk_Cavalry', 'Mamluk_Map_Standard_Symbolic', 'Cairo_Citadel', 'Mecca_Kaaba', 'Medina_Period_Mosque',
   'Holy_City_Gold_Pin', 'Question_Medallion', 'Three_Continent_Medallion', 'Suleiman_I', 'Belgrade_Fortress', 'Louis_II', 'Hungarian_Royal_Host_Symbolic',
-  'Broken_Crown', 'Vienna_Walled_City', 'Habsburg_Map_Standard_Symbolic', 'Mehmed_II', 'Infantry_Clash_Emblem', 'Collapsed_Formation_Mark', 'Bombard_Muzzle_Flash'];
+  'Broken_Crown', 'Vienna_Walled_City', 'Habsburg_Map_Standard_Symbolic', 'Mehmed_II', 'Infantry_Clash_Emblem', 'Collapsed_Formation_Mark', 'Bombard_Muzzle_Flash',
+  'Ottoman_Imperial_Map_Standard_Symbolic', 'Crusader_Knight', 'Siege_Dust_Puff'];
 export const moves = [
   { t0: 366.8, t1: 369.6, to: [24.2, 42.6, 11.5] },
   { t0: 401.6, t1: 405.4, to: [37.0, 33.5, 38] },
   { t0: 413.4, t1: 416.4, to: [45.0, 37.2, 22] },
   { t0: 420.9, t1: 423.6, to: [43.4, 39.0, 8.5] },
-  { t0: 430.6, t1: 434.0, to: [36.0, 29.0, 28] },
+  { t0: 430.6, t1: 434.0, to: [37.0, 27.0, 30] },
   { t0: 438.9, t1: 441.6, to: [37.0, 35.7, 9] },
   { t0: 444.5, t1: 447.2, to: [31.9, 30.5, 8] },
-  { t0: 449.9, t1: 453.0, to: [37.0, 28.6, 27] },
-  { t0: 453.7, t1: 456.4, to: [39.8, 22.7, 10] },
+  { t0: 449.9, t1: 451.8, to: [37.0, 28.6, 27] },
+  { t0: 453.7, t1: 455.3, to: [39.7, 22.9, 12] },
   { t0: 470.8, t1: 474.4, to: [27.5, 34.0, 64] },
   { t0: 483.8, t1: 487.6, to: [20.0, 45.8, 11] },
   { t0: 515.8, t1: 518.0, to: [20.4, 46.6, 12.5] },
@@ -109,49 +110,52 @@ export function draw(K, t) {
     P(LL.konst, 'Constantinople', 403.0, 413.6, { star: true, side: 'left' });
     D(im.Selim_I, kx + 230 * U, ky + 60 * U, 96, 'SELIM I', 406.5, 411.4);
     K.card(im.Selim_I, 'Selim I', 406.8, 431.0);
-    T(kx + 230 * U, ky + 185 * U, 'RULES ONLY 8 YEARS', 408.5, 412.0, { kind: 'yellow', size: 28 });
+    T(kx + 230 * U, ky + 235 * U, 'RULES ONLY 8 YEARS', 408.5, 412.0, { kind: 'yellow', size: 28 });
     T(W / 2, H * 0.14, 'THE MAP CHANGES MORE THAN EVER BEFORE', 411.6, 414.6, { size: 32 }); }
   // Chaldiran 1514
   { const tb = [46.3, 38.1];
-    K.L([53.5, 33.0], 'SAFAVIDS', 417.9, 421.4, { size: 46, spacing: 0.3 });
+    K.L([53.5, 33.0], 'SAFAVIDS', 417.9, 421.4, { size: 46, spacing: 0.3, flag: im.Safavid_Map_Standard_Symbolic });
     const [ix, iy] = S(tb);
     D(im.Shah_Ismail_I, ix + 150 * U, iy - 120 * U, 92, 'SHAH ISMAIL', 419.6, 421.6);
-    K.flag(im.Safavid_Map_Standard_Symbolic, ix + 150 * U, iy - 290 * U, 50, 418.2, 421.6);
-    T(W / 2, H * 0.14, 'IN PERSIA, A NEW POWER HAS RISEN', 415.8, 419.4, { size: 30 });
+    T(W / 2, H * 0.14, 'IN PERSIA, A NEW POWER HAS RISEN', 415.8, 419.4, { size: 30, flag: im.Safavid_Map_Standard_Symbolic });
     const [cx, cy] = S(LL.chald);
     P(LL.chald, 'Chaldiran', 423.3, 430.6, { side: 'right', dy: -20 });
-    I(im.Safavid_Cavalry, cx + 280 * U, cy + 200 * U, 220, 424.7, 430.6, { greyAt: 429.8, flip: true });
-    T(cx + 280 * U, cy + 250 * U, 'FAST, BRAVE CAVALRY', 425.4, 430.6, { size: 26 });
-    I(im.Orban_Bombard, cx - 330 * U, cy + 200 * U, 170, 427.6, 430.6, { flip: true });
-    I(im.Janissary, cx - 150 * U, cy + 210 * U, 210, 427.9, 430.6);
-    T(cx - 260 * U, cy + 260 * U, 'CANNONS & GUNS', 428.0, 430.6, { size: 26 });
-    K.flash(cx - 230 * U, cy + 100 * U, 429.0, 260); K.flash(cx - 100 * U, cy + 60 * U, 429.3, 160);
-    K.puff(cx + 260 * U, cy + 160 * U, 429.4, 320);
-    K.mark(im.Collapsed_Formation_Mark, cx + 280 * U, cy + 70 * U, 120, 429.8, 430.6);
+    K.A(im.Safavid_Cavalry, cx + 300 * U, cy + 210 * U, 160, 3, 424.7, 430.6, { greyAt: 429.8, flip: true, gap: 0.55 });
+    K.flag(im.Safavid_Map_Standard_Symbolic, cx + 300 * U, cy - 10 * U, 36, 424.7, 430.6, { pole: 0.5, greyAt: 429.8 });
+    T(cx + 300 * U, cy + 255 * U, 'FAST, BRAVE CAVALRY', 425.4, 430.6, { size: 26 });
+    I(im.Orban_Bombard, cx - 420 * U, cy + 200 * U, 140, 427.6, 430.6, { flip: true });
+    K.A(im.Janissary, cx - 190 * U, cy + 210 * U, 160, 5, 427.9, 430.6, { gap: 0.7 });
+    K.flag(im.Ottoman_Imperial_Map_Standard_Symbolic, cx - 300 * U, cy - 10 * U, 36, 427.9, 430.6, { pole: 0.5 });
+    T(cx - 300 * U, cy + 255 * U, 'CANNONS & GUNS', 428.0, 430.6, { size: 26 });
+    K.flash(cx - 330 * U, cy + 120 * U, 429.0, 260); K.flash(cx - 160 * U, cy + 70 * U, 429.3, 160);
+    K.puff(cx + 300 * U, cy + 170 * U, 429.4, 320);
+    K.mark(im.Collapsed_Formation_Mark, cx + 300 * U, cy + 110 * U, 120, 429.8, 430.6);
     T(W / 2, H * 0.14, 'THE GUNS WIN', 429.7, 432.0, { kind: 'yellow', size: 38 }); }
   // Mamluks
-  { K.L([37.0, 31.6], 'MAMLUK SULTANATE', 433.2, 438.8, { size: 40, spacing: 0.2 });
-    K.L([38.8, 34.9], 'SYRIA', 434.8, 438.8, { size: 30 });
-    K.L([29.6, 26.6], 'EGYPT', 435.7, 438.8, { size: 30 });
-    const [cx, cy] = S(LL.cairo); K.flag(im.Mamluk_Map_Standard_Symbolic, cx, cy - 70 * U, 50, 433.4, 438.8);
-    [[LL.mecca, 'Mecca', 437.4], [LL.medina, 'Medina', 437.8]].forEach(([ll, n, t0]) => { const [x, y] = S(ll); sprite(ctx, im.Holy_City_Gold_Pin, x, y - 26 * U, 60 * U, { alpha: env(t, t0, 438.8, 0.2, 0.5), scale: popIn(t, t0) }); P(ll, n, t0, 438.8, { side: 'right' }); });
+  { K.L([37.0, 31.4], 'MAMLUK SULTANATE', 433.2, 438.8, { size: 40, spacing: 0.2, flag: im.Mamluk_Map_Standard_Symbolic });
+    K.L([38.4, 33.9], 'SYRIA', 434.8, 438.8, { size: 30, flag: K.flags.sy });
+    K.L([29.8, 27.4], 'EGYPT', 435.7, 438.8, { size: 30, flag: K.flags.eg });
+    [[LL.mecca, 'Mecca', 437.4], [LL.medina, 'Medina', 437.8]].forEach(([ll, n, t0]) => { const [x, y] = S(ll); sprite(ctx, im.Holy_City_Gold_Pin, x - 44 * U, y - 6 * U, 54 * U, { alpha: env(t, t0, 438.8, 0.2, 0.5), scale: popIn(t, t0) }); P(ll, n, t0, 438.8, { side: 'right' }); });
     // Marj Dabiq
     const [mx, my] = S(LL.marj);
-    P(LL.marj, 'Marj Dabiq', 442.7, 444.6, { side: 'right' });
-    I(im.Mamluk_Cavalry, mx + 200 * U, my + 190 * U, 200, 440.4, 444.6, { greyAt: 441.5, flip: true });
-    D(im.Selim_I, mx - 260 * U, my - 40 * U, 86, 'SELIM I', 440.8, 444.6, { glowAt: [441.1, 443.6] });
-    K.mark(im.Infantry_Clash_Emblem, mx, my - 60 * U, 110, 441.1, 442.6); K.puff(mx + 120 * U, my + 120 * U, 441.2, 300);
-    K.mark(im.Collapsed_Formation_Mark, mx + 200 * U, my + 60 * U, 110, 441.6, 444.6);
+    P(LL.marj, 'Marj Dabiq', 441.2, 444.6, { side: 'right' });
+    K.A(im.Mamluk_Cavalry, mx + 240 * U, my + 260 * U, 150, 3, 440.4, 444.6, { greyAt: 441.5, flip: true, gap: 0.55 });
+    K.flag(im.Mamluk_Map_Standard_Symbolic, mx + 400 * U, my + 80 * U, 34, 440.4, 444.6, { pole: 0.5, greyAt: 441.5 });
+    K.A(im.Janissary, mx - 200 * U, my + 260 * U, 150, 4, 440.6, 444.6, { gap: 0.7 });
+    K.flag(im.Ottoman_Imperial_Map_Standard_Symbolic, mx - 70 * U, my + 80 * U, 34, 440.6, 444.6, { pole: 0.5 });
+    D(im.Selim_I, mx - 300 * U, my - 60 * U, 80, 'SELIM I', 440.8, 444.6, { glowAt: [441.1, 443.6] });
+    K.mark(im.Infantry_Clash_Emblem, mx + 40 * U, my + 170 * U, 100, 441.1, 442.6); K.puff(mx + 200 * U, my + 200 * U, 441.2, 300);
+    K.mark(im.Collapsed_Formation_Mark, mx + 240 * U, my + 160 * U, 110, 441.6, 444.6);
     T(W / 2, H * 0.14, 'SELIM CRUSHES THE MAMLUK ARMY', 441.1, 444.6, { size: 32 });
     // Cairo
     const [rx, ry] = S(LL.ridan), [qx, qy] = S(LL.cairo);
     K.R([34.3, 31.4], LL.ridan, 446.2, 450.0, { color: COL.ottoman, dash: [1, 0], dur: 1.0, bend: 0.12 });
-    I(im.Mamluk_Cavalry, rx + 140 * U, ry + 160 * U, 170, 445.6, 449.8, { greyAt: 447.1, flip: true });
-    P(LL.cairo, 'Cairo', 447.4, 452.6, { side: 'left' });
+    K.A(im.Mamluk_Cavalry, rx + 230 * U, ry + 120 * U, 140, 3, 446.4, 449.8, { greyAt: 447.1, flip: true, gap: 0.55 });
+    P(LL.cairo, 'Cairo', 447.4, 452.6, { side: 'left', dy: -135 });
     I(im.Cairo_Citadel, qx - 40 * U, qy + 110 * U, 220, 448.8, 452.6);
     T(qx - 40 * U, qy + 160 * U, 'CAIRO IS TAKEN', 449.0, 452.6, { kind: 'yellow', size: 28 });
-    K.flag(im.Ottoman_Imperial_Map_Standard_Symbolic, qx + 120 * U, qy - 60 * U, 50, 449.4, 452.6);
-    K.L([30.0, 26.2], 'EGYPT', 450.1, 453.6, { size: 34 }); K.L([38.4, 34.6], 'SYRIA', 450.7, 453.6, { size: 34 }); K.L([39.6, 24.6], 'WESTERN ARABIA', 451.4, 453.6, { size: 30 });
+    K.flag(im.Ottoman_Imperial_Map_Standard_Symbolic, qx + 170 * U, qy - 110 * U, 44, 449.4, 452.6, { pole: 0.6 });
+    K.L([30.0, 26.4], 'EGYPT', 450.6, 453.6, { size: 34, flag: K.flags.eg }); K.L([38.6, 33.3], 'SYRIA', 450.9, 453.6, { size: 34, flag: K.flags.sy }); K.L([39.6, 24.6], 'WESTERN ARABIA', 451.4, 453.6, { size: 30 });
     T(W / 2, H * 0.14, 'NOW OTTOMAN', 452.3, 454.0, { kind: 'yellow', size: 34 });
     // holy cities
     [[LL.mecca, im.Mecca_Kaaba, 'Mecca', 454.6], [LL.medina, im.Medina_Period_Mosque, 'Medina', 455.0]].forEach(([ll, img, n, t0]) => { const [x, y] = S(ll); I(img, x - 200 * U, y + 70 * U, 180, t0, 461.4); P(ll, n, t0, 461.4, { side: 'right' }); });
@@ -168,41 +172,49 @@ export function draw(K, t) {
   // 1520
   { T(W * 0.5, H * 0.14, '≈ 3.4 MILLION km²', 474.3, 483.4, { kind: 'yellow', size: 40 });
     T(W * 0.5, H * 0.22, '+≈ 70% IN 8 YEARS', 477.3, 483.4, { size: 32 });
-    sprite(ctx, im.Three_Continent_Medallion, W * 0.86, H * 0.2, 180 * U, { alpha: env(t, 480.5, 483.8, 0.3, 0.6), scale: popIn(t, 480.5) });
+    sprite(ctx, im.Three_Continent_Medallion, W * 0.88, H * 0.6, 180 * U, { alpha: env(t, 480.5, 483.8, 0.3, 0.6), scale: popIn(t, 480.5) });
     [[481.4, [8, 47], 'EUROPE'], [482.1, [50, 45.5], 'ASIA'], [482.8, [14, 23.5], 'AFRICA']].forEach(([t0, ll, txt]) => K.L(ll, txt, t0, 483.8, { size: 54, spacing: 0.3 })); }
 
   // ---------------- Suleiman
   { const [bx, by] = S(LL.belgrade);
     K.card(im.Suleiman_I, 'Suleiman I', 487.4, 515.6);
     D(im.Suleiman_I, ...S([24.2, 46.3]), 92, 'SULEIMAN', 487.6, 494.4);
-    T(...S([24.2, 46.3], 105), 'RULES 46 YEARS', 488.5, 494.4, { kind: 'yellow', size: 26 });
+    T(...S([24.2, 46.3], 150), 'RULES 46 YEARS', 488.5, 494.4, { kind: 'yellow', size: 26 });
     K.R([22.4, 42.8], LL.belgrade, 491.4, 497.6, { color: COL.ottoman, dash: [1, 0], dur: 0.9, bend: -0.15 });
     I(im.Belgrade_Fortress, bx, by + 90 * U, 200, 491.9, 497.6);
-    P(LL.belgrade, 'Belgrade', 492.1, 505.0, { side: 'right', dy: -110 });
+    P(LL.belgrade, 'Belgrade', 492.1, 500.2, { side: 'right', dy: -140 });
     T(bx, by + 140 * U, 'KEY FORTRESS ON THE DANUBE', 493.2, 497.0, { size: 26 });
     K.R(LL.belgrade, [18.6, 47.0], 495.0, 497.6, { color: COL.ottoman, width: 7, dur: 1.2, bend: 0.12 });
     T(W / 2, H * 0.14, 'THE ROAD INTO CENTRAL EUROPE IS OPEN', 495.0, 497.6, { size: 32 });
     // Mohács
     const [mx, my] = S(LL.mohacs), [ux, uy] = S(LL.buda);
-    K.flag(im.Hungarian_Royal_Host_Symbolic, ux, uy - 60 * U, 50, 500.9, 512.4);
+    T(W / 2, H * 0.14, 'THE ARMY OF HUNGARY', 500.2, 503.8, { size: 32, flag: im.Hungarian_Royal_Host_Symbolic });
+    K.A(im.Crusader_Knight, mx - 280 * U, my + 230 * U, 130, 4, 500.4, 506.6, { greyAt: 504.4, gap: 0.55 });
+    K.flag(im.Hungarian_Royal_Host_Symbolic, mx - 280 * U, my + 30 * U, 38, 500.4, 506.6, { pole: 0.5, greyAt: 504.4 });
+    K.A(im.Janissary, mx + 250 * U, my + 230 * U, 140, 5, 500.6, 506.6, { gap: 0.7 });
+    K.A(im.Ottoman_Light_Cavalry, mx + 440 * U, my + 230 * U, 130, 2, 500.8, 506.6, { flip: true, gap: 0.6 });
+    K.flag(im.Ottoman_Imperial_Map_Standard_Symbolic, mx + 330 * U, my + 30 * U, 38, 500.6, 506.6, { pole: 0.5 });
     P(LL.mohacs, 'Mohács', 501.2, 512.4, { side: 'right' });
     K.mark(im.Infantry_Clash_Emblem, mx, my - 70 * U, 110, 501.6, 503.6); K.puff(mx, my + 20 * U, 501.7, 320);
     T(mx, my + 110 * U, 'WITHIN ≈ 2 HOURS', 502.8, 505.8, { kind: 'yellow', size: 28 });
-    K.mark(im.Collapsed_Formation_Mark, mx - 120 * U, my + 10 * U, 110, 504.4, 506.4);
+    K.mark(im.Collapsed_Formation_Mark, mx - 280 * U, my + 160 * U, 110, 504.4, 506.4);
     T(W / 2, H * 0.14, 'THE HUNGARIAN LINES COLLAPSE', 504.0, 506.4, { size: 32 });
     D(im.Louis_II, mx - 300 * U, my - 100 * U, 96, 'LOUIS II', 506.8, 512.4, { greyAt: 510.6 });
-    T(mx - 300 * U, my + 30 * U, 'THE YOUNG KING FLEES', 507.6, 509.4, { size: 24 });
-    T(mx - 300 * U, my + 30 * U, 'DROWNS IN A MUDDY STREAM', 509.4, 512.4, { kind: 'dark', size: 24 });
+    T(mx - 300 * U, my + 75 * U, 'THE YOUNG KING FLEES', 507.6, 509.4, { size: 24 });
+    T(mx - 300 * U, my + 75 * U, 'DROWNS IN A MUDDY STREAM', 509.4, 512.4, { kind: 'dark', size: 24 });
     I(im.Broken_Crown, ux, uy + 190 * U, 170, 513.3, 517.0);
+    K.flag(im.Hungarian_Royal_Host_Symbolic, ux + 190 * U, uy + 60 * U, 40, 512.6, 517.0, { pole: 0.6, greyAt: 513.6 });
     T(W / 2, H * 0.84, 'HUNGARY AS ONE KINGDOM: FINISHED', 513.7, 516.8, { kind: 'yellow', size: 32 });
-    K.L([19.6, 46.2], 'OTTOMANS', 518.2, 523.0, { size: 30 }); K.L([17.9, 48.65], 'HABSBURGS', 519.0, 523.0, { size: 28 }); K.L([24.0, 46.5], 'TRANSYLVANIA', 521.0, 523.0, { size: 26 });
+    K.L([19.6, 46.2], 'OTTOMANS', 518.2, 523.0, { size: 30, flag: im.Ottoman_Imperial_Map_Standard_Symbolic }); K.L([17.9, 48.65], 'HABSBURGS', 519.0, 523.0, { size: 28, flag: im.Habsburg_Map_Standard_Symbolic }); K.L([24.0, 46.5], 'TRANSYLVANIA', 521.0, 523.0, { size: 26 });
     // Vienna 1529
     const [vx, vy] = S(LL.vienna);
     P(LL.vienna, 'Vienna', 524.6, 536.0, { side: 'right', dy: -180 });
     I(im.Vienna_Walled_City, vx, vy + 80 * U, 230, 524.7, 536.0);
-    K.flag(im.Habsburg_Map_Standard_Symbolic, vx - 190 * U, vy - 90 * U, 50, 526.0, 536.0);
+    K.flag(im.Habsburg_Map_Standard_Symbolic, vx - 250 * U, vy - 60 * U, 44, 525.5, 536.0, { pole: 0.6 });
     T(vx + 300 * U, vy - 60 * U, 'CAPITAL OF THE HABSBURGS', 525.5, 528.4, { size: 24, align: 'left' });
     D(im.Suleiman_I, ...S([18.3, 47.25]), 86, 'SULEIMAN', 523.9, 531.4);
+    K.A(im.Janissary, ...S([17.55, 47.45]), 120, 5, 526.0, 530.4, { gap: 0.7 });
+    K.flag(im.Ottoman_Imperial_Map_Standard_Symbolic, ...S([17.55, 47.45], -170), 32, 526.0, 530.4, { pole: 0.4 });
     dotRings(ctx, vx, vy, 300 * U, clamp((t - 527.2) / 1.4), { rings: 3, alpha: env(t, 527.2, 530.0, 0.2, 0.6), U, color: '#e0574b', inward: true });
     T(vx, vy + 130 * U, 'VIENNA HOLDS', 528.6, 532.0, { kind: 'yellow', size: 30 });
     K.R([17.0, 47.6], [19.4, 46.2], 530.2, 534.4, { color: COL.ottoman, dash: [1, 0], dur: 1.0, bend: 0.1 });

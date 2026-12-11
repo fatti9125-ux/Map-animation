@@ -5,7 +5,7 @@
 // Assets: data/ottoman (prepared from the user's Drive pack; not committed). VO: data/ottoman/vo_full.wav.
 import {
   clamp, lerp, ease, smooth, env, popIn, COL, loadImages, cameraPath, View, drawPlates, fillGeo, fillUnion, vignette,
-  tag, diamond, portraitCard, icon, pin, mapLabel, route, minimap, yearPill,
+  tag, diamond, portraitCard, icon, pin, mapLabel, route, minimap, yearPill, BOX, flagEl, flagImg, army,
 } from '../src/atlas.js';
 import * as P1 from './ott/p1.js';
 import * as P2 from './ott/p2.js';
@@ -70,9 +70,9 @@ export async function create(canvas, W, H) {
   const K = { ctx, W, H, U, im, meta, G, LL, R, LAND, FINE, ALL, blob, v: null, t: 0 };
   K.S = (ll, dy = 0) => { const [x, y] = K.v.p(ll[0], ll[1]); return [x, y + dy * U]; };
   /** tag with typewriter timing derived from its length */
-  K.T = (x, y, text, t0, t1, o = {}) => tag(ctx, x, y, text, { kind: o.kind || 'white', reveal: (K.t - t0) / (0.25 + text.length * 0.012), alpha: env(K.t, t0, t1, 0.1, 0.45), U, size: o.size || 30, align: o.align || 'center' });
-  K.P = (ll, text, t0, t1, o = {}) => { const [x, y] = K.S(ll, o.dy || 0); pin(ctx, x, y, text, { alpha: env(K.t, t0, t1, 0.3, 0.5), U, side: o.side || 'right', star: !!o.star, size: o.size || 26 }); return [x, y]; };
-  K.L = (ll, text, t0, t1, o = {}) => { const [x, y] = K.S(ll); mapLabel(ctx, text, x, y, { size: o.size || 40, spacing: o.spacing ?? 0.22, alpha: env(K.t, t0, t1, 0.4, 0.6) * (o.alpha ?? 1), U, serif: !!o.serif, color: o.color }); };
+  K.T = (x, y, text, t0, t1, o = {}) => tag(ctx, x, y, text, { kind: o.kind || 'white', reveal: (K.t - t0) / (0.25 + text.length * 0.012), alpha: env(K.t, t0, t1, 0.1, 0.45), U, size: o.size || 30, align: o.align || 'center', flag: o.flag || null });
+  K.P = (ll, text, t0, t1, o = {}) => { const [x, y] = K.S(ll, o.dy || 0); pin(ctx, x, y, text, { alpha: env(K.t, t0, t1, 0.3, 0.5), U, side: o.side || 'right', star: !!o.star, size: o.size || 26, flag: o.flag || null }); return [x, y]; };
+  K.L = (ll, text, t0, t1, o = {}) => { const [x, y] = K.S(ll); mapLabel(ctx, text, x, y, { size: o.size || 40, spacing: o.spacing ?? 0.22, alpha: env(K.t, t0, t1, 0.4, 0.6) * (o.alpha ?? 1), U, serif: !!o.serif, color: o.color, flag: o.flag || null }); };
   K.D = (img, x, y, s, label, t0, t1, o = {}) => {
     const a = env(K.t, t0, t1, 0.25, 0.5), sc = popIn(K.t, t0);
     diamond(ctx, img, x, y, s * U, { label, alpha: a, scale: sc, glow: o.glowAt ? env(K.t, o.glowAt[0], o.glowAt[1], 0.3, 0.5) : 0, U });
@@ -84,9 +84,14 @@ export async function create(canvas, W, H) {
     route(ctx, [ax, ay], [mx, my], [bx, by], (K.t - t0) / (o.dur || 1.0), { color: o.color || '#ecd9a8', width: o.width || 6, dash: o.dash || [22, 16], alpha: env(K.t, t0, t1, 0.1, 0.5), U }); };
   K.puff = (x, y, t0, s = 260) => { const d = im.Siege_Dust_Puff, u = clamp((K.t - t0) / 1.6); if (!d || u <= 0 || u >= 1) return; ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI) * 0.85; const w = (s + s * 0.5 * u) * U; ctx.drawImage(d, x - w / 2, y - w * 0.6, w, w * 0.6); ctx.restore(); };
   K.mark = (img, x, y, s, t0, t1) => { if (!img) return; const a = env(K.t, t0, t1, 0.08, 0.5), sc = popIn(K.t, t0, 0.25), w = s * U * sc; if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.drawImage(img, x - w / 2, y - w / 2 * img.height / img.width, w, w * img.height / img.width); ctx.restore(); };
-  K.flag = (img, x, y, h, t0, t1) => { if (!img) return; const a = env(K.t, t0, t1, 0.3, 0.5); if (a <= 0) return; const hh = h * U * popIn(K.t, t0), w = hh * img.width / img.height; ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 10 * U; ctx.drawImage(img, x - w / 2, y - hh / 2, w, hh); ctx.restore(); };
+  // waving flag, cloth centred at x,y (h = cloth height at 1080p); o.greyAt fades it to grey (a defeated power)
+  K.flag = (img, x, y, h, t0, t1, o = {}) => flagEl(ctx, img, x, y, h * U, { alpha: env(K.t, t0, t1, 0.3, 0.5), scale: popIn(K.t, t0), t: K.t, U, grey: o.greyAt ? clamp((K.t - o.greyAt) / 0.6) : 0, pole: o.pole ?? 0.9 });
+  K.FL = (img, ll, t0, t1, o = {}) => { const [x, y] = K.S(ll, o.dy || 0); K.flag(img, x + (o.dx || 0) * U, y, o.h || 40, t0, t1, o); };
+  K.flags = { hu: flagImg('hu'), at: flagImg('at'), eg: flagImg('eg'), sy: flagImg('sy'), gr: flagImg('gr'), ru: flagImg('ru'), de: flagImg('de1914'), fr: flagImg('fr'), uk: flagImg('uk') };
+  /** marching / standing army: n cutouts; o.march = 1 bobs the steps */
+  K.A = (img, x, y, h, n, t0, t1, o = {}) => army(ctx, img, x, y, h * U, n, { alpha: env(K.t, t0, t1, o.fi ?? 0.3, 0.5) * (o.alpha ?? 1), scale: o.pop === false ? 1 : popIn(K.t, t0), flip: !!o.flip, grey: o.greyAt && K.t > o.greyAt ? clamp((K.t - o.greyAt) / 0.5) * 0.85 : 0, t: K.t, march: o.march || 0, gap: o.gap ?? 0.5, U });
   K.flash = (x, y, t0, s = 200) => { const f = im.Bombard_Muzzle_Flash, u = clamp((K.t - t0) / 0.5); if (!f || u <= 0 || u >= 1) return; ctx.save(); ctx.globalAlpha = 1 - u; ctx.globalCompositeOperation = 'lighter'; const w = s * U * (0.7 + 0.6 * u); ctx.drawImage(f, x - w / 2, y - w / 2 * f.height / f.width, w, w * f.height / f.width); ctx.restore(); };
-  K.dim = (a) => { if (a <= 0) return; ctx.fillStyle = `rgba(6,12,14,${a})`; ctx.fillRect(0, 0, W, H); };
+  K.dim = (a) => { if (a <= 0) return; if (a >= 0.6) BOX('cover', 0, 0, W, H, 1); ctx.fillStyle = `rgba(6,12,14,${a})`; ctx.fillRect(0, 0, W, H); };
 
   // ------------------------------------------------------------------ camera, year plaque, sfx (concatenated from the parts)
   const cam = cameraPath([27.1, 35.0, 78.2], PARTS.flatMap((p) => p.moves), 0.009);
