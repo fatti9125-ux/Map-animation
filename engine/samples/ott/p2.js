@@ -1,5 +1,5 @@
 // Part 2 (3:06–5:56): Kosovo 1389 → Nicopolis 1396 → Bayezid → Timur & Ankara 1402 → civil war → 1413 → Mehmed II → the siege of 1453.
-import { clamp, lerp, ease, env, popIn, COL, mapLabel, tag, diamond, portraitCard, icon, ring, pulse, dotRings, badge, route, pin, cinematic, bars, sprite, BOX } from '../../src/atlas.js';
+import { clamp, lerp, ease, env, popIn, COL, mapLabel, tag, diamond, portraitCard, icon, ring, pulse, dotRings, badge, route, pin, cinematic, bars, sprite, BOX, STYLE } from '../../src/atlas.js';
 
 export const T0 = 185, T1 = 357;
 export const IMG = ['bg_Constantinople_1453_Land_Walls.jpg', 'bg_Golden_Horn_1453.jpg', 'harbour.jpg',
@@ -249,7 +249,7 @@ export function draw(K, t) {
       tag(ctx, dx, dy - 150 * U, 'LAST BYZANTINE EMPEROR', { kind: 'white', reveal: (t - 337.8) / 0.5, alpha: hA * env(t, 337.8, 341.2, 0.1, 0.4), U, size: 24 });
       badge(ctx, dx + 95 * U, dy - 95 * U, 32 * U, { alpha: hA * env(t, 342.0, 344.2, 0.2, 0.5), scale: popIn(t, 342.0), U });
       tag(ctx, dx, dy - 150 * U, 'NO ONE KNOWS HOW HE DIED', { kind: 'dark', reveal: (t - 342.2) / 0.5, alpha: hA * env(t, 342.2, 344.4, 0.1, 0.4), U, size: 24 });
-      const fl = im.Byzantine_Palaiologan_Inspired_Symbolic; if (fl) { const a = env(t, 344.2, 346.4, 0.2, 0.6) * hA, hh = 90 * U, w = hh * fl.width / fl.height; ctx.save(); ctx.globalAlpha = a; ctx.filter = `grayscale(${clamp((t - 344.6) / 0.6)})`; ctx.drawImage(fl, W * 0.74 - w / 2, H * 0.36 - hh / 2, w, hh); ctx.filter = 'none'; ctx.restore(); K.mark(im.Collapsed_Formation_Mark, W * 0.74, H * 0.36, 150, 344.7, 346.4); }
+      const fl = im.Byzantine_Palaiologan_Inspired_Symbolic; if (fl) { const a = env(t, 344.2, 346.4, 0.2, 0.6) * hA, hh = 90 * U, w = hh * fl.width / fl.height; ctx.save(); ctx.globalAlpha = a; ctx.filter = `grayscale(${clamp((t - 344.6) / 0.6) * STYLE.grey})`; ctx.drawImage(fl, W * 0.74 - w / 2, H * 0.36 - hh / 2, w, hh); ctx.filter = 'none'; ctx.restore(); K.mark(im.Collapsed_Formation_Mark, W * 0.74, H * 0.36, 150, 344.7, 346.4); }
       tag(ctx, W * 0.74, H * 0.47, 'THE BYZANTINE EMPIRE IS GONE', { kind: 'white', reveal: (t - 344.4) / 0.6, alpha: hA * env(t, 344.4, 346.6, 0.1, 0.4), U, size: 32 }); }
     K.card(im.Mehmed_II, 'Mehmed II', 318.4, 336.4);
     ctx.restore();

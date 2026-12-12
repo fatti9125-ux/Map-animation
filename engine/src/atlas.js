@@ -19,9 +19,12 @@ export const COL = {
 };
 /** map look: 'atlas' (grey relief, near-black sea — the default) or 'teal' (muted teal sea, sandy print-textured land,
  *  near-opaque territory colours; plates come from the *_teal.jpg variants). */
-export const STYLE = { map: 'atlas', fill: 1, vig: 1, suffix: '', dimRGB: '8,11,14', dimK: 1 };
+export const STYLE = { map: 'atlas', fill: 1, vig: 1, suffix: '', dimRGB: '8,11,14', dimK: 1, grey: 1 };
 export function setMapStyle(name) {
   if (name === 'teal') Object.assign(STYLE, { map: 'teal', fill: 1.45, vig: 0.55, suffix: '_teal', dimRGB: '14,40,46', dimK: 0.82 }), (COL.sea = '#58808a');
+  // 'sat': Blue Marble satellite (deep-blue sea, green/brown land), vivid near-opaque territories, every element
+  // stays in full colour (no greyed portraits / defeated sides) and focus dims stay light so the map keeps its colour
+  if (name === 'sat') Object.assign(STYLE, { map: 'sat', fill: 1.5, vig: 0.5, suffix: '_sat', dimRGB: '2,24,40', dimK: 0.62, grey: 0 }), (COL.sea = '#032c46');
   return STYLE;
 }
 const fillA = (a) => (STYLE.fill === 1 ? a : Math.min(0.9, a * STYLE.fill));
@@ -257,7 +260,7 @@ function bustBack(ctx, s, grey) {
 function drawBust(ctx, img, s, grey, name) {
   if (img) {
     const r = img.width / img.height, h = s * 1.75, w = h * r;
-    ctx.filter = grey ? 'grayscale(1) brightness(0.8)' : 'none';
+    ctx.filter = grey && STYLE.grey ? 'grayscale(1) brightness(0.8)' : 'none';
     ctx.drawImage(img, -w / 2, -s * 0.78, w, h);
     ctx.filter = 'none';
   } else { // placeholder until the painted portrait arrives
@@ -271,8 +274,8 @@ export function diamond(ctx, img, x, y, s, { label = '', alpha = 1, grey = 0, sc
   const dpath = () => { ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s, 0); ctx.lineTo(0, s); ctx.lineTo(-s, 0); ctx.closePath(); };
   if (glow > 0) { ctx.save(); ctx.globalAlpha = alpha * glow; const g = ctx.createRadialGradient(0, 0, s * 0.3, 0, 0, s * 1.9); g.addColorStop(0, 'rgba(54,194,180,0.55)'); g.addColorStop(1, 'rgba(54,194,180,0)'); ctx.fillStyle = g; ctx.fillRect(-s * 2, -s * 2, s * 4, s * 4); ctx.restore(); }
   ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 16 * U; ctx.shadowOffsetY = 5 * U;
-  dpath(); ctx.fillStyle = bustBack(ctx, s, grey > 0.5); ctx.fill(); ctx.shadowColor = 'transparent';
-  ctx.save(); dpath(); ctx.clip(); drawBust(ctx, img, s, grey > 0.5); ctx.restore();
+  dpath(); ctx.fillStyle = bustBack(ctx, s, grey * STYLE.grey > 0.5); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.save(); dpath(); ctx.clip(); drawBust(ctx, img, s, grey * STYLE.grey > 0.5); ctx.restore();
   dpath(); ctx.strokeStyle = COL.gold; ctx.lineWidth = Math.max(3, s * 0.07); ctx.lineJoin = 'miter'; ctx.stroke();
   ctx.save(); ctx.scale(0.9, 0.9); dpath(); ctx.restore(); ctx.strokeStyle = 'rgba(54,194,180,0.9)'; ctx.lineWidth = Math.max(1.5, s * 0.022); ctx.stroke();
   ctx.restore();
@@ -287,8 +290,8 @@ export function portraitCard(ctx, W, img, name, alpha, U, { grey = 0, x = null, 
   BOX('el', X, Y, X + s, Y + s, alpha, 'card ' + name);
   ctx.save(); ctx.globalAlpha = alpha;
   ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 24 * U; ctx.shadowOffsetY = 6 * U;
-  rr(ctx, X, Y, s, s, 18 * U); ctx.fillStyle = bustBack(ctx, s, grey > 0.5); ctx.fill(); ctx.shadowColor = 'transparent';
-  ctx.save(); rr(ctx, X, Y, s, s, 18 * U); ctx.clip(); ctx.translate(X + s / 2, Y + s * 0.56); drawBust(ctx, img, s * 0.52, grey > 0.5);
+  rr(ctx, X, Y, s, s, 18 * U); ctx.fillStyle = bustBack(ctx, s, grey * STYLE.grey > 0.5); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.save(); rr(ctx, X, Y, s, s, 18 * U); ctx.clip(); ctx.translate(X + s / 2, Y + s * 0.56); drawBust(ctx, img, s * 0.52, grey * STYLE.grey > 0.5);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const g = ctx.createLinearGradient(0, Y + s * 0.62, 0, Y + s); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.85)'); ctx.fillStyle = g; ctx.fillRect(X, Y, s, s);
   ctx.restore();
@@ -306,7 +309,7 @@ export function icon(ctx, img, x, y, h, { alpha = 1, scale = 1, flip = false, gr
   const w = h * img.width / img.height;
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y - rise); ctx.scale(scale * (flip ? -1 : 1), scale);
   ctx.save(); ctx.globalAlpha = alpha * 0.45; ctx.fillStyle = '#000'; ctx.filter = `blur(${h * 0.05}px)`; ctx.beginPath(); ctx.ellipse(0, rise / scale, w * 0.42, h * 0.07, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-  if (grey) ctx.filter = `grayscale(${grey})`;
+  if (grey * STYLE.grey) ctx.filter = `grayscale(${grey * STYLE.grey})`;
   ctx.drawImage(img, -w / 2, -h, w, h);
   ctx.restore();
   BOX('el', x - w / 2 * scale, y - rise - h * scale, x + w / 2 * scale, y - rise, alpha * (scale > 0.7 ? 1 : 0), 'icon ' + (img.src || '').split('/').pop());
@@ -556,7 +559,7 @@ export function flagImg(code) {
 export function flagEl(ctx, img, x, y, h, { alpha = 1, scale = 1, t = 0, grey = 0, U = 1, pole = 0.9 } = {}) {
   if (!img || alpha <= 0 || scale <= 0) return;
   h *= scale; const w = h * img.width / img.height, x0 = x - w / 2, y0 = y - h / 2, N = 22, amp = h * 0.07;
-  ctx.save(); ctx.globalAlpha = alpha; if (grey) ctx.filter = `grayscale(${grey})`;
+  ctx.save(); ctx.globalAlpha = alpha; if (grey * STYLE.grey) ctx.filter = `grayscale(${grey * STYLE.grey})`;
   // pole + gold finial
   ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8 * U;
   ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 4.5 * U; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0 - 2 * U, y0 - 8 * U); ctx.lineTo(x0 - 2 * U, y0 + h * (1 + pole)); ctx.stroke();

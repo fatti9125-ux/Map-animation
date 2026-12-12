@@ -92,7 +92,7 @@ export async function create(canvas, W, H) {
   /** marching / standing army: n cutouts; o.march = 1 bobs the steps */
   K.A = (img, x, y, h, n, t0, t1, o = {}) => army(ctx, img, x, y, h * U, n, { alpha: env(K.t, t0, t1, o.fi ?? 0.3, 0.5) * (o.alpha ?? 1), scale: o.pop === false ? 1 : popIn(K.t, t0), flip: !!o.flip, grey: o.greyAt && K.t > o.greyAt ? clamp((K.t - o.greyAt) / 0.5) * 0.85 : 0, t: K.t, march: o.march || 0, gap: o.gap ?? 0.5, U });
   K.flash = (x, y, t0, s = 200) => { const f = im.Bombard_Muzzle_Flash, u = clamp((K.t - t0) / 0.5); if (!f || u <= 0 || u >= 1) return; ctx.save(); ctx.globalAlpha = 1 - u; ctx.globalCompositeOperation = 'lighter'; const w = s * U * (0.7 + 0.6 * u); ctx.drawImage(f, x - w / 2, y - w / 2 * f.height / f.width, w, w * f.height / f.width); ctx.restore(); };
-  K.dim = (a) => { if (a <= 0) return; if (a >= 0.6) BOX('cover', 0, 0, W, H, 1); ctx.fillStyle = STYLE.map === 'teal' ? `rgba(${STYLE.dimRGB},${a * STYLE.dimK})` : `rgba(6,12,14,${a})`; ctx.fillRect(0, 0, W, H); };
+  K.dim = (a) => { if (a <= 0) return; if (a >= 0.6) BOX('cover', 0, 0, W, H, 1); ctx.fillStyle = STYLE.map !== 'atlas' ? `rgba(${STYLE.dimRGB},${a * STYLE.dimK})` : `rgba(6,12,14,${a})`; ctx.fillRect(0, 0, W, H); };
 
   // ------------------------------------------------------------------ camera, year plaque, sfx (concatenated from the parts)
   const cam = cameraPath([27.1, 35.0, 78.2], PARTS.flatMap((p) => p.moves), 0.009);
