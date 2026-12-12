@@ -2,8 +2,10 @@
 (public domain, GIBS), deep-blue ocean with lighter shelves, green/brown land — with the crisp coastline and
 fine hill-shading of the pack's own 8K plates on top (Blue Marble alone is too soft when zoomed in).
 
-usage: python3 scripts/sat_plates.py data/ottoman/img data/ottoman/ottoman.json [01 02 ... small]
+usage: python3 scripts/sat_plates.py data/ottoman/img data/ottoman/ottoman.json [01 02 ... small base]
 writes <img_dir>/plate_XX_sat.jpg, plate_01_small_sat.jpg; caches tiles in data/ottoman/sat/
+'base' writes plate_base_sat.jpg (+ .json bounds): a wide, lower-resolution Blue Marble plate drawn under the pack's
+plates, so tall 9:16 frames never run past the plates' edges.
 """
 import concurrent.futures as cf
 import io
@@ -125,10 +127,36 @@ def build(src, dst, bb, F, ox, oy):
     print('wrote', dst, W, H, flush=True)
 
 
+BASE_BB, BASE_W, BASE_Z = [-40.0, -26.0, 110.0, 84.0], 6400, 6
+
+
+def base(d, cache):
+    global Z
+    z0, Z = Z, BASE_Z
+    M, ox, oy = mosaic(BASE_BB, cache)
+    a = np.asarray(M).astype(np.float32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    water = np.clip((b - np.maximum(r, g) * 1.02 - 4) / 10, 0, 1)[..., None]
+    lum = ((0.3 * r + 0.55 * g + 0.15 * b) / 255)[..., None]
+    sea = DEEP + (SHELF - DEEP) * np.clip((lum - 0.06) / 0.32, 0, 1) ** 0.8
+    gray = a.mean(-1, keepdims=True)
+    land = np.clip(gray + (a - gray) * 1.22, 0, 255) * 1.06
+    G = Image.fromarray(np.clip(sea * water + land * (1 - water), 0, 255).astype(np.uint8))
+    W = BASE_W; H = int(round(W * (BASE_BB[3] - BASE_BB[1]) / (BASE_BB[2] - BASE_BB[0])))
+    out = np.concatenate([sample(G, ox, oy, BASE_BB, W, H, r0, min(H, r0 + 400)) for r0 in range(0, H, 400)])
+    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(d / 'plate_base_sat.jpg', quality=90)
+    json.dump({'bb': BASE_BB}, open(d / 'plate_base_sat.json', 'w'))
+    print('wrote', d / 'plate_base_sat.jpg', W, H, flush=True)
+    Z = z0
+
+
 def main():
     d, meta = pathlib.Path(sys.argv[1]), json.load(open(sys.argv[2]))
     only = sys.argv[3:]
     cache = d.parent / 'sat'; cache.mkdir(exist_ok=True)
+    if 'base' in only:
+        base(d, cache); only = [o for o in only if o != 'base']
+        if not only: return
     allbb = [min(b[0] for b in meta['plates'].values()) - 1, min(b[1] for b in meta['plates'].values()) - 1,
              max(b[2] for b in meta['plates'].values()) + 1, max(b[3] for b in meta['plates'].values()) + 1]
     M, ox, oy = mosaic(allbb, cache)

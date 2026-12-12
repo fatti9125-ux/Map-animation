@@ -47,7 +47,7 @@ export function draw(K, t) {
   const a1 = env(t, 358.8, 367.8, 0.8, 0.9);
   K.dim(0.78 * a1);
   if (a1 > 0) {
-    const sx = W / 2, sy = H * 0.3, lx = W * 0.27, rx = W * 0.73, by = H * 0.8;
+    const sx = W / 2, sy = H * 0.3, lx = K.VX(0.27), rx = K.VX(0.73), by = H * 0.8;
     const line = (x, y, t0, col, dash) => { const u = ease((t - t0) / 0.6); if (u <= 0) return; ctx.save(); ctx.globalAlpha = a1; ctx.strokeStyle = col; ctx.lineWidth = 4 * U; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(sx, sy + 130 * U); ctx.lineTo(lerp(sx, x, u), lerp(sy + 130 * U, y - 260 * U, u)); ctx.stroke(); ctx.restore(); };
     line(lx, by, 364.4, 'rgba(244,234,213,0.5)', [12 * U, 10 * U]); line(rx, by, 366.4, COL.teal, []);
     diamond(ctx, im.Mehmed_II, sx, sy, 110 * U, { label: 'THE SULTAN', alpha: a1 * clamp((t - 362.6) / 0.3), scale: popIn(t, 362.6), U });
@@ -75,7 +75,7 @@ export function draw(K, t) {
   const a2 = env(t, 377.3, 391.4, 0.6, 0.6);
   K.dim(0.8 * a2);
   if (a2 > 0) {
-    const bx = W * 0.16, mx = W * 0.44, ox = W * 0.78, oy = H * 0.3, jy = H * 0.78;
+    const bx = K.VX(0.16), mx = K.VX(0.44), ox = K.VX(0.78), oy = H * 0.3, jy = H * 0.78;
     const arrow = (x0, y0, x1, y1, t0) => route(ctx, [x0, y0], [(x0 + x1) / 2, (y0 + y1) / 2], [x1, y1], (t - t0) / 0.6, { color: COL.teal, width: 6, dash: [1, 0], alpha: a2, U });
     icon(ctx, im.Balkan_Boy, bx, H * 0.66, 230 * U, { alpha: a2, scale: popIn(t, 377.5) });
     arrow(bx + 90 * U, H * 0.55, mx - 170 * U, H * 0.52, 377.8);
@@ -86,8 +86,8 @@ export function draw(K, t) {
     arrow(mx + 60 * U, H * 0.57, ox - 160 * U, jy - 80 * U, 381.8);
     icon(ctx, im.Janissary, ox, jy + 60 * U, 290 * U, { alpha: a2 * clamp((t - 382.0) / 0.3), scale: popIn(t, 382.0) });
     tag(ctx, ox + 30 * U, jy + 110 * U, 'MANY: JANISSARIES', { kind: 'yellow', reveal: (t - 384.3) / 0.5, alpha: a2 * clamp((t - 384.3) / 0.1), U, size: 30 });
-    tag(ctx, W * 0.42, H * 0.76, 'BELONG TO THE SULTAN ALONE', { kind: 'white', reveal: (t - 386.4) / 0.6, alpha: a2 * clamp((t - 386.4) / 0.1), U, size: 28 });
-    ['PAID', 'TRAINED', 'ARMED WITH GUNS'].forEach((w, i) => tag(ctx, W * 0.3 + i * 190 * U + (i === 2 ? 60 * U : 0), H * 0.86, w, { kind: 'dark', reveal: (t - [388.6, 389.2, 389.7][i]) / 0.3, alpha: a2 * clamp((t - [388.6, 389.2, 389.7][i]) / 0.1), U, size: 26 }));
+    tag(ctx, K.VX(0.42), H * 0.76, 'BELONG TO THE SULTAN ALONE', { kind: 'white', reveal: (t - 386.4) / 0.6, alpha: a2 * clamp((t - 386.4) / 0.1), U, size: 28 });
+    ['PAID', 'TRAINED', 'ARMED WITH GUNS'].forEach((w, i) => tag(ctx, K.VX(0.3) + i * 190 * U + (i === 2 ? 60 * U : 0), H * 0.86, w, { kind: 'dark', reveal: (t - [388.6, 389.2, 389.7][i]) / 0.3, alpha: a2 * clamp((t - [388.6, 389.2, 389.7][i]) / 0.1), U, size: 26 }));
   }
   // two sides of the system
   const a3 = env(t, 391.1, 401.6, 0.6, 0.8);
@@ -95,14 +95,14 @@ export function draw(K, t) {
   if (a3 > 0) {
     tag(ctx, W / 2, H * 0.12, 'ONE OF THE MOST CONTROVERSIAL PARTS OF OTTOMAN HISTORY', { kind: 'dark', reveal: (t - 392.8) / 0.8, alpha: a3 * clamp((t - 392.8) / 0.1), U, size: 30 });
     const pane = (x, t0, col) => { const a = a3 * clamp((t - t0) / 0.4); if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x - 380 * U, H * 0.22, 760 * U, H * 0.66, 14 * U); ctx.fill(); ctx.strokeStyle = 'rgba(54,194,180,0.6)'; ctx.lineWidth = 2 * U; ctx.stroke(); ctx.restore(); };
-    pane(W * 0.29, 395.2, 'rgba(30,24,26,0.85)'); pane(W * 0.71, 398.3, 'rgba(10,34,36,0.85)');
-    icon(ctx, im.Balkan_Mother, W * 0.29 - 70 * U, H * 0.7, 300 * U, { alpha: a3 * clamp((t - 395.3) / 0.3), grey: clamp((t - 396.8) / 0.6) * 0.8 });
-    icon(ctx, im.Balkan_Boy, W * 0.29 + 110 * U, H * 0.7, 210 * U, { alpha: a3 * clamp((t - 395.3) / 0.3) * (1 - 0.8 * clamp((t - 396.8) / 0.8)) });
-    tag(ctx, W * 0.29, H * 0.29, 'FOR BALKAN FAMILIES', { kind: 'white', reveal: (t - 395.3) / 0.4, alpha: a3 * clamp((t - 395.3) / 0.1), U, size: 28 });
-    tag(ctx, W * 0.29, H * 0.79, 'LOSING THEIR SONS', { kind: 'dark', reveal: (t - 396.9) / 0.4, alpha: a3 * clamp((t - 396.9) / 0.1), U, size: 30 });
-    icon(ctx, im.Janissary, W * 0.71, H * 0.7, 320 * U, { alpha: a3 * clamp((t - 398.4) / 0.3), scale: popIn(t, 398.4) });
-    tag(ctx, W * 0.71, H * 0.29, 'FOR THE SULTAN', { kind: 'white', reveal: (t - 398.4) / 0.4, alpha: a3 * clamp((t - 398.4) / 0.1), U, size: 28 });
-    tag(ctx, W * 0.71, H * 0.79, 'A LOYAL, PROFESSIONAL ARMY', { kind: 'yellow', reveal: (t - 399.6) / 0.5, alpha: a3 * clamp((t - 399.6) / 0.1), U, size: 30 });
+    pane(K.VX(0.29), 395.2, 'rgba(30,24,26,0.85)'); pane(K.VX(0.71), 398.3, 'rgba(10,34,36,0.85)');
+    icon(ctx, im.Balkan_Mother, K.VX(0.29) - 70 * U, H * 0.7, 300 * U, { alpha: a3 * clamp((t - 395.3) / 0.3), grey: clamp((t - 396.8) / 0.6) * 0.8 });
+    icon(ctx, im.Balkan_Boy, K.VX(0.29) + 110 * U, H * 0.7, 210 * U, { alpha: a3 * clamp((t - 395.3) / 0.3) * (1 - 0.8 * clamp((t - 396.8) / 0.8)) });
+    tag(ctx, K.VX(0.29), H * 0.29, 'FOR BALKAN FAMILIES', { kind: 'white', reveal: (t - 395.3) / 0.4, alpha: a3 * clamp((t - 395.3) / 0.1), U, size: 28 });
+    tag(ctx, K.VX(0.29), H * 0.79, 'LOSING THEIR SONS', { kind: 'dark', reveal: (t - 396.9) / 0.4, alpha: a3 * clamp((t - 396.9) / 0.1), U, size: 30 });
+    icon(ctx, im.Janissary, K.VX(0.71), H * 0.7, 320 * U, { alpha: a3 * clamp((t - 398.4) / 0.3), scale: popIn(t, 398.4) });
+    tag(ctx, K.VX(0.71), H * 0.29, 'FOR THE SULTAN', { kind: 'white', reveal: (t - 398.4) / 0.4, alpha: a3 * clamp((t - 398.4) / 0.1), U, size: 28 });
+    tag(ctx, K.VX(0.71), H * 0.79, 'A LOYAL, PROFESSIONAL ARMY', { kind: 'yellow', reveal: (t - 399.6) / 0.5, alpha: a3 * clamp((t - 399.6) / 0.1), U, size: 30 });
   }
 
   // ---------------- Selim I
@@ -170,9 +170,9 @@ export function draw(K, t) {
     tag(ctx, W / 2, H * 0.7, 'HISTORIANS: INVENTED MUCH LATER, IN THE 1700s', { kind: 'yellow', reveal: (t - 466.2) / 0.8, alpha: a4 * clamp((t - 466.2) / 0.1), U, size: 32 });
   }
   // 1520
-  { T(W * 0.5, H * 0.14, '≈ 3.4 MILLION km²', 474.3, 483.4, { kind: 'yellow', size: 40 });
-    T(W * 0.5, H * 0.22, '+≈ 70% IN 8 YEARS', 477.3, 483.4, { size: 32 });
-    sprite(ctx, im.Three_Continent_Medallion, W * 0.88, H * 0.6, 180 * U, { alpha: env(t, 480.5, 483.8, 0.3, 0.6), scale: popIn(t, 480.5) });
+  { T(K.VX(0.5), H * 0.14, '≈ 3.4 MILLION km²', 474.3, 483.4, { kind: 'yellow', size: 40 });
+    T(K.VX(0.5), H * 0.22, '+≈ 70% IN 8 YEARS', 477.3, 483.4, { size: 32 });
+    sprite(ctx, im.Three_Continent_Medallion, K.VX(0.88), H * 0.6, 180 * U, { alpha: env(t, 480.5, 483.8, 0.3, 0.6), scale: popIn(t, 480.5) });
     [[481.4, [8, 47], 'EUROPE'], [482.1, [50, 45.5], 'ASIA'], [482.8, [14, 23.5], 'AFRICA']].forEach(([t0, ll, txt]) => K.L(ll, txt, t0, 483.8, { size: 54, spacing: 0.3 })); }
 
   // ---------------- Suleiman

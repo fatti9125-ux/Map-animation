@@ -179,7 +179,7 @@ export function draw(K, t) {
   const gA = env(t, 665.2, 671.2, 0.8, 0.9); cin = Math.max(cin, gA);
   if (gA > 0) {
     cinematic(ctx, W, H, im['bg_Gallipoli_1915_Beach.jpg'], t, 665.2, gA, { push: 0.025 });
-    icon(ctx, im.WWI_Ottoman_Infantry, W * 0.82, H * 0.95, 380 * U, { alpha: gA * clamp((t - 669.4) / 0.4), scale: popIn(t, 669.4) });
+    icon(ctx, im.WWI_Ottoman_Infantry, K.VX(0.82), H * 0.95, 380 * U, { alpha: gA * clamp((t - 669.4) / 0.4), scale: popIn(t, 669.4) });
     tag(ctx, W / 2, H * 0.12, '≈ 8 MONTHS OF FIGHTING', { kind: 'white', reveal: (t - 666.0) / 0.5, alpha: gA * env(t, 666.0, 667.8, 0.1, 0.3), U, size: 34 });
     tag(ctx, W / 2, H * 0.12, 'THE ALLIES GIVE UP AND LEAVE', { kind: 'white', reveal: (t - 667.8) / 0.5, alpha: gA * env(t, 667.8, 669.5, 0.1, 0.3), U, size: 34 });
     tag(ctx, W / 2, H * 0.12, 'ONE OF THE GREATEST OTTOMAN VICTORIES', { kind: 'yellow', reveal: (t - 669.5) / 0.6, alpha: gA * env(t, 669.5, 671.2, 0.1, 0.4), U, size: 34 });
@@ -210,11 +210,11 @@ export function draw(K, t) {
     tag(ctx, W / 2, H * 0.13, header, { kind: 'dark', reveal: (t - t0 - 0.2) / 0.8, alpha: a, U, size: 32 });
     rows.forEach((r, i) => {
       const y = H * 0.3 + i * H * 0.21, ra = a * clamp((t - r.t) / 0.35); if (ra <= 0) return;
-      badge(ctx, W * 0.17, y, 46 * U, { text: String(i + 1), alpha: ra, scale: popIn(t, r.t), U });
+      badge(ctx, K.VX(0.17), y, 46 * U, { text: String(i + 1), alpha: ra, scale: popIn(t, r.t), U });
       ctx.save(); ctx.globalAlpha = ra; ctx.font = `900 ${44 * U}px Cinzel`; ctx.letterSpacing = `${2 * U}px`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = COL.ivory;
-      ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12 * U; ctx.fillText(r.title, W * 0.21, y - 18 * U); ctx.restore();
-      if (r.sub) tag(ctx, W * 0.21, y + 38 * U, r.sub, { kind: 'white', reveal: (t - r.ts) / 0.7, alpha: ra * clamp((t - r.ts) / 0.1), U, size: 24, align: 'left' });
-      if (r.draw) r.draw(W * 0.8, y, ra);
+      ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12 * U; ctx.fillText(r.title, K.VX(0.21), y - 18 * U); ctx.restore();
+      if (r.sub) tag(ctx, K.VX(0.21), y + 38 * U, r.sub, { kind: 'white', reveal: (t - r.ts) / 0.7, alpha: ra * clamp((t - r.ts) / 0.1), U, size: 24, align: 'left' });
+      if (r.draw) r.draw(K.VX(0.8), y, ra);
     });
     return a;
   };

@@ -43,6 +43,23 @@ const shipAt = (u) => (u < 0.62 ? bez(...SHIP[0], u / 0.62) : bez(...SHIP[1], (u
 const WALL = [[793, 430], [754, 545], [735, 659], [747, 760], [776, 827]];
 const CITYPOLY = [[795, 432], [890, 413], [977, 428], [1108, 450], [1136, 527], [1102, 612], [1039, 689], [1000, 740], [968, 783], [900, 810], [766, 840], [739, 770], [731, 675], [751, 564]];
 
+// portrait shorts: the 16:9 schematic extended up and down with a soft, mirrored, out-of-focus continuation
+const EXT = 1200; let TALL = null;
+function harbourTall(hi) {
+  if (TALL) return TALL;
+  const c = document.createElement('canvas'); c.width = 1600; c.height = 900 + 2 * EXT; const g = c.getContext('2d');
+  const mir = (y) => { g.save(); g.translate(0, y); g.scale(1, -1); g.drawImage(hi, 0, 0, 1600, 900); g.restore(); };
+  g.filter = 'blur(48px) brightness(0.66) saturate(0.85)';
+  mir(EXT); mir(EXT + 1800); g.drawImage(hi, 0, EXT, 1600, 900);
+  g.filter = 'none';
+  const s = document.createElement('canvas'); s.width = 1600; s.height = 900; const sg = s.getContext('2d');
+  sg.drawImage(hi, 0, 0, 1600, 900); sg.globalCompositeOperation = 'destination-in';
+  const gr = sg.createLinearGradient(0, 0, 0, 900); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.09, '#000'); gr.addColorStop(0.91, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  sg.fillStyle = gr; sg.fillRect(0, 0, 1600, 900);
+  g.drawImage(s, 0, EXT);
+  return (TALL = c);
+}
+
 export function draw(K, t) {
   const { ctx, W, H, U, im, LL } = K;
   const S = K.S, T = K.T, P = K.P, D = K.D, I = K.I;
@@ -89,8 +106,8 @@ export function draw(K, t) {
   // ---------------- Timur → Ankara 1402
   { const [ax, ay] = S(LL.ankara);
     K.card(im.Timur, 'Timur', 216.0, 237.8);
-    T(W * 0.5, H * 0.14, 'TIMUR · CONQUEROR FROM CENTRAL ASIA', 216.2, 219.9, { size: 30, flag: im.Timurid_Map_Standard_Symbolic });
-    T(W * 0.5, H * 0.14, 'ENORMOUS ARMY · MOSTLY CAVALRY', 220.0, 223.6, { size: 30 });
+    T(K.VX(0.5), H * 0.14, 'TIMUR · CONQUEROR FROM CENTRAL ASIA', 216.2, 219.9, { size: 30, flag: im.Timurid_Map_Standard_Symbolic });
+    T(K.VX(0.5), H * 0.14, 'ENORMOUS ARMY · MOSTLY CAVALRY', 220.0, 223.6, { size: 30 });
     const tgt = [LL.ankara[0] + 1.6, LL.ankara[1]];
     const col = [[[50.5, 41.0], 218.0, 0.06], [[51.0, 37.4], 218.3, -0.08], [[49.0, 39.2], 218.6, 0]];
     col.forEach(([ll, t0, bend]) => K.R(ll, tgt, t0, 223.6, { color: '#9cc77c', width: 7, dash: [1, 0], dur: 1.6, bend }));
@@ -168,11 +185,13 @@ export function draw(K, t) {
   const hA = env(t, 271.8, 347.0, 1.0, 1.0);
   let gH = 0;
   if (hA > 0) {
-    const z = 1.04 + 0.06 * clamp((t - 271.8) / 75), k = (W / 1600) * z, [sx, sy] = K.shakeAt(t);
+    const z = (1.04 + 0.06 * clamp((t - 271.8) / 75)) * K.hz, k = (W / 1600) * z, [sx, sy] = K.shakeAt(t);
     const HX = (x, y) => [(x - 800) * k + W / 2 + sx, (y - 450) * k + H / 2 + sy];
     if (hA >= 0.6) BOX('cover', 0, 0, W, H, 1);
     ctx.save(); ctx.globalAlpha = hA;
-    const hi = im['harbour_sat.jpg'] || im['harbour.jpg']; if (hi) { const [x0, y0] = HX(0, 0); ctx.drawImage(hi, x0, y0, 1600 * k, 900 * k); }
+    const hi = im['harbour_sat.jpg'] || im['harbour.jpg'];
+    if (hi && K.fy > 0) { const tall = harbourTall(hi), [x0, y0] = HX(0, -EXT); ctx.drawImage(tall, x0, y0, 1600 * k, (900 + 2 * EXT) * k); }
+    else if (hi) { const [x0, y0] = HX(0, 0); ctx.drawImage(hi, x0, y0, 1600 * k, 900 * k); }
     // the city: Byzantine purple, Ottoman red after 29 May
     const fall = ease((t - 335.7) / 1.4);
     ctx.beginPath(); CITYPOLY.forEach(([x, y], i) => { const [a, b] = HX(x, y); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.closePath();
@@ -184,7 +203,7 @@ export function draw(K, t) {
     lab(1000, 690, 'CONSTANTINOPLE', 272.4, 346.6, { size: 30 });
     lab(990, 265, 'GALATA', 273.0, 346.6, { size: 30 });
     lab(520, 235, 'GOLDEN HORN', 273.4, 346.6, { size: 26, serif: true });
-    lab(1300, 640, 'BOSPHORUS', 273.8, 337.2, { size: 26, serif: true });
+    lab(K.portrait ? 1235 : 1300, 640, 'BOSPHORUS', 273.8, 337.2, { size: 26, serif: true });
     // Theodosian walls
     const wu = clamp((t - 273.9) / 1.2), wa = env(t, 273.9, 346.6, 0.2, 0.5);
     if (wa > 0) { ctx.save(); ctx.globalAlpha = hA * wa; ctx.strokeStyle = COL.gold; ctx.lineWidth = 12 * U; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 10 * U; ctx.beginPath();
@@ -209,7 +228,7 @@ export function draw(K, t) {
     { const [a, b] = HX(470, 700), ca = env(t, 297.8, 318.4, 0.3, 0.6);
       ctx.save(); ctx.globalAlpha = 1; K.dim(0.45 * hA * env(t, 297.6, 318.0, 0.6, 0.6)); ctx.restore();
       icon(ctx, im.Orban_Bombard, a, b + 40 * U, 300 * U, { alpha: hA * ca, scale: popIn(t, 297.8) });
-      const [oa, ob] = HX(200, 250); diamond(ctx, im.Orban, oa, ob, 96 * U, { label: 'ORBAN', alpha: hA * env(t, 299.8, 312.6, 0.25, 0.5), scale: popIn(t, 299.8), U });
+      const [oa, ob] = HX(K.portrait ? 345 : 200, 250); diamond(ctx, im.Orban, oa, ob, 96 * U, { label: 'ORBAN', alpha: hA * env(t, 299.8, 312.6, 0.25, 0.5), scale: popIn(t, 299.8), U });
       // length bar
       const la = env(t, 301.6, 305.0, 0.2, 0.5); if (la > 0) { ctx.save(); ctx.globalAlpha = hA * la; ctx.strokeStyle = COL.teal; ctx.lineWidth = 3 * U; const L = 380 * U * ease((t - 301.6) / 0.6); ctx.beginPath(); ctx.moveTo(a - 190 * U, b + 80 * U); ctx.lineTo(a - 190 * U + L, b + 80 * U); ctx.moveTo(a - 190 * U, b + 68 * U); ctx.lineTo(a - 190 * U, b + 92 * U); ctx.moveTo(a - 190 * U + L, b + 68 * U); ctx.lineTo(a - 190 * U + L, b + 92 * U); ctx.stroke(); ctx.restore(); }
       tag(ctx, a, b + 135 * U, 'MORE THAN 8 METRES LONG', { kind: 'yellow', reveal: (t - 301.9) / 0.5, alpha: hA * env(t, 301.9, 305.0, 0.1, 0.4), U, size: 28 });
@@ -243,14 +262,14 @@ export function draw(K, t) {
       tag(ctx, W / 2, H * 0.14, 'AFTER 53 DAYS, THE CITY FALLS', { kind: 'yellow', reveal: (t - 334.3) / 0.7, alpha: hA * env(t, 334.3, 338.6, 0.1, 0.4), U, size: 34 });
       K.flag(im.Ottoman_Imperial_Map_Standard_Symbolic, cx, cy - 120 * U, 64, 335.8, 346.6);
       K.puff(cx, cy + 40 * U, 335.6, 420);
-      const [dx, dy] = HX(1330, 650);
+      const [dx, dy] = HX(K.portrait ? 1250 : 1330, K.portrait ? 560 : 650);
       diamond(ctx, im.Constantine_XI, dx, dy, 104 * U, { label: 'CONSTANTINE XI', alpha: hA * env(t, 337.6, 344.2, 0.25, 0.5), scale: popIn(t, 337.6), U });
       diamond(ctx, im.Constantine_XI, dx, dy, 104 * U, { label: 'CONSTANTINE XI', alpha: hA * env(t, 337.6, 344.2, 0.25, 0.5) * clamp((t - 339.6) / 0.6), grey: 1, U });
-      tag(ctx, dx, dy - 150 * U, 'LAST BYZANTINE EMPEROR', { kind: 'white', reveal: (t - 337.8) / 0.5, alpha: hA * env(t, 337.8, 341.2, 0.1, 0.4), U, size: 24 });
+      tag(ctx, K.portrait ? dx + 70 * U : dx, dy - 150 * U, 'LAST BYZANTINE EMPEROR', { kind: 'white', reveal: (t - 337.8) / 0.5, alpha: hA * env(t, 337.8, 341.2, 0.1, 0.4), U, size: 24, align: K.portrait ? 'right' : 'center' });
       badge(ctx, dx + 95 * U, dy - 95 * U, 32 * U, { alpha: hA * env(t, 342.0, 344.2, 0.2, 0.5), scale: popIn(t, 342.0), U });
       tag(ctx, dx, dy - 150 * U, 'NO ONE KNOWS HOW HE DIED', { kind: 'dark', reveal: (t - 342.2) / 0.5, alpha: hA * env(t, 342.2, 344.4, 0.1, 0.4), U, size: 24 });
-      const fl = im.Byzantine_Palaiologan_Inspired_Symbolic; if (fl) { const a = env(t, 344.2, 346.4, 0.2, 0.6) * hA, hh = 90 * U, w = hh * fl.width / fl.height; ctx.save(); ctx.globalAlpha = a; ctx.filter = `grayscale(${clamp((t - 344.6) / 0.6) * STYLE.grey})`; ctx.drawImage(fl, W * 0.74 - w / 2, H * 0.36 - hh / 2, w, hh); ctx.filter = 'none'; ctx.restore(); K.mark(im.Collapsed_Formation_Mark, W * 0.74, H * 0.36, 150, 344.7, 346.4); }
-      tag(ctx, W * 0.74, H * 0.47, 'THE BYZANTINE EMPIRE IS GONE', { kind: 'white', reveal: (t - 344.4) / 0.6, alpha: hA * env(t, 344.4, 346.6, 0.1, 0.4), U, size: 32 }); }
+      const fl = im.Byzantine_Palaiologan_Inspired_Symbolic; if (fl) { const a = env(t, 344.2, 346.4, 0.2, 0.6) * hA, hh = 90 * U, w = hh * fl.width / fl.height; ctx.save(); ctx.globalAlpha = a; ctx.filter = `grayscale(${clamp((t - 344.6) / 0.6) * STYLE.grey})`; ctx.drawImage(fl, K.VX(0.74) - w / 2, H * 0.36 - hh / 2, w, hh); ctx.filter = 'none'; ctx.restore(); K.mark(im.Collapsed_Formation_Mark, K.VX(0.74), H * 0.36, 150, 344.7, 346.4); }
+      tag(ctx, K.VX(0.74), H * 0.47, 'THE BYZANTINE EMPIRE IS GONE', { kind: 'white', reveal: (t - 344.4) / 0.6, alpha: hA * env(t, 344.4, 346.6, 0.1, 0.4), U, size: 32 }); }
     K.card(im.Mehmed_II, 'Mehmed II', 318.4, 336.4);
     ctx.restore();
   }
@@ -261,17 +280,17 @@ export function draw(K, t) {
   const fA = env(t, 287.3, 295.6, 0.5, 0.6);
   if (fA > 0) {
     K.dim(0.84 * fA);
-    const bx0 = W * 0.3, bw = W * 0.58, dA = fA * clamp((t - 292.2) / 0.3);
-    K.flag(im.Ottoman_Imperial_Map_Standard_Symbolic, W * 0.21, H * 0.16, 46, 287.6, 295.6, { pole: 0.4 });
+    const bx0 = K.VX(0.3), bw = K.vw * 0.58, dA = fA * clamp((t - 292.2) / 0.3);
+    K.flag(im.Ottoman_Imperial_Map_Standard_Symbolic, K.VX(0.21), H * 0.16, 46, 287.6, 295.6, { pole: 0.4 });
     bars(ctx, bx0, H * 0.13, bw, [{ label: 'OTTOMAN ARMY — MODERN ESTIMATE', value: 80000, text: '50,000 – 80,000', color: COL.ottoman }], (t - 289.6) / 1.0, fA, U, { max: 80000 });
     // the besiegers: Janissaries, frontier infantry and cavalry
-    K.A(im.Janissary, W * 0.44, H * 0.5, 150, 16, 288.0, 295.6, { gap: 0.95 });
-    K.A(im.Ottoman_Frontier_Footman, W * 0.68, H * 0.5, 140, 6, 288.4, 295.6, { gap: 0.8 });
-    K.A(im.Ottoman_Light_Cavalry, W * 0.84, H * 0.5, 130, 2, 288.8, 295.6, { gap: 0.8, flip: true });
+    K.A(im.Janissary, K.VX(0.44), H * 0.5, 150, 16, 288.0, 295.6, { gap: 0.95 });
+    K.A(im.Ottoman_Frontier_Footman, K.VX(0.68), H * 0.5, 140, 6, 288.4, 295.6, { gap: 0.8 });
+    K.A(im.Ottoman_Light_Cavalry, K.VX(0.84), H * 0.5, 130, 2, 288.8, 295.6, { gap: 0.8, flip: true });
     if (dA > 0) {
-      K.flag(im.Byzantine_Palaiologan_Inspired_Symbolic, W * 0.21, H * 0.63, 46, 292.2, 295.6, { pole: 0.4 });
+      K.flag(im.Byzantine_Palaiologan_Inspired_Symbolic, K.VX(0.21), H * 0.63, 46, 292.2, 295.6, { pole: 0.4 });
       bars(ctx, bx0, H * 0.6, bw, [{ label: 'DEFENDERS INSIDE THE CITY', value: 7000, text: '≈ 7,000', color: COL.byz }], (t - 292.4) / 0.8, dA, U, { max: 80000 });
-      K.A(im.Byzantine_Defender, W * 0.38, H * 0.94, 150, 5, 292.4, 295.6, { gap: 0.9 });
+      K.A(im.Byzantine_Defender, K.VX(0.38), H * 0.94, 150, 5, 292.4, 295.6, { gap: 0.9 });
     }
   }
 

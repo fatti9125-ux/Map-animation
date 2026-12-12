@@ -16,15 +16,18 @@ export const DURATION = 762;
 const PARTS = [P1, P2, P3, P4];
 const PLATES = ['01', '05', '06', '04', '07', '09', '02', '08', '03'];
 
-export async function create(canvas, W, H) {
+// opts (vertical shorts): U = element scale, zoom = camera zoom factor (span / zoom), dy = map shift in px
+export async function create(canvas, W, H, opts = {}) {
   const ctx = canvas.getContext('2d');
-  const U = H / 1080;
+  const U = opts.U ?? H / 1080;
   const meta = await (await fetch('../data/ottoman/ottoman.json')).json();
   const SUF = STYLE.suffix; // '' or '_teal' (setMapStyle before create)
   const names = new Set([...PLATES.map((k) => `plate_${k}${SUF}.jpg`), `plate_01_small${SUF}.jpg`, STYLE.map === 'sat' ? 'harbour_sat.jpg' : 'harbour.jpg']);
   PARTS.forEach((p) => p.IMG.forEach((n) => names.add(n)));
   const im = await loadImages('../data/ottoman/img', [...names]);
   const plates = PLATES.map((k) => ({ img: im[`plate_${k}${SUF}.jpg`], bb: meta.plates[k] }));
+  let under = null; // portrait shorts: a wide Blue Marble base under the plates (scripts/sat_plates.py ... base)
+  if (opts.zoom && STYLE.map === 'sat') { const b = await loadImages('../data/ottoman/img', ['plate_base_sat.jpg']); if (b['plate_base_sat.jpg']) under = { img: b['plate_base_sat.jpg'], bb: (await (await fetch('../data/ottoman/img/plate_base_sat.json')).json()).bb }; }
   const G = meta.geo, PIN = meta.pins;
   const LL = {
     sogut: PIN.Sogut, bursa: PIN.Bursa, nico: PIN['Nicomedia (Izmit)'], konst: PIN.Constantinople, gall: PIN.Gallipoli, edirne: PIN.Edirne,
@@ -68,8 +71,13 @@ export async function create(canvas, W, H) {
   };
 
   // ------------------------------------------------------------------ helpers shared by the parts
-  const K = { ctx, W, H, U, im, meta, G, LL, R, LAND, FINE, ALL, blob, v: null, t: 0 };
-  K.S = (ll, dy = 0) => { const [x, y] = K.v.p(ll[0], ll[1]); return [x, y + dy * U]; };
+  // portrait (shorts): the parts draw in a landscape-shaped frame (FW × FH) centred on the map; full-screen layers
+  // (map, cinematic backgrounds, dims, cards) still use the whole canvas. Landscape: the frame IS the canvas.
+  const FW = opts.zoom ? 1920 * U : W, FH = opts.zoom ? 1080 * U : H, FX = (W - FW) / 2, FY = (H - FH) / 2 + (opts.dy || 0);
+  const K = { ctx, W: FW, H: FH, U, im, meta, G, LL, R, LAND, FINE, ALL, blob, v: null, t: 0, fx: FX, fy: FY, hz: opts.hz || 1, vx0: -FX, vw: W, portrait: !!opts.zoom };
+  K.VX = (f) => K.vx0 + K.vw * f; // x at fraction f of the VISIBLE width (frame coords)
+  STYLE.frame = opts.zoom ? { x: FX, y: FY, W, H } : null;
+  K.S = (ll, dy = 0) => { const [x, y] = K.v.p(ll[0], ll[1]); return [x - FX, y - FY + dy * U]; };
   /** tag with typewriter timing derived from its length */
   K.T = (x, y, text, t0, t1, o = {}) => tag(ctx, x, y, text, { kind: o.kind || 'white', reveal: (K.t - t0) / (0.25 + text.length * 0.012), alpha: env(K.t, t0, t1, 0.1, 0.45), U, size: o.size || 30, align: o.align || 'center', flag: o.flag || null });
   K.P = (ll, text, t0, t1, o = {}) => { const [x, y] = K.S(ll, o.dy || 0); pin(ctx, x, y, text, { alpha: env(K.t, t0, t1, 0.3, 0.5), U, side: o.side || 'right', star: !!o.star, size: o.size || 26, flag: o.flag || null }); return [x, y]; };
@@ -80,7 +88,7 @@ export async function create(canvas, W, H) {
     if (o.greyAt) diamond(ctx, img, x, y, s * U, { label, alpha: a * clamp((K.t - o.greyAt) / 0.6), grey: 1, scale: sc, U });
   };
   K.I = (img, x, y, h, t0, t1, o = {}) => icon(ctx, img, x, y, h * U, { alpha: env(K.t, t0, t1, o.fi ?? 0.3, 0.5) * (o.alpha ?? 1), scale: o.pop === false ? 1 : popIn(K.t, t0), flip: !!o.flip, grey: o.greyAt && K.t > o.greyAt ? clamp((K.t - o.greyAt) / 0.5) * 0.85 : 0 });
-  K.card = (img, name, t0, t1, o = {}) => portraitCard(ctx, W, img, name, env(K.t, t0, t1, 0.4, 0.5), U, o);
+  K.card = (img, name, t0, t1, o = {}) => { ctx.save(); ctx.translate(-FX, -FY); portraitCard(ctx, W, img, name, env(K.t, t0, t1, 0.4, 0.5), U, opts.cardY ? { ...o, y: opts.cardY / U } : o); ctx.restore(); };
   K.R = (a, b, t0, t1, o = {}) => { const [ax, ay] = Array.isArray(a[0]) ? a : K.S(a), [bx, by] = K.S(b); const bend = (o.bend ?? 0.2), mx = (ax + bx) / 2 - (by - ay) * bend, my = (ay + by) / 2 + (bx - ax) * bend;
     route(ctx, [ax, ay], [mx, my], [bx, by], (K.t - t0) / (o.dur || 1.0), { color: o.color || '#ecd9a8', width: o.width || 6, dash: o.dash || [22, 16], alpha: env(K.t, t0, t1, 0.1, 0.5), U }); };
   K.puff = (x, y, t0, s = 260) => { const d = im.Siege_Dust_Puff, u = clamp((K.t - t0) / 1.6); if (!d || u <= 0 || u >= 1) return; ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI) * 0.85; const w = (s + s * 0.5 * u) * U; ctx.drawImage(d, x - w / 2, y - w * 0.6, w, w * 0.6); ctx.restore(); };
@@ -92,7 +100,7 @@ export async function create(canvas, W, H) {
   /** marching / standing army: n cutouts; o.march = 1 bobs the steps */
   K.A = (img, x, y, h, n, t0, t1, o = {}) => army(ctx, img, x, y, h * U, n, { alpha: env(K.t, t0, t1, o.fi ?? 0.3, 0.5) * (o.alpha ?? 1), scale: o.pop === false ? 1 : popIn(K.t, t0), flip: !!o.flip, grey: o.greyAt && K.t > o.greyAt ? clamp((K.t - o.greyAt) / 0.5) * 0.85 : 0, t: K.t, march: o.march || 0, gap: o.gap ?? 0.5, U });
   K.flash = (x, y, t0, s = 200) => { const f = im.Bombard_Muzzle_Flash, u = clamp((K.t - t0) / 0.5); if (!f || u <= 0 || u >= 1) return; ctx.save(); ctx.globalAlpha = 1 - u; ctx.globalCompositeOperation = 'lighter'; const w = s * U * (0.7 + 0.6 * u); ctx.drawImage(f, x - w / 2, y - w / 2 * f.height / f.width, w, w * f.height / f.width); ctx.restore(); };
-  K.dim = (a) => { if (a <= 0) return; if (a >= 0.6) BOX('cover', 0, 0, W, H, 1); ctx.fillStyle = STYLE.map !== 'atlas' ? `rgba(${STYLE.dimRGB},${a * STYLE.dimK})` : `rgba(6,12,14,${a})`; ctx.fillRect(0, 0, W, H); };
+  K.dim = (a) => { if (a <= 0) return; if (a >= 0.6) BOX('cover', 0, 0, W, H, 1); ctx.fillStyle = STYLE.map !== 'atlas' ? `rgba(${STYLE.dimRGB},${a * STYLE.dimK})` : `rgba(6,12,14,${a})`; ctx.fillRect(-FX, -FY, W, H); };
 
   // ------------------------------------------------------------------ camera, year plaque, sfx (concatenated from the parts)
   const cam = cameraPath([27.1, 35.0, 78.2], PARTS.flatMap((p) => p.moves), 0.009);
@@ -172,14 +180,17 @@ export async function create(canvas, W, H) {
 
   // ------------------------------------------------------------------ render
   function render(t) {
-    const v = new View(W, H, cam(t), shakeAt(t));
+    const c = cam(t), sh = shakeAt(t);
+    const v = new View(W, H, opts.zoom ? [c[0], c[1], c[2] / (opts.zoomAt ? opts.zoomAt(t) : opts.zoom)] : c, [sh[0], sh[1] + (opts.dy || 0)]);
     K.v = v; K.t = t;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.globalCompositeOperation = 'source-over';
-    drawPlates(ctx, v, plates);
+    drawPlates(ctx, v, plates, under);
     territories(t, v);
     vignette(ctx, W, H, 0.6);
     let cin = 0, dimmed = 0, nomap = 0;
+    ctx.save(); ctx.translate(FX, FY);
     PARTS.forEach((p) => { if (t < p.T0 - 1 || t > p.T1 + 1) return; const r = p.draw(K, t) || {}; cin = Math.max(cin, r.cin || 0); dimmed = Math.max(dimmed, r.dim || 0); nomap = Math.max(nomap, r.nomap || 0); });
+    ctx.restore(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     minimap(ctx, W, H, im[`plate_01_small${SUF}.jpg`], meta.plates['01'], v, clamp((24 - v.span) / 6) * (1 - cin) * (1 - dimmed) * (1 - nomap), U);
     const [pt, pa] = pillAt(t);
     yearPill(ctx, W, H, pt, pa * (1 - cin) * (1 - dimmed), U);

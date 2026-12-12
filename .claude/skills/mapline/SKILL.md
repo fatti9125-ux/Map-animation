@@ -165,7 +165,44 @@ tan-land 'teal' look were both rejected ("so many channels already use the black
   - `render.mjs --w 3840 --h 2160 --workers 4` takes ~3 h for 12:40.
   - Run it detached (`setsid nohup bash script.sh`, writing `ALLDONE exit=N` to a log), then run `make_audio.py`.
   - Verify ~−15 LUFS.
-  - Split with `ffmpeg -c copy -f segment -segment_times 254,508 -reset_timestamps 1 -movflags +faststart` into parts under ~370 MB for sending.
+  - Split with `ffmpeg -c copy -f segment -segment_times 127,254,381,508,635 -reset_timestamps 1 -movflags +faststart`
+    into 6 parts of ~2 min. Each file sent to the user must be under ~350 MB: a 4K 12:40 episode is ~1.6 GB,
+    so 3 parts were too big.
+
+### Shorts cut from an atlas episode (9:16, `engine/samples/ott/short.js`, e.g. `ottoman_short_1453.js`)
+
+- **Each short must be a complete story, never "to be continued":**
+  - Pick one self-contained arc from the episode VO (setup → build-up → payoff), e.g. "Mehmed II takes
+    Constantinople" or "Vienna 1529 → 1683 charge → the year of the peak is the start of the decline".
+  - End on a final-sounding sentence. Drop lines that point onward ("…and the Ottomans are only getting
+    started", "Before we go on…", section headings like "The Long Retreat").
+  - Drop lines that need earlier context, or add a short set-up line from elsewhere in the VO.
+  - 60–80 s.
+- **VO:**
+  1. `python3 scripts/transcribe.py data/<ep>/vo_full.wav data/<ep>/vo_full_words.json` (word timings).
+  2. `python3 scripts/splice_ranges.py data/<ep>/vo_full_words.json data/<ep>/vo_full.wav data/<ep>/short_X 263.2-275.0,279.2-307.1,… 1.4`
+     (episode-second ranges, snapped to whole words). It writes `short_X.wav` and `short_X.json`
+     (`pieces` = short time → episode time, plus word timings for the captions).
+- **Scene:** `makeShort({ name, title: [line1, line2], duration })`.
+  - It re-renders the episode's own scenes at the remapped times, with a 0.35 s dissolve at each splice and
+    the episode's SFX shifted to match.
+  - It adds a 2-line Cinzel hook title at the top (last line gold) and word-timed Roboto captions at 77.5 % height
+    (≤ 3 words per line, split evenly, never a lone word).
+- **Portrait layout** (`FULL.create(canvas, W, H, { U, zoom, dy, hz, cardY, zoomAt })`):
+  - The map fills the whole 9:16 frame.
+  - The parts draw inside a landscape-shaped frame (`K.W/K.H`) centred on the map.
+  - `K.VX(f)` places an element at a fraction of the *visible* width. Use it, not `W * f`, for screen-anchored
+    x positions, so they stay on screen in portrait.
+  - Cinematic backgrounds and dims cover the full canvas; portrait cards sit under the title (`cardY`).
+  - Close-up schematics (the Golden Horn harbour) extend up and down with a blurred mirror (`harbourTall`).
+  - `zoomAt(te)` pulls wide shots wider, e.g. the closing 1683 map so the whole empire fits.
+  - `python3 -I scripts/sat_plates.py … base` builds `plate_base_sat.jpg`, a wide Blue Marble plate drawn under the
+    pack plates, so tall frames never show plain sea past the plate edges.
+- **Check stills** at every splice and scene. Fix anything cut at the left or right edge (move it with
+  `K.portrait ? … : …`) and any territory slivers (`STYLE.grow`).
+- **Render and deliver:**
+  - `render.mjs --sample ottoman_short_X --w 1080 --h 1920 --workers 4`, then `make_audio.py`.
+  - Deliver 1080×1920.
 
 ## Map styles
 

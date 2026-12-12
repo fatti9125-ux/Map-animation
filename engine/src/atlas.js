@@ -75,8 +75,9 @@ export class View {
 }
 
 /** plates: [{img, bb:[w,s,e,n]}] coarse -> fine. The coarsest is always drawn; finer ones fade in when they cover the view and add detail. */
-export function drawPlates(ctx, v, plates) {
+export function drawPlates(ctx, v, plates, under = null) {
   ctx.fillStyle = COL.sea; ctx.fillRect(0, 0, v.W, v.H);
+  if (under && under.img) { const [w, s, e, n] = under.bb, [x0, y0] = v.p(w, n), [x1, y1] = v.p(e, s); ctx.drawImage(under.img, x0, y0, x1 - x0, y1 - y0); } // wide low-res base (tall 9:16 frames)
   const vb = v.bbox(), vw = vb[2] - vb[0], vh = vb[3] - vb[1];
   plates.forEach((pl, i) => {
     if (!pl.img) return;
@@ -158,7 +159,7 @@ export function fillUnion(ctx, v, layers, { color, alpha = 0.58, edge = 'rgba(25
   });
   // each fill is grown by a few px (stroke in the fill colour) so hairline gaps between neighbouring traces close;
   // the edge pass is widened by the same amount so only the outer border shows
-  const grow = 6 * U;
+  const grow = 6 * U * (STYLE.grow || 1);
   each(() => { o.strokeStyle = edge; o.lineWidth = lw * 2 * U + grow; o.lineJoin = 'round'; o.stroke(); });
   each(() => { o.fillStyle = color; o.fill('nonzero'); o.strokeStyle = color; o.lineWidth = grow; o.lineJoin = 'round'; o.stroke(); });
   if (hatch) { o.globalCompositeOperation = 'source-atop'; o.strokeStyle = typeof hatch === 'string' ? hatch : 'rgba(255,255,255,0.4)'; o.lineWidth = 3 * U; o.beginPath(); for (let x = -v.H; x < v.W + v.H; x += 16 * U) { o.moveTo(x, 0); o.lineTo(x + v.H, v.H); } o.stroke(); o.globalCompositeOperation = 'source-over'; }
@@ -421,8 +422,9 @@ export function minimap(ctx, W, H, small, bb, v, alpha, U) {
 }
 
 /** full-screen cinematic still: cover-fit, slow push, slight desaturation, vignette. */
-export function cinematic(ctx, W, H, img, t, t0, alpha, { push = 0.022, fx = 0.5, fy = 0.5 } = {}) {
+export function cinematic(ctx, W, H, img, t, t0, alpha, { push = 0.022, fx = 0.5, fy = 0.5, _full = 0 } = {}) {
   if (!img || alpha <= 0) return;
+  if (STYLE.frame && !_full) { ctx.save(); ctx.translate(-STYLE.frame.x, -STYLE.frame.y); cinematic(ctx, STYLE.frame.W, STYLE.frame.H, img, t, t0, alpha, { push, fx, fy, _full: 1 }); ctx.restore(); return; }
   if (alpha >= 0.6) BOX('cover', 0, 0, W, H, 1);
   const s = Math.max(W / img.width, H / img.height) * (1.02 + push * Math.max(0, t - t0));
   const w = img.width * s, h = img.height * s;
