@@ -21,7 +21,7 @@ export async function create(canvas, W, H) {
   const U = H / 1080;
   const meta = await (await fetch('../data/ottoman/ottoman.json')).json();
   const SUF = STYLE.suffix; // '' or '_teal' (setMapStyle before create)
-  const names = new Set([...PLATES.map((k) => `plate_${k}${SUF}.jpg`), `plate_01_small${SUF}.jpg`, 'harbour.jpg']);
+  const names = new Set([...PLATES.map((k) => `plate_${k}${SUF}.jpg`), `plate_01_small${SUF}.jpg`, STYLE.map === 'sat' ? 'harbour_sat.jpg' : 'harbour.jpg']);
   PARTS.forEach((p) => p.IMG.forEach((n) => names.add(n)));
   const im = await loadImages('../data/ottoman/img', [...names]);
   const plates = PLATES.map((k) => ({ img: im[`plate_${k}${SUF}.jpg`], bb: meta.plates[k] }));

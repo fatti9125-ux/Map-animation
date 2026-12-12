@@ -143,3 +143,26 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
+def harbour(src, dst, plate_sat, bb, lonlat):
+    """recolour a grey-land / dark-water schematic (e.g. the Golden Horn close-up) with the satellite plate's own
+    land & water colours around lonlat, keeping the schematic's relief shading."""
+    P = Image.open(plate_sat).convert('RGB'); px = P.width / (bb[2] - bb[0])
+    cx, cy = int((lonlat[0] - bb[0]) * px), int((bb[3] - lonlat[1]) * px)
+    patch = np.asarray(P.crop((cx - 400, cy - 400, cx + 400, cy + 400)), np.float32).reshape(-1, 3)
+    wat = patch[:, 2] > np.maximum(patch[:, 0], patch[:, 1]) + 12
+    land_c, sea_c = np.median(patch[~wat], 0), np.median(patch[wat], 0) if wat.any() else SHELF
+    im = Image.open(src).convert('L'); a = np.asarray(im, np.float32)
+    m = np.clip((a - 55) / 45, 0, 1)[..., None]
+    a_land = np.where(m[..., 0] > 0.5, a, np.median(a[m[..., 0] > 0.5]))  # water must not darken the relief baseline
+    rel = np.asarray(Image.fromarray(a_land.astype(np.uint8)).filter(ImageFilter.GaussianBlur(40)), np.float32)[..., None]
+    H_, W_ = a.shape
+    yy, xx = np.mgrid[0:H_, 0:W_].astype(np.float32) / max(H_, W_)
+    mix = (0.5 + 0.28 * np.sin(xx * 9.1 + np.sin(yy * 5.3) * 1.7) * np.cos(yy * 7.7 - xx * 2.1) + 0.12 * np.sin(xx * 31 + yy * 23))[..., None]
+    green, tan = land_c * np.array([1.05, 1.35, 1.2]) + 8, np.array([168, 146, 98], np.float32)  # forest & dry hills
+    land = (green * (1 - mix) + tan * mix) * np.clip(1 + (a_land[..., None] - rel) / 70, 0.6, 1.4)
+    far = np.asarray(Image.fromarray((m[..., 0] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(60)), np.float32)[..., None] / 255
+    sea = np.array([22, 84, 122], np.float32) * (1 - far) + np.array([56, 128, 150], np.float32) * far  # lighter near the shores
+    Image.fromarray(np.clip(sea * (1 - m) + land * m, 0, 255).astype(np.uint8)).save(dst, quality=92)
+    print('wrote', dst, land_c, sea_c, flush=True)

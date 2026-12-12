@@ -172,7 +172,7 @@ export function draw(K, t) {
     const HX = (x, y) => [(x - 800) * k + W / 2 + sx, (y - 450) * k + H / 2 + sy];
     if (hA >= 0.6) BOX('cover', 0, 0, W, H, 1);
     ctx.save(); ctx.globalAlpha = hA;
-    const hi = im['harbour.jpg']; if (hi) { const [x0, y0] = HX(0, 0); ctx.drawImage(hi, x0, y0, 1600 * k, 900 * k); }
+    const hi = im['harbour_sat.jpg'] || im['harbour.jpg']; if (hi) { const [x0, y0] = HX(0, 0); ctx.drawImage(hi, x0, y0, 1600 * k, 900 * k); }
     // the city: Byzantine purple, Ottoman red after 29 May
     const fall = ease((t - 335.7) / 1.4);
     ctx.beginPath(); CITYPOLY.forEach(([x, y], i) => { const [a, b] = HX(x, y); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.closePath();
