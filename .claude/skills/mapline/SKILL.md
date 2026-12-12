@@ -124,6 +124,49 @@ Read `docs/analysis/usa-independence-longform-16x9.md` first.
 - **Motion graphics:** use the catalogue there (fill wipe, neon pulse, flag fill, fireworks, timeline ruler, pins, badges, strike-through lists, highlighter, night + torch glow, parallax crowds).
 - **Audio:** a music bed + effect SFX.
 
+## Atlas long-form episodes (history, 10–20 min; `engine/src/atlas.js`, e.g. `engine/samples/ottoman_full.js`)
+
+**Default look for new episodes: the satellite atlas — `setMapStyle('sat')`** (the user's choice, matched to the
+"How Did America Become Independent" reference). The old grey-relief / near-black-sea look and the teal-sea /
+tan-land 'teal' look were both rejected ("so many channels already use the black and orange map").
+
+- **Map:** NASA Blue Marble shaded relief + bathymetry (public domain, no credit needed): deep-blue ocean
+  `~#032c46` with lighter shelves near the coasts, natural green/brown land, faint vignette.
+  - Build the plates with `python3 -I scripts/sat_plates.py <img_dir> <meta.json> [01 02 … small]`. It writes
+    `plate_XX_sat.jpg`. Colour comes from GIBS tiles (z7). The coastline and fine hill-shading come from the
+    episode's own 8K equirectangular plates, so it stays sharp when zoomed.
+  - Plate images live in the git-ignored `data/<episode>/`. Never commit them.
+  - In the sample, call `setMapStyle('sat')` before `create()` (see `ottoman_full_sat.js`). Load
+    `plate_XX${STYLE.suffix}.jpg` for every plate, including the minimap's small plate.
+- **Territories:** vivid, near-opaque flat colours (`STYLE.fill` 1.5×, cap 0.9) with a thin white border.
+  - Every power gets its own bright, distinct hue.
+  - Never use sandy/tan fills: they vanish into desert land. Bright example palette: `#f0b429 #2bb39a #3f8fe0 #f07a2a #8cc63f #e0569a`.
+- **Every element stays in full colour** (`STYLE.grey = 0`):
+  - No greyed portraits (no "no documents survive → grey founder").
+  - No greyed defeated armies, flags or icons.
+  - Focus dims are light navy (`STYLE.dimK` 0.62), so the map keeps its colour.
+  - Show defeat with motion: break, retreat, a stamp or an X mark.
+- **Flags:** every time the VO names or points at a country/power, show its small flag.
+  - Use `mapLabel`/`tag`/`pin` with `{flag}`, or a waving `flagEl` on a pole.
+  - Old powers use the pack's standards. Modern ones use `flagImg('hu'|'at'|'ru'|'de1914'|'fr'|'sy'|'eg'|'gr'|'uk')`.
+  - Seas and peninsulas get no flag.
+- **Armies:** when the VO says "marches with a massive army" or gives a troop number, show soldiers.
+  - Use `army(img, x, y, h, n, {march, flip})` cutouts under their flag; a marching bob along the route.
+  - Show both sides at every battle.
+  - For "50–80k vs 7,000", show a big crowd beside the big bar and a small group beside the small one.
+- **Use each pack element for its own job:** the right troop type per power, the capital star moving with the
+  capital, galley wakes and naval arrows for sea battles, era-appropriate cavalry/infantry.
+- **No overlaps:** text must never overlap text, and elements must not overlap elements.
+  - Run `node scripts/audit_layout.mjs . <sample> 0 <dur> 0.25 > report` (it uses the `BOX` hook in atlas.js; ~8 min for 12 min of video).
+  - Fix every TEXT/TEXT and TEXT/EL hit. Only intended contacts may remain: ships clashing, a cannonball hitting a wall, a splash under a ship.
+- **No act/part headings on screen** (the VO speaks them), and no channel branding.
+- Fonts: Cinzel (titles/labels) + Oswald (tags/pins), ivory + Iznik turquoise accents.
+- **4K delivery:**
+  - `render.mjs --w 3840 --h 2160 --workers 4` takes ~3 h for 12:40.
+  - Run it detached (`setsid nohup bash script.sh`, writing `ALLDONE exit=N` to a log), then run `make_audio.py`.
+  - Verify ~−15 LUFS.
+  - Split with `ffmpeg -c copy -f segment -segment_times 254,508 -reset_timestamps 1 -movflags +faststart` into parts under ~370 MB for sending.
+
 ## Map styles
 
 - **Satellite (present / facts).**
