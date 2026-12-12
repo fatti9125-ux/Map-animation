@@ -17,6 +17,14 @@ export const COL = {
   white: '#f4ead5', ivory: '#f4ead5', ottoman: '#c8473c', byz: '#7a5aa0', beylik: '#c9b48a', yellow: '#36c2b4',
   teal: '#36c2b4', tealDeep: '#1d7f78', mint: '#a6efe5',
 };
+/** map look: 'atlas' (grey relief, near-black sea — the default) or 'teal' (muted teal sea, sandy print-textured land,
+ *  near-opaque territory colours; plates come from the *_teal.jpg variants). */
+export const STYLE = { map: 'atlas', fill: 1, vig: 1, suffix: '', dimRGB: '8,11,14', dimK: 1 };
+export function setMapStyle(name) {
+  if (name === 'teal') Object.assign(STYLE, { map: 'teal', fill: 1.45, vig: 0.55, suffix: '_teal', dimRGB: '14,40,46', dimK: 0.82 }), (COL.sea = '#58808a');
+  return STYLE;
+}
+const fillA = (a) => (STYLE.fill === 1 ? a : Math.min(0.9, a * STYLE.fill));
 /** layout audit hook (debug only): when globalThis.__BOX is an array, visible items push [kind, x0, y0, x1, y1, name].
  *  kind: 'text' | 'el' | 'cover' (a full-frame dim / still that hides what was drawn before it). */
 export function BOX(kind, x0, y0, x1, y1, a, name = '') {
@@ -104,6 +112,7 @@ export function geoPath(ctx, v, polys) {
 /** territory fill: translucent flat colour + thin white border. reveal: {lon, lat, u} radial flood from a seed (u 0..1). */
 export function fillGeo(ctx, v, polys, { color, alpha = 0.55, edge = 'rgba(255,255,255,0.85)', lw = 2, reveal = null, hatch = false, glow = 0, clip = null } = {}, U = 1) {
   if (!polys || alpha <= 0) return;
+  alpha = fillA(alpha);
   ctx.save();
   if (clip) { geoPath(ctx, v, clip); ctx.clip('nonzero'); } // e.g. land mask: hand-drawn regions get crisp coasts
   if (reveal && reveal.u < 1) {
@@ -131,6 +140,7 @@ let _off = null;
 export function fillUnion(ctx, v, layers, { color, alpha = 0.58, edge = 'rgba(255,255,255,0.9)', lw = 2, clip = null, glow = 0, hatch = false } = {}, U = 1) {
   const live = layers.filter((l) => l && l.polys && (l.alpha ?? 1) > 0 && !(l.reveal && l.reveal.u <= 0));
   if (!live.length || alpha <= 0) return;
+  alpha = fillA(alpha);
   if (!_off || _off.width !== v.W || _off.height !== v.H) { _off = document.createElement('canvas'); _off.width = v.W; _off.height = v.H; }
   const o = _off.getContext('2d');
   o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, v.W, v.H);
@@ -158,10 +168,10 @@ export function fillUnion(ctx, v, layers, { color, alpha = 0.58, edge = 'rgba(25
 
 export function vignette(ctx, W, H, a = 0.55) {
   const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 1.05);
-  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a * STYLE.vig})`);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 }
-export function dim(ctx, W, H, a) { if (a <= 0) return; if (a >= 0.6) BOX('cover', 0, 0, W, H, 1); ctx.fillStyle = `rgba(8,11,14,${a})`; ctx.fillRect(0, 0, W, H); }
+export function dim(ctx, W, H, a) { if (a <= 0) return; if (a >= 0.6) BOX('cover', 0, 0, W, H, 1); ctx.fillStyle = `rgba(${STYLE.dimRGB},${a * STYLE.dimK})`; ctx.fillRect(0, 0, W, H); }
 
 // ---------------------------------------------------------------- text
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
