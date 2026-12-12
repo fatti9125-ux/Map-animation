@@ -1,5 +1,5 @@
 // Part 1 (0:00–3:06): 1683 hook → c.1299 frontier → Osman → Nicomedia → Bursa → Gallipoli → Edirne → Constantinople surrounded.
-import { clamp, lerp, ease, env, popIn, COL, dim, mapLabel, tag, diamond, portraitCard, icon, ring, pulse, dotRings, badge, route, pin, cinematic, vsCard, fillGeo, sprite } from '../../src/atlas.js';
+import { clamp, lerp, ease, env, popIn, COL, dim, mapLabel, tag, diamond, portraitCard, icon, ring, pulse, dotRings, badge, route, pin, cinematic, vsCard, fillGeo, sprite, STYLE } from '../../src/atlas.js';
 
 export const T0 = 0, T1 = 191;
 export const IMG = ['bg_Sogut_Frontier_1299.jpg', 'bg_Gallipoli_1354_Quayside.jpg',
@@ -75,6 +75,8 @@ export function draw(K, t) {
       pulse(ctx, x, y, 90 * U, t, 53.0, { U }); }
     // beyliks
     const bey = meta.beyliks;
+    // satellite look: each principality gets its own bright colour (the pack's muted tans vanish on sandy land)
+    const VIVID = ['#f0b429', '#2bb39a', '#3f8fe0', '#f07a2a', '#8cc63f', '#e0569a', '#18a7c9', '#c9d43c'];
     bey.forEach(([name, ll, col], i) => {
       const t0 = 59.5 + i * 0.22, a = env(t, t0, 112.8, 0.25, 0.8) * (t > 88.1 ? lerp(1, 0.35, clamp((t - 88.1) / 0.6)) : 1) * clamp((v.span - 7.2) / 1.5);
       if (a <= 0) return;
@@ -83,7 +85,7 @@ export function draw(K, t) {
       const inCard = x > W - 420 * U && y < 400 * U, inTags = x > W * 0.6 && y < H * 0.33, edge = x < 380 * U && y > H - 280 * U || x < 150 * U || x > W - 150 * U || y < 60 * U || y > H - 60 * U;
       if (edge) return;
       const hide = Math.max(inCard ? env(t, 79.2, 96.6, 0.4, 0.5) : 0, inTags ? env(t, 63.9, 72.0, 0.1, 0.5) : 0);
-      fillGeo(ctx, v, blob(ll[0], ll[1], 0.3, i * 1.7), { color: col, alpha: 0.5 * a * (1 - 0.75 * hide), edge: 'rgba(255,255,255,0.6)', lw: 1.5 }, U);
+      fillGeo(ctx, v, blob(ll[0], ll[1], 0.3, i * 1.7), { color: STYLE.map === 'sat' ? VIVID[i % VIVID.length] : col, alpha: 0.5 * a * (1 - 0.75 * hide), edge: 'rgba(255,255,255,0.6)', lw: 1.5 }, U);
       mapLabel(ctx, name.toUpperCase(), x, y, { size: v.span < 8 ? 22 : 19, alpha: a * (1 - hide), U, spacing: 0.12 });
     });
     tag(ctx, W * 0.78, H * 0.17, 'BEY = CHIEF', { kind: 'white', reveal: (t - 63.9) / 0.35, alpha: env(t, 63.9, 72.0, 0.1, 0.5), U, size: 32 });
