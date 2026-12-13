@@ -68,7 +68,7 @@ export function draw(K, t) {
   // the tanks
   const ta = env(t, 245.2, 251.8, 0.5, 0.5); K.dim(0.8 * ta); dim = Math.max(dim, ta);
   if (ta > 0) {
-    K.flag(F.de, W * 0.27, H * 0.2, 46, 245.4, 251.8); K.flag(F.su, W * 0.73, H * 0.2, 46, 249.5, 251.8);
+    K.flag(F.deMarker, W * 0.27, H * 0.2, 46, 245.4, 251.8); K.flag(F.su, W * 0.73, H * 0.2, 46, 249.5, 251.8);
     K.form(im.German_Tiger_I, W * 0.27, H * 0.66, 78, 2, 3, 245.6, 251.8);
     K.G(im.g_Kursk_German_Tanks, W * 0.27, H * 0.82, 440, 248.2, 251.8, { name: 'de tanks' });
     K.form(im.Soviet_T34, W * 0.73, H * 0.66, 74, 3, 4, 249.6, 251.8, { flip: true });

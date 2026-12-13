@@ -147,15 +147,18 @@ export function packCard(c, card, x, y, w, { a = 1, U = 1, scale = 1, reveal = 1
   c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = 18 * U; c.shadowOffsetY = 5 * U;
   rr(c, -W / 2, -H / 2, W, H, Math.min(22 * k, H * 0.2)); c.fillStyle = 'rgba(16,24,28,0.96)'; c.fill(); c.shadowColor = 'transparent';
   c.strokeStyle = RC.gold; c.lineWidth = Math.max(2 * U, 3.5 * k); c.stroke();
+  const numbered = card.texts.some((t) => t.anchor === 'middle' && t.x < card.w * 0.25);
   const left = card.bar ? 52 * k : 26 * k;
-  if (card.bar) { c.fillStyle = '#e0bd83'; rr(c, -W / 2 + 22 * k, -H / 2 + H * 0.2, 8 * k, H * 0.6, 4 * k); c.fill(); }
+  if (card.bar && !numbered) { c.fillStyle = '#e0bd83'; rr(c, -W / 2 + 22 * k, -H / 2 + H * 0.2, 8 * k, H * 0.6, 4 * k); c.fill(); }
   c.textBaseline = 'alphabetic';
   card.texts.forEach((t) => {
     const big = t.size >= 60 || card.texts.length === 1;
     let px = t.size * k * (big ? 0.92 : 0.95); c.font = FONT(big ? 900 : 800, px, false);
     const room = t.anchor === 'middle' ? W - left - 26 * k : W - (t.x * k - 0) - 26 * k;
     let tw = c.measureText(t.text).width; if (tw > room) { px *= room / tw; c.font = FONT(big ? 900 : 800, px, false); tw = c.measureText(t.text).width; }
-    let tx = t.x * k - W / 2; if (t.anchor === 'middle') tx = (-W / 2 + left + W / 2 - 26 * k) / 2; if (t.x * k < left) tx = -W / 2 + left;
+    const num = t.anchor === 'middle' && t.x < card.w * 0.25;
+    let tx = t.x * k - W / 2; if (t.anchor === 'middle' && !num) tx = (-W / 2 + left + W / 2 - 26 * k) / 2; if (t.x * k < left && !num) tx = -W / 2 + left;
+    if (num) { c.save(); c.beginPath(); c.arc(tx, (t.y - t.size * 0.36) * k - H / 2, t.size * 0.95 * k, 0, Math.PI * 2); c.strokeStyle = RC.gold; c.lineWidth = Math.max(1.5 * U, 3 * k); c.stroke(); c.restore(); }
     c.textAlign = t.anchor === 'middle' ? 'center' : 'left';
     c.fillStyle = t.fill.toLowerCase() === '#f0e7d7' ? '#fbf3e4' : t.fill;
     c.save(); c.beginPath(); c.rect(-W / 2, -H / 2, W * clamp(reveal * 1.3), H); c.clip(); c.fillText(t.text, tx, t.y * k - H / 2); c.restore();

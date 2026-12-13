@@ -111,7 +111,6 @@ export function draw(K, t) {
       globe(K, n, cx, cy, 255 * U, a, clamp((t - t0 - 0.2) / 1.3), popIn(t, t0));
       K.G(card, cx, H * 0.84, 540, t0 + 0.3, 352.2, { name: 'share ' + n });
     });
-    { const u = clamp((t - 348.6) / 3.4); I(im.Merchant_Cargo_Ship, W * (0.72 + 0.2 * u), H * 0.71, 90, 348.6, 352.2, { k: 1 }); }
   }
 
   // ---------------- trucks
@@ -134,8 +133,7 @@ export function draw(K, t) {
   if (t > 361.6 && t < 366.2) {
     K.Q([33.6, 52.6], [28.2, 51.4], 362.1, 366.0, { dur: 1.2, width: 12, bend: 0.12 });
     { const u = clamp((t - 362.4) / 3.0), [x, y] = S([lerp(33.0, 29.0, u), lerp(52.4, 51.55, u)]); I(im.Studebaker_US6, x, y + 10 * U, 70, 362.4, 366.0, { flip: true });
-      K.G(im.g_Supply_Infantry_Unit, x + 60 * U, y + 70 * U, 60, 362.8, 366.0, { nobox: 1 }); K.G(im.g_Supply_Armour_Unit, x + 130 * U, y + 70 * U, 60, 363.0, 366.0, { nobox: 1 }); }
-    K.G(im.g_Supply_Arrow, ...S([31.2, 50.3]), 220, 362.6, 366.0, { kind: 'el', name: 'supply arrow' });
+      K.G(im.g_Supply_Infantry_Unit, x + 40 * U, y + 80 * U, 96, 362.8, 366.0, { nobox: 1 }); K.G(im.g_Supply_Armour_Unit, x + 150 * U, y + 80 * U, 96, 363.0, 366.0, { nobox: 1 }); }
     T(W / 2, H * 0.86, 'TRUCKS KEEP AN ARMY MOVING AFTER IT BREAKS THROUGH', 362.4, 366.0, { kind: 'yellow', size: 30 });
   }
 

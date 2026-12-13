@@ -16,12 +16,12 @@ export const IMG = ['g_1945_04_16', 'g_Seelow', 'g_Berlin', 'g_Berlin_Soviet_Sol
 export const moves = [
   { t0: 473.4, t1: 475.6, to: [13.95, 52.42, 3.3] },
   { t0: 500.4, t1: 502.4, to: [13.45, 52.48, 2.4] },
-  { t0: 504.6, t1: 506.6, to: [13.1, 52.0, 3.3] },
+  { t0: 504.6, t1: 506.6, to: [13.0, 51.8, 3.0] },
   { t0: 510.2, t1: 512.0, to: [11.5, 51.6, 14] },
   { t0: 515.8, t1: 518.0, to: [13.37, 52.515, 0.5] },
   { t0: 526.0, t1: 528.0, to: [13.6, 52.48, 3.0] },
-  { t0: 540.8, t1: 543.6, to: [26.0, 53.6, 34] },
-  { t0: 579.4, t1: 582.4, to: [31.0, 52.0, 40] },
+  { t0: 540.8, t1: 543.6, to: [25.5, 53.5, 40] },
+  { t0: 579.4, t1: 582.4, to: [27.0, 53.0, 40] },
 ];
 export const shakes = [[476.6, 478.0, 5], [484.2, 485.8, 4]];
 export const pills = [[474.3, 'APRIL 1945'], [541.0, null]];
@@ -52,9 +52,9 @@ export function draw(K, t) {
   const fa = env(t, 478.0, 486.6, 0.4, 0.5); K.dim(0.86 * fa); dim = Math.max(dim, fa);
   if (fa > 0) {
     K.flag(F.su, W / 2, H * 0.1, 52, 478.2, 486.6);
-    K.form(im.Soviet_Infantry, W * 0.18, H * 0.6, 70, 3, 5, 479.1, 486.6, { flip: true, march: 1 });
+    K.form(im.Soviet_Infantry, W * 0.18, H * 0.62, 100, 3, 5, 479.1, 486.6, { flip: true, march: 1 });
     K.G(im.g_Berlin_Soviet_Soldiers, W * 0.18, H * 0.8, 520, 479.6, 486.6, { name: 'soldiers' });
-    K.form(im.Soviet_IS2, W * 0.5, H * 0.6, 50, 3, 4, 481.4, 486.6, { flip: true });
+    K.form(im.Soviet_IS2, W * 0.5, H * 0.62, 66, 3, 4, 481.4, 486.6, { flip: true });
     K.G(im.g_Berlin_Soviet_Tanks, W * 0.5, H * 0.8, 520, 481.8, 486.6, { name: 'tanks' });
     I(im.Katyusha_Truck, W * 0.76, H * 0.5, 110, 483.7, 486.6, { k: 1, flip: true }); I(im.Soviet_Field_Gun, W * 0.89, H * 0.5, 100, 483.9, 486.6, { k: 1, flip: true });
     I(im.x_Soviet_Mortar_Map_Token, W * 0.82, H * 0.66, 120, 484.1, 486.6, { k: 1 });
@@ -65,7 +65,7 @@ export function draw(K, t) {
   if (da > 0) {
     K.flag(F.de, W / 2, H * 0.08, 50, 486.6, 500.6);
     K.G(im.g_Berlin_Defenders, W * 0.17, H * 0.2, 500, 488.7, 500.6, { name: 'defenders' });
-    K.A(im.German_Infantry, W * 0.17, H * 0.62, 170, 4, 488.9, 500.6, { k: 1 });
+    K.A(im.German_Infantry, W * 0.17, H * 0.66, 230, 4, 488.9, 500.6, { k: 1 });
     I(im.x_Berlin_Police_Constable, W * 0.4, H * 0.68, 320, 492.1, 500.6, { k: 1 });
     K.G(im.x_Berlin_Police_Label, W * 0.4, H * 0.76, 270, 492.3, 500.6, { name: 'police' });
     I(im.Late_War_Youth_Auxiliary, W * 0.6, H * 0.68, 300, 493.3, 500.6, { k: 1 });
@@ -73,7 +73,7 @@ export function draw(K, t) {
     I(im.Volkssturm_Conscript, W * 0.82, H * 0.68, 320, 496.4, 500.6, { k: 1 });
     K.G(im.g_Volkssturm, W * 0.82, H * 0.76, 230, 496.6, 500.6, { name: 'volkssturm' });
     K.G(im.g_Berlin_Volkssturm, W * 0.71, H * 0.2, 500, 495.6, 500.6, { name: 'volkssturm 40k' });
-    I(im.Barricade_and_Hedgehogs, W * 0.5, H * 0.99, 150, 498.3, 500.6, { k: 1 });
+    I(im.Barricade_and_Hedgehogs, W * 0.17, H * 0.93, 150, 498.3, 500.6, { k: 1 });
     T(W * 0.5, H * 0.88, 'A LAST-DITCH MILITIA', 497.9, 500.6, { kind: 'yellow', size: 26 });
   }
   // 25 April: Berlin surrounded
@@ -89,9 +89,9 @@ export function draw(K, t) {
   if (t > 504.4 && t < 512.4) {
     K.river('14:Elbe', env(t, 505.0, 512.2, 0.4, 0.8) * 0.8);
     K.RT('14_Americans_Torgau', 506.2, 512.2, { dur: 1.2, width: 11 }); K.RT('14_Soviets_Torgau', 506.4, 512.2, { dur: 1.2, width: 11 });
-    const [tx, ty] = P(PIN.Torgau, 'Torgau', 506.0, 512.2, { side: 'below' });
-    K.G(im.g_Elbe, ...S([12.35, 51.25]), 150, 507.0, 512.2, { name: 'elbe' });
-    I(im.Torgau_Handshake, tx, ty - 34 * U, 220, 507.7, 512.2, { k: 1 });
+    const [tx, ty] = P(PIN.Torgau, 'Torgau', 506.0, 510.4, { side: 'right' });
+    K.G(im.g_Elbe, ...S([12.2, 51.95]), 150, 507.0, 510.4, { name: 'elbe' });
+    I(im.Torgau_Handshake, tx, ty - 34 * U, 220, 507.7, 510.4, { k: 1 });
     { const [x, y] = S([11.85, 51.75]); I(im.American_GI, x, y, 110, 506.4, 510.4, { k: 1 }); K.flag(F.us, x, y - 150 * U, 34, 506.5, 510.4); }
     { const [x, y] = S([14.05, 51.8]); I(im.Soviet_Infantry, x, y, 110, 506.6, 510.4, { k: 1, flip: true }); K.flag(F.su, x, y - 150 * U, 34, 506.7, 510.4); }
     K.G(im.g_Torgau, W / 2, H * 0.12, 560, 508.6, 510.6, { name: 'torgau' });
@@ -102,9 +102,9 @@ export function draw(K, t) {
     { const [x0, y0] = S([6.2, 51.6]), [x1, y1] = S([16.8, 51.6]); const u = clamp((t - 510.6) / 0.8); if (u > 0) { ctx.save(); ctx.globalAlpha = env(t, 510.6, 516.0, 0.1, 0.4); ctx.setLineDash([18 * U, 12 * U]);
       ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 6 * U; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(lerp(x0, x1, u), lerp(y0, y1, u)); ctx.stroke(); ctx.restore(); } }
     K.G(im.g_Western_Allies_Encirclement, ...S([7.8, 51.45]), 190, 511.4, 516.0, { kind: 'el', name: 'ruhr', alpha: 0.9 });
-    { const [x, y] = S([7.8, 50.6]); T(x, y + 40 * U, 'RUHR POCKET', 511.6, 516.0, { size: 20 }); }
-    T(W / 2, H * 0.12, 'GERMANY IS CUT IN TWO', 510.5, 516.0, { kind: 'yellow', size: 34, flag: F.de });
-    P(PIN.Torgau, 'Torgau', 510.0, 516.0, { side: 'right' });
+    { const [x, y] = S([7.8, 51.45]); T(x, y + 80 * U, 'RUHR POCKET', 511.6, 516.0, { size: 20 }); }
+    T(W / 2, H * 0.12, 'GERMANY IS CUT IN TWO', 510.5, 512.3, { kind: 'yellow', size: 34, flag: F.de });
+    P(PIN.Torgau, 'Torgau', 510.4, 516.0, { side: 'right' });
   }
   // 30 April: the bunker
   const ba = env(t, 512.0, 516.6, 0.4, 0.5); K.dim(0.88 * ba); dim = Math.max(dim, ba);
@@ -119,16 +119,17 @@ export function draw(K, t) {
     K.RT('15_Central_Berlin_Story_Cue', 517.6, 520.2, { dur: 1.2, width: 12 });
     const [rx, ry] = P(PIN.Reichstag, '', 517.0, 520.2, { star: true });
     K.G(im.g_Reichstag, rx + 40 * U, ry + 90 * U, 240, 517.4, 520.2, { name: 'reichstag' });
-    I(im.Reichstag_with_Red_Banner, rx, ry - 30 * U, 190, 518.9, 520.2, { k: 1 });
+    I(im.Reichstag_with_Red_Banner, rx, ry - 30 * U, 190, 517.6, 520.2, { k: 1 });
+    I(im.x_Separate_Reichstag_Flag_And_Pole, rx - 150 * U, ry - 20 * U, 120, 518.9, 520.2, { k: 1 });
     T(W / 2, H * 0.12, 'THAT EVENING: SOVIET SOLDIERS BREAK IN', 517.6, 520.2, { size: 30, flag: F.su });
   }
   { const a = K.full(im['bg_Berlin_Reichstag_1945.jpg'], 519.8, 526.4, { fi: 0.5, fo: 0.5, push: 0.02, fy: 0.4 }); cin = Math.max(cin, a);
     if (a > 0) {
-      // the famous photo, re-staged: the soldiers on the roof, the separate flag raised on its pole
+      // the banner goes up on its pole in the soldiers' hands
+      { const u = ease(clamp((t - 520.8) / 1.4)), img = im.g_Reichstag_Red_Banner; if (img) { const h = 330 * U, w = h * img.width / img.height;
+        ctx.save(); ctx.globalAlpha = a * clamp((t - 520.6) / 0.3); ctx.translate(W * 0.3 - 112 * U, H * 0.98 - 560 * U); ctx.rotate(lerp(-0.45, 0.04, u));
+        ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 16 * U; ctx.drawImage(img, -w * 0.012, -h, w, h); ctx.restore(); } }
       I(im.x_Reichstag_Flag_Raising_Soldiers, W * 0.3, H * 0.98, 640, 520.2, 526.4, { k: 1, pop: false });
-      { const u = ease(clamp((t - 521.2) / 1.2)), img = im.x_Separate_Reichstag_Flag_And_Pole; if (img) { const h = 520 * U, w = h * img.width / img.height;
-        ctx.save(); ctx.globalAlpha = a * clamp((t - 521.0) / 0.3); ctx.translate(W * 0.58, H * 0.9); ctx.rotate(lerp(-0.5, 0.06, u)); ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 16 * U; ctx.drawImage(img, -w * 0.2, -h, w, h); ctx.restore(); } }
-      K.G(im.g_Reichstag_Red_Banner, W * 0.74, H * 0.12, 560, 520.4, 526.4, { name: 'red banner' });
       T(W * 0.72, H * 0.8, 'THE FAMOUS PHOTO WAS STAGED LATER', 522.6, 526.4, { kind: 'yellow', size: 28 });
       T(W * 0.72, H * 0.88, 'AFTER THE BUILDING WAS TAKEN', 523.6, 526.4, { kind: 'dark', size: 26 }); } }
 
@@ -168,10 +169,9 @@ export function draw(K, t) {
   // answers 01–03
   const r1 = env(t, 544.8, 568.0, 0.45, 0.5); K.dim(0.86 * r1); dim = Math.max(dim, r1);
   if (r1 > 0) {
-    K.G(im.g_Question_01, W / 2, H * 0.13, 620, 544.9, 568.0, { name: 'q1' });
+    K.G(im.g_Question_01, W / 2, H * 0.13, 620, 544.9, 568.0, { name: 'q1' }); K.coin(W * 0.27, H * 0.13, 46, 544.9, 568.0);
     [[im.g_Answer_01_Moscow, 545.1, [im.Kremlin_Spasskaya_Tower]], [im.g_Answer_02_Stalingrad_Kursk, 553.7, [im.German_Tiger_I, im.Soviet_T34]], [im.g_Answer_03_Industry, 560.6, [im.Soviet_Factory, im.Studebaker_US6]]].forEach(([card, t0, imgs], i) => {
       const y = H * (0.38 + i * 0.22);
-      K.coin(W * 0.12, y, 46, t0, 568.0, { text: String(i + 1) });
       K.G(card, W * 0.48, y, 760, t0 + 0.1, 568.0, { name: 'answer ' + i });
       K.item(W * 0.84, y, 120, imgs, t0 + 0.4, 568.0); });
     T(W / 2, H * 0.97 - 20 * U, 'AFTER KURSK, GERMANY COULD ONLY DEFEND', 557.9, 560.4, { kind: 'dark', size: 24 });
@@ -179,12 +179,12 @@ export function draw(K, t) {
   // why couldn't Germany stop it? answers 04–05
   const r2 = env(t, 567.8, 578.6, 0.4, 0.5); K.dim(0.86 * r2); dim = Math.max(dim, r2);
   if (r2 > 0) {
-    K.G(im.g_Question_02, W / 2, H * 0.14, 620, 568.1, 578.6, { name: 'q2' });
-    K.coin(W * 0.12, H * 0.44, 46, 569.6, 578.6, { text: '4' }); K.G(im.g_Answer_04_Two_Fronts, W * 0.48, H * 0.44, 760, 569.7, 578.6, { name: 'a4' });
-    { const a = env(t, 570.0, 578.6, 0.3, 0.5); if (a > 0) { [[im.g_Western_Allies_Arrow, W * 0.8, 1], [im.g_Soviet_Arrow, W * 0.9, -1]].forEach(([img, x, sx]) => { const w = 110 * U, h = w * img.height / img.width;
+    K.G(im.g_Question_02, W / 2, H * 0.14, 620, 568.1, 578.6, { name: 'q2' }); K.coin(W * 0.27, H * 0.14, 46, 568.1, 578.6);
+K.G(im.g_Answer_04_Two_Fronts, W * 0.48, H * 0.44, 760, 569.7, 578.6, { name: 'a4' });
+    { const a = env(t, 570.0, 578.6, 0.3, 0.5); if (a > 0) { [[im.g_Western_Allies_Arrow, W * 0.78, 1], [im.g_Soviet_Arrow, W * 0.92, -1]].forEach(([img, x, sx]) => { const w = 150 * U, h = w * img.height / img.width;
       ctx.save(); ctx.globalAlpha = a; ctx.translate(x, H * 0.44); ctx.scale(sx, 1); ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore(); }); } }
     K.flag(F.de, W * 0.85, H * 0.34, 34, 570.2, 578.6);
-    K.coin(W * 0.12, H * 0.7, 46, 573.8, 578.6, { text: '5' }); K.G(im.g_Answer_05_Surprise, W * 0.48, H * 0.7, 760, 573.9, 578.6, { name: 'a5' });
+K.G(im.g_Answer_05_Surprise, W * 0.48, H * 0.7, 760, 573.9, 578.6, { name: 'a5' });
     K.D('rokossovsky', W * 0.85, H * 0.7, 574.4, 578.6, { s: 62 });
   }
   // what did it cost?
@@ -196,8 +196,6 @@ export function draw(K, t) {
     // the road from Moscow to Berlin
     P(PIN.Moscow, 'Moscow', 588.4, 597, { star: true, side: 'right', flag: F.su });
     P(PIN.Berlin, 'Berlin', 588.6, 597, { star: true, side: 'left', flag: F.de });
-    P(PIN.Stalingrad, 'Stalingrad', 588.9, 597, { side: 'below' });
-    K.RT('01_Volga_to_Berlin_Story_Cue', 589.0, 597, { dur: 1.6, width: 10, color: '#ff4b3e' });
     K.Q(PIN.Moscow, PIN.Berlin, 588.6, 597, { dur: 1.8, width: 12, bend: -0.12 });
     K.big('THE DEADLIEST ROAD IN HUMAN HISTORY', H * 0.16, 591.8, 597, { size: 60 });
   }

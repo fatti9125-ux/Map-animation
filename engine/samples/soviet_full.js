@@ -190,7 +190,12 @@ export async function create(canvas, W, H) {
   const K = { ctx, W, H, U, im, meta, cards, extra, PIN, v: null, t: 0, AXIS, SOV, ALLY, R };
   K.VX = (f) => W * f;
   K.S = (ll, dy = 0) => { const [x, y] = K.v.p(ll[0], ll[1]); return [x, y + dy * U]; };
-  K.F = { su: im.g_USSR_Wartime_Flag_Illustrative, de: im.g_German_Army_Neutral_Map_Marker, ro: im.g_Romania_Tricolour, hu: im.g_Hungary_Tricolour,
+  // German forces: a field-grey flag with the Wehrmacht's Balkenkreuz marking (the pack's grey 'GERMANY' box is unreadable when small)
+  const deFlag = (() => { const c = document.createElement('canvas'); c.width = 900; c.height = 600; const g = c.getContext('2d');
+    g.fillStyle = '#5b6470'; g.fillRect(0, 0, 900, 600);
+    const cross = (a, b, col) => { g.fillStyle = col; g.fillRect(450 - a, 300 - b, a * 2, b * 2); g.fillRect(450 - b, 300 - a, b * 2, a * 2); };
+    cross(210, 70, '#fff'); cross(185, 45, '#111'); return c; })();
+  K.F = { su: im.g_USSR_Wartime_Flag_Illustrative, de: deFlag, deMarker: im.g_German_Army_Neutral_Map_Marker, ro: im.g_Romania_Tricolour, hu: im.g_Hungary_Tricolour,
     it: im.g_Kingdom_of_Italy_Wartime_Illustrative, fi: im.g_Finland, us: im.g_USA_48_Star, uk: im.g_United_Kingdom_Map_Illustration, pl: im.g_Poland };
   const ea = (t0, t1, fi = 0.3, fo = 0.45) => env(K.t, t0, t1, fi, fo);
   /** callout text: black box, white (or yellow) Montserrat italic caps; optional flag in front */
@@ -219,7 +224,7 @@ export async function create(canvas, W, H) {
   K.I = (img, x, y, h, t0, t1, o = {}) => icon(ctx, img, x, y, h * U * (o.k ?? 1.6), { alpha: ea(t0, t1, o.fi ?? 0.3, o.fo ?? 0.5) * (o.alpha ?? 1), scale: o.pop === false ? 1 : popIn(K.t, t0), flip: !!o.flip });
   K.A = (img, x, y, h, n, t0, t1, o = {}) => army(ctx, img, x, y, h * U * (o.k ?? 1.7), n, { alpha: ea(t0, t1, o.fi ?? 0.3, 0.5) * (o.alpha ?? 1), scale: o.pop === false ? 1 : popIn(K.t, t0), flip: !!o.flip, t: K.t, march: o.march || 0, gap: o.gap ?? 0.5, U });
   /** flag marker: flat flag (was a pole flag), (x, y) = centre */
-  K.flag = (img, x, y, h, t0, t1) => { const sc = popIn(K.t, t0); if (sc <= 0) return; R.flag(ctx, img, x, y, h * (img === K.F.de ? 2.3 : 1.4) * U * sc, ea(t0, t1, 0.3, 0.5), U); };
+  K.flag = (img, x, y, h, t0, t1) => { const sc = popIn(K.t, t0); if (sc <= 0) return; R.flag(ctx, img, x, y, h * (img === K.F.deMarker ? 2.3 : 1.4) * U * sc, ea(t0, t1, 0.3, 0.5), U); };
   /** big italic headline (reference: Montserrat 900 italic, white, soft shadow) */
   K.big = (text, y, t0, t1, o = {}) => R.label(ctx, text, o.x ?? W / 2, y, { size: o.size || 72, a: ea(t0, t1, 0.3, 0.45), U, color: o.color || '#fff', flagImg: o.flag || null });
   K.FLL = (img, ll, t0, t1, o = {}) => { const [x, y] = K.S(ll, o.dy || 0); K.flag(img, x + (o.dx || 0) * U, y, o.h || 40, t0, t1); };
