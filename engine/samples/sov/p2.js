@@ -34,7 +34,7 @@ export function draw(K, t) {
     K.Q([37.4, 50.3], [43.9, 48.95], 130.4, 134.6, { color: '#c3cad3', dur: 1.6, width: 11 });
     K.Q([39.4, 47.5], [42.9, 44.4], 131.9, 134.6, { color: '#c3cad3', dur: 1.6, width: 11, bend: -0.12 });
     K.L([46.6, 50.2], 'VOLGA', 131.4, 134.6, { size: 34, serif: true });
-    K.L([42.6, 44.75], 'CAUCASUS', 132.4, 134.6, { size: 34 });
+    K.L([42.6, 45.3], 'CAUCASUS', 132.4, 134.6, { size: 34 });
     { const [x, y] = S([38.6, 49.6]); K.A(im.German_Infantry, x + (t - 129.6) * 10 * U, y, 60, 4, 129.6, 134.6, { march: 1 }); K.flag(F.de, x - 90 * U, y - 90 * U, 32, 129.8, 134.6); }
   }
   // ---------------- 23 August: the city on the Volga

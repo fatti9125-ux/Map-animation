@@ -50,7 +50,7 @@ export function draw(K, t) {
     // 5 July: the attack
     K.date(im.g_1943_07_05, 243.0, 248.0);
     { const [x, y] = S([35.55, 52.55]); I(im.German_Tiger_I, x, y, 58, 243.4, 252.6, { flip: false }); I(im.German_Panzer_IV, x - 110 * U, y + 30 * U, 52, 243.6, 252.6); K.flag(F.de, x - 150 * U, y - 80 * U, 30, 243.4, 252.6); }
-    { const [x, y] = S([35.85, 50.75]); I(im.German_Tiger_I, x, y, 58, 243.6, 260.2); I(im.German_Panzer_IV, x - 110 * U, y - 34 * U, 52, 243.8, 260.2); K.flag(F.de, x - 160 * U, y - 110 * U, 30, 243.6, 260.2); }
+    { const [x, y] = S([35.75, 50.98]); I(im.German_Tiger_I, x, y, 58, 243.6, 260.2); I(im.German_Panzer_IV, x - 110 * U, y - 34 * U, 52, 243.8, 260.2); K.flag(F.de, x - 160 * U, y - 110 * U, 30, 243.6, 260.2); }
     // the northern attack stalls at Ponyri
     { const [x, y] = S(PIN.Ponyri); K.G(im.g_Shattered_Unit, x, y, 60, 252.6, 260.2, { kind: 'el', name: 'stall' }); T(x + 44 * U, y, 'THE NORTH STALLS', 252.7, 258.0, { size: 24, align: 'left' }); }
     // the south: belt after belt
@@ -69,15 +69,15 @@ export function draw(K, t) {
   }
 
   // ---------------- Sicily
-  if (t > 259.5 && t < 267.6) {
-    K.date(im.g_1943_07_10, 262.3, 267.2);
-    K.RT('07_Allied_Landings_West', 262.6, 267.2, { dur: 1.2, width: 10 }); K.RT('07_Allied_Landings_East', 263.0, 267.2, { dur: 1.2, width: 10 });
-    { const [x, y] = S([13.75, 36.6]); I(im.Allied_Landing_Craft, x, y, 56, 262.6, 267.2, { flip: true }); }
-    { const [x, y] = S([14.85, 36.45]); I(im.Allied_Landing_Craft, x, y, 56, 263.0, 267.2, { flip: true }); }
-    { const [x, y] = S([14.62, 37.36]); K.A(im.American_GI, x, y, 70, 3, 263.6, 267.2); }
-    K.FLL(F.us, [11.7, 36.75], 262.8, 267.2, { h: 40 }); K.FLL(F.uk, [11.7, 37.35], 263.1, 267.2, { h: 40 });
-    K.G(im.g_Sicily, W / 2, H * 0.1, 560, 262.6, 267.2, { name: 'sicily' });
-    P(PIN.Gela, 'Gela', 263.2, 267.2, { side: 'left' }); P(PIN.Syracuse, 'Syracuse', 263.5, 267.2, { side: 'right' });
+  if (t > 259.5 && t < 265.4) {
+    K.date(im.g_1943_07_10, 262.3, 265.0);
+    K.RT('07_Allied_Landings_West', 262.6, 265.0, { dur: 1.2, width: 10 }); K.RT('07_Allied_Landings_East', 263.0, 265.0, { dur: 1.2, width: 10 });
+    { const [x, y] = S([13.75, 36.6]); I(im.Allied_Landing_Craft, x, y, 56, 262.6, 265.0, { flip: true }); }
+    { const [x, y] = S([14.85, 36.45]); I(im.Allied_Landing_Craft, x, y, 56, 263.0, 265.0, { flip: true }); }
+    { const [x, y] = S([14.62, 37.36]); K.A(im.American_GI, x, y, 70, 3, 263.6, 265.0); }
+    K.FLL(F.us, [11.7, 36.75], 262.8, 265.0, { h: 40 }); K.FLL(F.uk, [11.7, 37.35], 263.1, 265.0, { h: 40 });
+    K.G(im.g_Sicily, W / 2, H * 0.1, 560, 262.6, 265.0, { name: 'sicily' });
+    P(PIN.Gela, 'Gela', 263.2, 265.0, { side: 'left' }); P(PIN.Syracuse, 'Syracuse', 263.5, 265.0, { side: 'right' });
   }
   // ---------------- Citadel cancelled; the Soviets attack
   if (t > 264.6 && t < 282.6) {
@@ -88,7 +88,7 @@ export function draw(K, t) {
     T(W / 2, H * 0.1, 'OPERATION CITADEL CANCELLED', 266.7, 269.4, { kind: 'yellow', size: 32, flag: F.de });
     { const [x, y] = S([35.5, 51.35]); K.A(im.German_Infantry, x - Math.max(0, t - 267.7) * 30 * U, y, 60, 4, 267.6, 271.0, { march: 1, flip: true }); }
     K.Q([35.2, 51.0], [33.3, 50.9], 267.7, 271.0, { color: '#c3cad3', dur: 1.2, width: 8, dash: [16, 11] });
-    { const [x, y] = S([33.3, 50.9]); T(x - 30 * U, y + 60 * U, 'TROOPS NEEDED IN ITALY', 268.0, 271.0, { size: 26, align: 'left', flag: F.it }); }
+    { const [x, y] = S([33.3, 50.9]); T(x - 30 * U, y - 70 * U, 'TROOPS NEEDED IN ITALY', 268.0, 271.0, { size: 26, align: 'left', flag: F.it }); }
     K.date(im.g_1943_07_12, 271.3, 276.0);
     K.RT('06_Soviet_Kutuzov', 272.9, 281.0, { dur: 1.4, width: 11 }); K.RT('06_Soviet_Rumyantsev', 273.4, 281.0, { dur: 1.4, width: 11 });
     { const [x, y] = S([37.1, 52.55]); I(im.Soviet_T34, x, y, 54, 272.9, 281.0, { flip: true }); }

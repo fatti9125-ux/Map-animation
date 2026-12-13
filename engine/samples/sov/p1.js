@@ -119,7 +119,7 @@ export function draw(K, t) {
   // ---------------- Leningrad
   if (t > 72 && t < 90) {
     P(PIN.Leningrad, 'Leningrad', 72.6, 89.4, { star: true, side: 'left' });
-    K.FLL(F.su, [29.75, 60.18], 72.8, 89.4, { h: 36 });
+    K.FLL(F.su, [30.45, 60.12], 73.4, 89.4, { h: 36 });
     K.date(im.g_1941_09_08, 75.0, 80.0);
     K.RT('03_Siege_Ring_Editorial', 76.2, 89.4, { dur: 1.6 });
     { const [x, y] = S([30.55, 59.47]); K.A(im.German_Infantry, x, y, 66, 4, 76.4, 89.4); K.flag(F.de, x + 90 * U, y - 70 * U, 32, 76.6, 89.4); }
@@ -147,7 +147,7 @@ export function draw(K, t) {
       T(x - 46 * U, y - 4 * U, 'KHIMKI · A REPORTED ACCOUNT', 94.3, 100.6, { size: 24, align: 'right' });
       { const [gx, gy] = S([37.24, 55.945]); K.A(im.German_Infantry, gx, gy, 54, 2, 93.8, 100.6); }
       const u = clamp((t - 96.0) / 0.9); if (u > 0) K.arrow([[x, y], [lerp(x, mx, u), lerp(y, my, u)]], 1, { color: '#f4ead5', width: 4, dash: [10, 8], head: false, alpha: env(t, 96.0, 100.6, 0.1, 0.4) }); }
-    I(im.Kremlin_Spasskaya_Tower, mx - 30 * U, my - 26 * U, 130, 96.7, 100.6);
+    I(im.Kremlin_Spasskaya_Tower, mx, my + 160 * U, 130, 96.7, 100.6);
     K.G(im.g_Khimki_Reported, W * 0.76, H * 0.3, 420, 97.4, 100.6, { name: 'khimki 30km' });
     T(W / 2, H * 0.86, 'AS CLOSE AS THEY WILL EVER GET', 99.1, 101.6, { kind: 'yellow', size: 32 });
     // the winter
