@@ -162,7 +162,7 @@ export function draw(K, t) {
     const [mx, my] = P(PIN.Moscow, 'Moscow', 541.4, 545.4, { star: true, side: 'right', flag: F.su });
     const [bx, by] = P(PIN.Berlin, 'Berlin', 541.6, 545.4, { star: true, side: 'left', flag: F.de });
     K.Q(PIN.Moscow, PIN.Berlin, 541.8, 545.4, { dur: 1.6, width: 12, bend: -0.12 });
-    I(im.Kremlin_Spasskaya_Tower, mx, my + 130 * U, 110, 541.6, 545.4);
+    I(im.Kremlin_Spasskaya_Tower, mx, my + 230 * U, 110, 541.6, 545.4);
     K.coin(W / 2, H * 0.14, 64, 543.2, 545.4);
     T(W / 2, H * 0.86, 'HOW DID AN ARMY THAT ALMOST LOST MOSCOW END UP IN BERLIN?', 542.0, 545.4, { kind: 'yellow', size: 28 });
   }

@@ -49,8 +49,8 @@ export function draw(K, t) {
     pulse(ctx, lx, ly, 120 * U, t, 309.9, { dur: 1.4, color: '#ff6a5a', U, lw: 5 });
     [[[30.2, 59.75], [28.3, 59.3]], [[30.9, 59.4], [29.4, 58.4]], [[31.8, 59.1], [30.4, 58.0]]].forEach(([a, b], i) => K.Q(a, b, 308.4 + i * 0.25, 321.0, { dur: 1.3, width: 10, bend: 0.1 }));
     { const [x, y] = S([29.6, 59.55]); K.A(im.Soviet_Infantry, x - Math.min(Math.max(0, t - 308.6), 3) * 14 * U, y + 10 * U, 60, 5, 308.6, 313.4, { march: 1, flip: true }); }
-    { const [x, y] = S([30.6, 58.75]); I(im.Soviet_T34, x - Math.min(Math.max(0, t - 308.9), 3) * 16 * U, y, 56, 308.9, 313.4, { flip: true }); }
-    { const [x, y] = S([28.4, 58.9]); K.A(im.German_Infantry, x - Math.max(0, t - 310.0) * 22 * U, y, 54, 4, 309.4, 313.0, { flip: true, march: 1 }); K.flag(F.de, x - 60 * U, y - 96 * U, 30, 309.4, 313.0); }
+    { const [x, y] = S([31.0, 59.15]); I(im.Soviet_T34, x - Math.min(Math.max(0, t - 308.9), 3) * 16 * U, y, 56, 308.9, 313.4, { flip: true }); }
+    { const [x, y] = S([28.4, 58.9]); K.A(im.German_Infantry, x - Math.max(0, t - 310.0) * 22 * U, y, 54, 4, 309.4, 313.0, { flip: true, march: 1 }); K.flag(F.de, x - 60 * U, y - 135 * U, 30, 309.4, 313.0); }
     K.G(im.g_Leningrad_Siege, W / 2, H * 0.12, 560, 310.9, 313.4, { name: 'siege 872' });
   }
   // the human cost of the siege

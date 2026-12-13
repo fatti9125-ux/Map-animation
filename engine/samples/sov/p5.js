@@ -37,7 +37,7 @@ export function draw(K, t) {
   // ---------------- Operation Bagration: the set-up
   if (t > 377.4 && t < 398.8) {
     K.G(im.g_Operation_Bagration, W / 2, H * 0.1, 560, 377.9, 381.4, { name: 'bagration title' });
-    K.L([31.6, 48.9], 'UKRAINE', 381.6, 395.6, { size: 34, flag: F.su });
+    K.L([31.5, 49.9], 'UKRAINE', 381.6, 395.6, { size: 34, flag: F.su });
     T(W / 2, H * 0.1, 'MOST OF UKRAINE IS FREE', 381.6, 383.4, { size: 30, flag: F.su });
     // Army Group Centre holds Belarus
     K.RT('11_Army_Group_Centre_Arc', 384.2, 398.8, { dur: 1.2 });
@@ -46,13 +46,13 @@ export function draw(K, t) {
     { const [x, y] = P(PIN.Minsk, '', 385.9, 398.8, { star: true }); K.G(im.g_Minsk, x + 120 * U, y + 10 * U, 150, 386.0, 398.8, { name: 'minsk' }); }
     // the trick: tank armies in plain sight in the south
     T(W / 2, H * 0.1, 'THE SOVIETS PREPARE A TRICK', 389.9, 392.8, { kind: 'yellow', size: 32 });
-    { const [x, y] = S([28.9, 49.9]); K.form(im.Soviet_T34, x, y, 44, 2, 4, 390.8, 398.8, { flip: true, flag: F.su }); K.G(im.g_Soviet_Armour_Unit, x - 170 * U, y - 40 * U, 64, 391.2, 398.8, { nobox: 1 }); }
-    K.RT('11_Southern_Feint', 392.9, 398.8, { dur: 1.0, width: 7 });
-    K.G(im.g_Southern_Bluff, ...S([30.4, 51.0]), 230, 393.0, 398.8, { name: 'bluff' });
+    { const [x, y] = S([28.9, 49.9]); K.form(im.Soviet_T34, x, y, 44, 2, 4, 390.8, 395.8, { flip: true, flag: F.su }); K.G(im.g_Soviet_Armour_Unit, x - 170 * U, y - 40 * U, 64, 391.2, 395.8, { nobox: 1 }); }
+    K.RT('11_Southern_Feint', 392.9, 395.8, { dur: 1.0, width: 7 });
+    K.G(im.g_Southern_Bluff, ...S([30.4, 51.0]), 230, 393.0, 395.8, { name: 'bluff' });
     // the Germans expect the next blow there
-    { const a = env(t, 394.0, 398.8, 0.3, 0.5); if (a > 0) { const [x, y] = S([26.0, 50.6]); const img = im.g_Axis_Arrow, w = 220 * U * popIn(t, 394.0), h = w * img.height / img.width;
+    { const a = env(t, 394.0, 395.8, 0.3, 0.4); if (a > 0) { const [x, y] = S([26.0, 50.6]); const img = im.g_Axis_Arrow, w = 220 * U * popIn(t, 394.0), h = w * img.height / img.width;
       ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(0.35); ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore();
-      T(x - 60 * U, y - 70 * U, 'GERMANS EXPECT THE BLOW HERE', 394.1, 398.8, { size: 22, flag: F.de }); } }
+      T(x - 60 * U, y - 70 * U, 'GERMANS EXPECT THE BLOW HERE', 394.1, 395.8, { size: 22, flag: F.de }); } }
     // the real attack is prepared in Belarus
     { const [x, y] = S([31.9, 54.5]); K.form(im.Soviet_Infantry, x, y, 40, 2, 4, 397.0, 398.8, { flip: true, flag: F.su }); I(im.Soviet_IS2, x + 40 * U, y + 70 * U, 46, 397.6, 398.8, { flip: true }); }
   }
@@ -138,7 +138,7 @@ export function draw(K, t) {
     { const u = clamp((t - 448.6) / 6.0); const [x, y] = S(K.routePt('13_Vistula_Oder_North', u * 0.9)); I(im.Soviet_IS2, x, y - 6 * U, 54, 448.6, 456.6, { flip: true }); }
     { const u = clamp((t - 448.9) / 6.0); const [x, y] = S(K.routePt('13_Vistula_Oder_South', u * 0.9)); I(im.Soviet_T34, x, y - 6 * U, 52, 448.9, 456.6, { flip: true }); I(im.Katyusha_Truck, x + 80 * U, y + 30 * U, 44, 449.2, 456.6, { flip: true }); }
     K.D('zhukov', W * 0.1, H * 0.26, 448.6, 456.4, { s: 60 });
-    K.D('konev', W * 0.1, H * 0.62, 449.0, 456.4, { s: 60 });
+    K.D('konev', W * 0.1, H * 0.64, 449.0, 456.4, { s: 60 });
     T(W / 2, H * 0.1, 'ONE OF THE FASTEST ADVANCES OF THE WAR', 450.9, 453.4, { size: 30, flag: F.su });
     // 17 January: Warsaw
     K.date(im.g_1945_01_17, 453.6, 456.8);
@@ -150,7 +150,7 @@ export function draw(K, t) {
     K.RT('13_Auschwitz_Liberation', 458.4, 460.2, { dur: 1.0, width: 9 });
     { const [x, y] = S(PIN.Auschwitz); K.G(im.g_Memorial_Pin, x, y - 34 * U, 64, 458.6, 460.2, { kind: 'el', name: 'memorial' }); P(PIN.Auschwitz, 'Auschwitz', 458.8, 460.2, { side: 'right' }); }
   }
-  K.card(im.card_Ivan_Konev, 449.2, 453.4);
+  K.card(im.card_Ivan_Konev, 448.6, 450.9, { x: W * 0.5 - 165 * U, y: 40 });
   // Auschwitz: shown quietly (the site and the survivors, with the date card)
   const aa = env(t, 459.6, 464.8, 0.6, 0.6); K.dim(0.86 * aa); dim = Math.max(dim, aa);
   if (aa > 0) {
@@ -167,7 +167,7 @@ export function draw(K, t) {
     K.G(im.g_Oder_Distance, W / 2, H * 0.14, 640, 465.7, 469.4, { name: 'oder distance' });
     K.river('13:Oder', env(t, 468.8, 473.8, 0.4, 0.8) * 0.9);
     K.G(im.g_Oder, ...S([15.6, 51.4]), 150, 469.0, 473.8, { name: 'oder' });
-    { const [x, y] = S([14.9, 52.95]); K.A(im.Soviet_Infantry, x + 80 * U, y, 58, 4, 469.2, 473.8, { flip: true }); K.flag(F.su, x + 90 * U, y - 90 * U, 34, 469.3, 473.8); }
+    { const [x, y] = S([14.9, 52.95]); K.A(im.Soviet_Infantry, x + 80 * U, y, 58, 4, 469.2, 473.8, { flip: true }); K.flag(F.su, x + 90 * U, y - 150 * U, 34, 469.3, 473.8); }
     const [bx, by] = P(PIN.Berlin, 'Berlin', 470.8, 473.8, { star: true, side: 'left', flag: F.de });
     { const [ox, oy] = S([14.6, 52.45]); K.G(im.x_Oder_Berlin_Distance_Bar, (bx + ox) / 2, by + 110 * U, 360, 471.4, 473.8, { name: 'oder-berlin bar' }); }
     K.G(im.g_Oder_to_Berlin, W * 0.7, H * 0.7, 600, 471.7, 473.8, { name: 'oder to berlin' });

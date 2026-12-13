@@ -169,7 +169,7 @@ export function draw(K, t) {
       T(x - 46 * U, y - 4 * U, 'KHIMKI · A REPORTED ACCOUNT', 94.3, 100.6, { size: 24, align: 'right' });
       { const [gx, gy] = S([37.05, 56.04]); I(im.x_German_Scout_Patrol, gx, gy, 120, 93.8, 100.6, { k: 1 }); }
       const u = clamp((t - 96.0) / 0.9); if (u > 0) K.arrow([[x, y], [lerp(x, mx, u), lerp(y, my, u)]], 1, { color: '#f4ead5', width: 4, dash: [10, 8], head: false, alpha: env(t, 96.0, 100.6, 0.1, 0.4) }); }
-    I(im.Kremlin_Spasskaya_Tower, mx, my + 160 * U, 130, 96.7, 100.6);
+    I(im.Kremlin_Spasskaya_Tower, mx, my + 250 * U, 130, 96.7, 100.6);
     K.G(im.g_Khimki_Reported, W * 0.76, H * 0.3, 420, 97.4, 100.6, { name: 'khimki 30km' });
     T(W / 2, H * 0.86, 'AS CLOSE AS THEY WILL EVER GET', 99.1, 101.6, { kind: 'yellow', size: 32 });
     // the winter
@@ -183,7 +183,7 @@ export function draw(K, t) {
     { const [x, y] = S([37.75, 56.42]); K.A(im.Soviet_Infantry, x, y, 66, 4, 109.0, 113.6); }
     { const [x, y] = S([38.3, 54.85]); I(im.Soviet_T34, x, y, 56, 109.4, 113.6, { flip: true }); }
     K.card(im.card_Georgy_Zhukov, 108.6, 113.0);
-    K.D('zhukov', mx + 40 * U, my - 150 * U, 108.8, 116.4, { s: 66 });
+    K.D('zhukov', W * 0.1, H * 0.3, 108.8, 116.4, { s: 66 });
     K.date(im.g_Early_January_1942, 111.5, 116.4);
     [[[37.2, 56.05], [35.2, 56.35]], [[37.0, 55.45], [35.1, 55.05]], [[37.5, 54.45], [35.8, 53.85]]].forEach(([a, b], i) => K.Q(a, b, 113.0 + i * 0.25, 120.6, { dur: 1.3, width: 10 }));
     K.G(im.g_Moscow_Retreat, W / 2, H * 0.17, 460, 113.4, 116.8, { name: 'retreat' });

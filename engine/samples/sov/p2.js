@@ -37,11 +37,11 @@ export function draw(K, t) {
     K.RT('16_German_Advance_Toward_the_Volga', 130.4, 134.6, { dur: 1.6, width: 11 });
     K.RT('16_German_Advance_Toward_the_Caucasus', 131.9, 134.6, { dur: 1.6, width: 11 });
     { const [x, y] = S([46.4, 50.6]); K.G(im.x_Volga, x, y, 300, 131.4, 134.6, { name: 'volga' }); }
-    { const [x, y] = S([43.6, 43.6]); K.G(im.g_Caucasus, x, y, 300, 132.4, 134.6, { name: 'caucasus' }); }
+    { const [x, y] = S([43.4, 45.4]); K.G(im.g_Caucasus, x, y, 300, 132.4, 134.6, { name: 'caucasus' }); }
     P(PIN.Stalingrad, 'Stalingrad', 131.0, 134.6, { star: true, side: 'right' });
     P(PIN.Rostov, 'Rostov', 130.0, 134.6, { side: 'left' }); P(PIN.Maikop, 'Maikop', 132.6, 134.6, { side: 'left' });
     { const [x, y] = S([36.6, 49.4]); K.form(im.German_Infantry, x + (t - 129.6) * 8 * U, y, 52, 2, 5, 129.6, 134.6, { march: 1, flag: F.de }); }
-    { const [x, y] = S([37.6, 47.0]); I(im.German_Panzer_IV, x + (t - 129.9) * 8 * U, y, 56, 129.9, 134.6); }
+    { const [x, y] = S([36.6, 48.0]); I(im.German_Panzer_IV, x + (t - 129.9) * 6 * U, y, 56, 129.9, 134.6); }
   }
   // ---------------- 23 August: the city on the Volga
   if (t > 133 && t < 148.4) {

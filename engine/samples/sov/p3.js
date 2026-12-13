@@ -47,7 +47,7 @@ export function draw(K, t) {
     T(W / 2, H * 0.1, 'BUT THE SOVIETS KNOW IT IS COMING', 230.9, 233.2, { kind: 'dark', size: 30, flag: F.su });
     ['06_Defence_Belt_1', '06_Defence_Belt_2', '06_Defence_Belt_3'].forEach((r, i) => K.RT(r, [233.9, 234.8, 235.4][i], 260.2, { dur: 0.9, width: 6 }));
     // the abstract minefield symbol marks the belts
-    [['06_Defence_Belt_1', 0.62, 236.3], ['06_Defence_Belt_2', 0.45, 236.5], ['06_Defence_Belt_3', 0.3, 236.7]].forEach(([r, u, t0]) => { const [x, y] = S(K.routePt(r, u)); K.G(im.x_Minefield_Map_Marker, x, y, 150, t0, 243.0, { name: 'minefield' }); });
+    [['06_Defence_Belt_1', 0.25, 236.3], ['06_Defence_Belt_2', 0.72, 236.5], ['06_Defence_Belt_3', 0.3, 236.7]].forEach(([r, u, t0]) => { const [x, y] = S(K.routePt(r, u)); K.G(im.x_Minefield_Map_Marker, x, y, 150, t0, 243.0, { name: 'minefield' }); });
     K.D('rokossovsky', W * 0.1, H * 0.24, 231.0, 237.0, { s: 66 });
     // what the belts are made of
     [[im.Winter_Trench, 'TRENCHES', 235.4, 110], [im.x_Minefield_Map_Marker, 'MINEFIELDS', 236.3, 0], [im.Soviet_Field_Gun, 'ANTI-TANK GUNS', 237.1, 96]].forEach(([img, label, t0, h], i) => {
@@ -57,7 +57,7 @@ export function draw(K, t) {
     K.G(im.g_Kursk_Defence_Depth, W / 2, H * 0.1, 440, 238.6, 242.6, { name: 'depth' });
     // 5 July: the attack
     K.date(im.g_1943_07_05, 243.0, 248.0);
-    { const [x, y] = S([35.55, 52.55]); I(im.German_Tiger_I, x, y, 58, 243.4, 252.6, { flip: false }); I(im.German_Panzer_IV, x - 110 * U, y + 30 * U, 52, 243.6, 252.6); K.flag(F.de, x - 150 * U, y - 80 * U, 30, 243.4, 252.6); }
+    { const [x, y] = S([35.55, 52.55]); I(im.German_Tiger_I, x, y, 58, 243.4, 252.6, { flip: false }); I(im.German_Panzer_IV, x - 110 * U, y + 30 * U, 52, 243.6, 252.6); K.flag(F.de, x - 150 * U, y - 125 * U, 30, 243.4, 252.6); }
     { const [x, y] = S([35.75, 50.98]); I(im.German_Tiger_I, x, y, 58, 243.6, 260.2); I(im.German_Panzer_IV, x - 110 * U, y - 34 * U, 52, 243.8, 260.2); K.flag(F.de, x - 160 * U, y - 110 * U, 30, 243.6, 260.2); }
     // the northern attack stalls at Ponyri
     { const [x, y] = S(PIN.Ponyri); K.G(im.g_Shattered_Unit, x, y, 60, 252.6, 260.2, { kind: 'el', name: 'stall' }); T(x + 44 * U, y, 'THE NORTH STALLS', 252.7, 258.0, { size: 24, align: 'left' }); }
@@ -143,7 +143,7 @@ export function draw(K, t) {
     const [x, y] = P(PIN.Kiev, 'Kiev', 304.3, 307.5, { star: true, side: 'right' });
     pulse(ctx, x, y, 110 * U, t, 304.4, { dur: 1.4, color: '#ff6a5a', U, lw: 5 });
     K.flag(F.su, x - 60 * U, y - 84 * U, 44, 304.6, 307.5);
-    K.G(im.g_Kiev, x + 40 * U, y + 110 * U, 220, 304.8, 307.5, { name: 'kiev' });
+    K.G(im.g_Kiev, x + 280 * U, y, 220, 304.8, 307.5, { name: 'kiev' });
   }
   return { cin, dim };
 }
