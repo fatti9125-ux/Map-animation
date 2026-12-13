@@ -31,10 +31,12 @@ const THEATRE = new Set(['DEU', 'AUT', 'CZE', 'SVK', 'POL', 'HUN', 'ROU', 'BGR',
 const MUTED = ['#8c7c56', '#776688', '#5f7b66', '#8a5e57', '#6b6f86', '#97874f', '#73624d', '#5c7779', '#86704f', '#6d5f73'];
 const FIXED = { SWE: '#5f7b66', CHE: '#8a5e57', ESP: '#97874f', PRT: '#5f7b66', IRL: '#73624d', TUR: '#8c7c56', IRN: '#776688', GBR: ALLY, FIN: '#7d8f6a' };
 
-export async function create(canvas, W, H) {
+// opts (vertical shorts, see sov/short.js): U = element scale, zoom = camera zoom factor (span / zoom), dy = map shift in px,
+// cardY = portrait-card top in px, camAt(t, cam) = per-time camera tweak (wider / shifted shots)
+export async function create(canvas, W, H, opts = {}) {
   STYLE.cosLat = true; STYLE.grey = 0; STYLE.dimRGB = '10,12,16'; STYLE.dimK = 0.8;
   const ctx = canvas.getContext('2d');
-  const U = H / 1080;
+  const U = opts.U ?? H / 1080;
   const [meta, cards, extra, countries] = await Promise.all(['soviet.json', 'cards.json', 'extra.json', 'countries.json'].map(async (f) => (await fetch(`../data/soviet/${f}`)).json()));
   const names = new Set(['10', ...COARSE, ...FINE].map((k) => `plate_${k}.jpg`));
   names.add('plate_01_small.jpg'); [...COARSE, ...FINE].forEach((k) => names.add(`plate_${k}_water.png`));
@@ -187,9 +189,14 @@ export async function create(canvas, W, H) {
   const cardKey = {}; Object.keys(PEOPLE).forEach((k) => { cardKey[`card_${PEOPLE[k][2].replace(/[ .]+/g, '_').replace(/_$/, '').replace('ü', 'u')}`] = k; });
 
   // ------------------------------------------------------------------ helpers shared by the parts
-  const K = { ctx, W, H, U, im, meta, cards, extra, PIN, v: null, t: 0, AXIS, SOV, ALLY, R };
-  K.VX = (f) => W * f;
-  K.S = (ll, dy = 0) => { const [x, y] = K.v.p(ll[0], ll[1]); return [x, y + dy * U]; };
+  // portrait (shorts): the parts draw in a frame as wide as the screen and 1080·U tall, centred on the map, so screen-anchored
+  // cards stay visible; full-screen layers (map, cinematic backgrounds, dims, snow) still use the whole canvas.
+  // Landscape: the frame IS the canvas.
+  const FW = W, FH = opts.zoom ? 1080 * U : H, FX = (W - FW) / 2, FY = (H - FH) / 2 + (opts.dy || 0);
+  const K = { ctx, W: FW, H: FH, U, im, meta, cards, extra, PIN, v: null, t: 0, AXIS, SOV, ALLY, R, portrait: !!opts.zoom, fx: FX, fy: FY };
+  K.VX = (f) => -FX + W * f; // x at fraction f of the VISIBLE width (frame coords)
+  K.VY = (f) => -FY + H * f;
+  K.S = (ll, dy = 0) => { const [x, y] = K.v.p(ll[0], ll[1]); return [x - FX, y - FY + dy * U]; };
   // German forces: a field-grey flag with the Wehrmacht's Balkenkreuz marking (the pack's grey 'GERMANY' box is unreadable when small)
   const deFlag = (() => { const c = document.createElement('canvas'); c.width = 900; c.height = 600; const g = c.getContext('2d');
     g.fillStyle = '#5b6470'; g.fillRect(0, 0, 900, 600);
@@ -226,7 +233,7 @@ export async function create(canvas, W, H) {
   /** flag marker: flat flag (was a pole flag), (x, y) = centre */
   K.flag = (img, x, y, h, t0, t1) => { const sc = popIn(K.t, t0); if (sc <= 0) return; R.flag(ctx, img, x, y, h * (img === K.F.deMarker ? 2.3 : 1.4) * U * sc, ea(t0, t1, 0.3, 0.5), U); };
   /** big italic headline (reference: Montserrat 900 italic, white, soft shadow) */
-  K.big = (text, y, t0, t1, o = {}) => R.label(ctx, text, o.x ?? W / 2, y, { size: o.size || 72, a: ea(t0, t1, 0.3, 0.45), U, color: o.color || '#fff', flagImg: o.flag || null });
+  K.big = (text, y, t0, t1, o = {}) => R.label(ctx, text, o.x ?? FW / 2, y, { size: o.size || 72, a: ea(t0, t1, 0.3, 0.45), U, color: o.color || '#fff', flagImg: o.flag || null });
   K.FLL = (img, ll, t0, t1, o = {}) => { const [x, y] = K.S(ll, o.dy || 0); K.flag(img, x + (o.dx || 0) * U, y, o.h || 40, t0, t1); };
   const RAWG = new Set(['Minefield_Map_Marker', 'Oder_Berlin_Distance_Bar']);
   /** a pack graphic centred at x,y, w = width at 1080p. Text cards are redrawn from the pack's SVG text. */
@@ -245,7 +252,8 @@ export async function create(canvas, W, H) {
   K.dateText = (text, t0, t1) => { const a = ea(t0, t1, 0.2, 0.3); if (a > 0 && (!dateNow || a > dateNow[1])) dateNow = [text, a]; };
   /** big portrait card (top-right) from a pack card name or a person key */
   K.card = (img, t0, t1, o = {}) => { const key = typeof img === 'string' ? img : cardKey[NAME.get(img)]; if (!key) return; const p = person(key), a = ea(t0, t1, 0.4, 0.5);
-    R.bigCard(ctx, W, p.img, p.full, { a, U, focus: p.focus, sub: p.sub, bg: p.bg, x: o.x ?? null, y: o.y ?? 40 }); };
+    if (K.portrait) R.bigCard(ctx, FW, p.img, p.full, { a, U, focus: p.focus, sub: p.sub, bg: p.bg, w: 250, h: 318, x: (W - 250 * U) / 2, y: ((opts.cardY ?? 270 * U) - FY) / U });
+    else R.bigCard(ctx, W, p.img, p.full, { a, U, focus: p.focus, sub: p.sub, bg: p.bg, x: o.x ?? null, y: o.y ?? 40 }); };
   /** diamond token for a person at screen x,y */
   K.D = (key, x, y, t0, t1, o = {}) => { const p = person(key); R.diamond(ctx, p.img, x, y, (o.s || 74) * 1.35 * U, { name: o.name ?? p.name, a: ea(t0, t1, 0.3, 0.45), U, scale: popIn(K.t, t0), focus: p.focus, bg: p.bg }); };
   K.DL = (key, ll, t0, t1, o = {}) => { const [x, y] = K.S(ll, o.dy || 0); K.D(key, x + (o.dx || 0) * U, y, t0, t1, o); };
@@ -254,7 +262,7 @@ export async function create(canvas, W, H) {
   K.item = (x, y, h, imgs, t0, t1) => R.itemCard(ctx, x, y, h * U, imgs, { a: ea(t0, t1, 0.3, 0.45), U, scale: popIn(K.t, t0) });
   K.place = (img, ll, h, name, t0, t1, o = {}) => { const [x, y] = K.S(ll, o.dy || 0); R.place(ctx, img, x + (o.dx || 0) * U, y, h * U, name, { a: ea(t0, t1, 0.3, 0.5), U, scale: popIn(K.t, t0), size: o.size || 26 }); };
   K.form = (img, x, y, h, rows, cols, t0, t1, o = {}) => R.formation(ctx, img, x, y, h * 1.3 * U, rows, cols, { a: ea(t0, t1, 0.3, 0.5), U, flip: !!o.flip, t: K.t, march: o.march || 0, flagImg: o.flag || null, scale: popIn(K.t, t0), tint: o.tint || null });
-  K.dim = (a) => { if (a <= 0) return; if (a >= 0.6) BOX('cover', 0, 0, W, H, 1); ctx.fillStyle = `rgba(${STYLE.dimRGB},${a * STYLE.dimK})`; ctx.fillRect(0, 0, W, H); };
+  K.dim = (a) => { if (a <= 0) return; if (a >= 0.6) BOX('cover', 0, 0, W, H, 1); ctx.fillStyle = `rgba(${STYLE.dimRGB},${a * STYLE.dimK})`; ctx.fillRect(-FX, -FY, W, H); };
   /** polyline arrow in screen space, drawn on with progress u (reference: bold, light rim) */
   K.arrow = (pts, u, { color = SOV, width = 8, dash = null, head = true, alpha = 1 } = {}) => {
     if (u <= 0 || alpha <= 0 || pts.length < 2) return; width *= 1.2;
@@ -288,7 +296,7 @@ export async function create(canvas, W, H) {
     ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = (width + 4) * U; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ease(u)); ctx.stroke();
     ctx.strokeStyle = color; ctx.lineWidth = width * U; ctx.stroke(); ctx.restore(); };
   /** snow: the pack's two transparent snow planes drifting (near faster), plus a few flakes */
-  K.snow = (a) => { if (a <= 0) return; ctx.save();
+  K.snow = (a) => { if (a <= 0) return; ctx.save(); ctx.translate(-FX, -FY);
     [['x_Snow_Overlay_Far', 18, 0.9], ['x_Snow_Overlay_Near', 42, 1]].forEach(([n, sp, k]) => { const img = im[n]; if (!img) return; const oy = (K.t * sp * U) % H, ox = Math.sin(K.t * 0.3) * 20 * U;
       ctx.globalAlpha = a * k; ctx.drawImage(img, ox, oy - H, W, H); ctx.drawImage(img, ox, oy, W, H); });
     ctx.fillStyle = '#fff'; for (let i = 0; i < 120; i++) { const s = (i * 7919) % 1000 / 1000, r = (i * 104729) % 1000 / 1000, z = 0.4 + ((i * 31) % 10) / 12, sp = 60 + 80 * z;
@@ -298,7 +306,7 @@ export async function create(canvas, W, H) {
   K.flatFlag = (img, x, y, h) => { if (img) R.flag(ctx, img, x + h * img.width / img.height / 2, y + h / 2, h, 1, U); };
   /** full-frame illustration (cinematic) with a slow push */
   K.full = (img, t0, t1, o = {}) => { const a = ea(t0, t1, o.fi ?? 0.5, o.fo ?? 0.5); if (a <= 0 || !img) return 0; const u = (K.t - t0) * (o.push ?? 0.02), s = Math.max(W / img.width, H / img.height) * (1.02 + u);
-    ctx.save(); ctx.globalAlpha = a; ctx.drawImage(img, W * (o.fx ?? 0.5) - img.width * s * (o.fx ?? 0.5), H * (o.fy ?? 0.5) - img.height * s * (o.fy ?? 0.5), img.width * s, img.height * s);
+    ctx.save(); ctx.translate(-FX, -FY); ctx.globalAlpha = a; ctx.drawImage(img, W * (o.fx ?? 0.5) - img.width * s * (o.fx ?? 0.5), H * (o.fy ?? 0.5) - img.height * s * (o.fy ?? 0.5), img.width * s, img.height * s);
     const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, H * 1.05); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.5)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
     if (a > 0.6) BOX('cover', 0, 0, W, H, 1); return a; };
 
@@ -313,7 +321,8 @@ export async function create(canvas, W, H) {
 
   function render(t) {
     const c = cam(t), sh = shakeAt(t);
-    const v = new View(W, H, c, sh);
+    const cz = opts.zoom ? [c[0], c[1], c[2] / opts.zoom] : c;
+    const v = new View(W, H, opts.camAt ? opts.camAt(t, cz) : cz, [sh[0], sh[1] + (opts.dy || 0)]);
     K.v = v; K.t = t; dateNow = null;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.globalCompositeOperation = 'source-over';
     drawMap(v);
@@ -322,8 +331,9 @@ export async function create(canvas, W, H) {
     political(t, v, ta);
     vignette(ctx, W, H, 0.45);
     let cin = 0, dimmed = 0, nomap = 0;
+    ctx.save(); ctx.translate(FX, FY);
     PARTS.forEach((p) => { if (t < p.T0 - 1 || t > p.T1 + 1) return; const r = p.draw(K, t) || {}; cin = Math.max(cin, r.cin || 0); dimmed = Math.max(dimmed, r.dim || 0); nomap = Math.max(nomap, r.nomap || 0); });
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.restore(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     minimap(ctx, W, H, im['plate_01_small.jpg'], meta.plates['01'], v, clamp((20 - v.span) / 6) * (1 - cin) * (1 - dimmed) * (1 - nomap), U);
     const [pt, pa] = pillAt(t), hide = (1 - cin) * (1 - dimmed);
     if (dateNow) R.datePill(ctx, W, H, dateNow[0], dateNow[1] * hide, U); else R.datePill(ctx, W, H, pt, pa * hide, U);
