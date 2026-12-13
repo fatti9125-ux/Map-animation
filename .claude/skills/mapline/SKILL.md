@@ -199,8 +199,29 @@ tan-land 'teal' look were both rejected ("so many channels already use the black
   - question cards for the hook's questions;
   - region labels at route ends;
   - encirclement/shattered-unit symbols for pockets;
-  - the pack's flags (Germany = the neutral "GERMANY" map marker).
+  - the pack's flags. For Germany use the procedural `deFlag` (grey field, white-rimmed black Balkenkreuz):
+    the pack's grey "GERMANY" marker box was unreadable at map size. Still show the marker once (e.g. in a
+    tank-count panel) so the element appears.
 - If a close-up plate lacks a river the story needs (the Volga at Stalingrad), stroke it from the pack's river line in water blue and mask it out of the territory tint.
+
+### Reference political-atlas look (user's "Как появилась Германия" reference, used for the full Soviet episode)
+
+- **Map:** dark navy sea, grey hill-shaded land, and **every country filled** with a muted flat colour
+  (not only the powers in the story). Built with `scripts/prep_countries.py`. The theatre is split by the
+  morphing front; allies get their own polygon when they enter.
+- **Tokens and cards (`engine/samples/sov/refkit.js`):**
+  - diamond portrait tokens with a name box for people on the map;
+  - `bigCard` portraits (330×420) for "who is this" beats; the name shrinks to fit;
+  - a date pill; black number boxes; coins with a question for hook questions;
+  - item cards for things (trucks, ships, crates);
+  - `packCard` redraws the pack's text cards crisply. Numbered Q/A cards keep the number in a gold ring.
+  - Images that are not text cards (flags, distance bars, minefield markers) draw raw (`RAWG` set).
+- **Globes:** pack globe images get a cropped disc, atmosphere rim, route arrow and labels (`globe()` in `sov/p4.js`).
+- **Make elements big:** default icon/army/flag sizes were raised ~1.2–1.6× after the user said elements
+  were missing; small elements read as missing.
+- **Element audit before rendering:** every file in the pack's image folder must be referenced at least once
+  (`grep` each name over the scene files). Only masks (e.g. `land_matte`) may stay unused.
+- Split long episodes into scene files (`sov/p1.js` … `p6.js`, each a time range) so each stays editable.
 
 ### Shorts cut from an atlas episode (9:16, `engine/samples/ott/short.js`, e.g. `ottoman_short_1453.js`)
 
