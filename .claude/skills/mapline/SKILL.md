@@ -169,6 +169,39 @@ tan-land 'teal' look were both rejected ("so many channels already use the black
     into 6 parts of ~2 min. Each file sent to the user must be under ~350 MB: a 4K 12:40 episode is ~1.6 GB,
     so 3 parts were too big.
 
+### War episodes with a moving front (e.g. `engine/samples/soviet_full.js`, WWII Eastern Front)
+
+- **Pack prep:** `python3 -I scripts/prep_soviet.py <pack> data/<ep> 01 02 …` writes:
+  - plates;
+  - dated front lines (`frontLines`);
+  - routes as lon/lat polylines with the pack's colour, dash and arrowhead;
+  - named rivers (`riverNamed['08:Dnieper']`) and pins;
+  - all cutouts, cards, counters, dates and backgrounds.
+
+  Then run `sat_plates.py … 01 … small base water`. `water` writes `plate_XX_water.png` masks.
+- **Projection:** some packs are *cos-latitude corrected* (plate aspect ≠ lon/lat span). Check
+  `Map_Extent.json` against the pixel size.
+  - If they differ, set `STYLE.cosLat = true`: `View` then scales latitude by 1/cos(camera lat).
+  - `sat_plates.py` samples rows with their own latitude scale.
+  - A wrong projection shows up as Blue Marble colours sitting in the wrong place.
+- **Front line:**
+  - Resample every dated line (north→south) to the same number of points by arc length, and lerp between them.
+  - Make the west and east polygons by extending the line's ends north and south.
+  - Draw both on an offscreen canvas, carve out the neutral countries, then clip with `destination-in` using the pack's land matte.
+  - Erase rivers and lakes with the plate water masks using `destination-out`.
+  - Composite with `globalCompositeOperation = 'color'` (alpha ≈ 0.9) plus a light source-over tint (≈ 0.34). The terrain relief stays visible and the colours stay vivid.
+  - Plain alpha fills went muddy brown over green land.
+  - Colours: Axis steel grey-blue, Soviet red. Draw the line itself as an ivory stroke on a dark halo.
+- **Pack graphics do their own jobs:**
+  - date cards top-left (`K.date`);
+  - painted/archival portrait cards top-right (`K.card`);
+  - counters (e.g. "~3.77 MILLION") as stat callouts;
+  - question cards for the hook's questions;
+  - region labels at route ends;
+  - encirclement/shattered-unit symbols for pockets;
+  - the pack's flags (Germany = the neutral "GERMANY" map marker).
+- If a close-up plate lacks a river the story needs (the Volga at Stalingrad), stroke it from the pack's river line in water blue and mask it out of the territory tint.
+
 ### Shorts cut from an atlas episode (9:16, `engine/samples/ott/short.js`, e.g. `ottoman_short_1453.js`)
 
 - **Each short must be a complete story, never "to be continued":**
