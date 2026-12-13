@@ -84,15 +84,20 @@ def extend(M):
         fill = fill * trust + dflt * (1 - trust)
         sharp = np.clip(w * 1.6 - 0.3, 0, 1)[..., None]
         out[name] = Image.fromarray(np.clip(col * sharp + fill * (1 - sharp), 0, 255).astype(np.uint8))
+    # water: always on the deep→shelf blue ramp (lakes and ice-covered tiles otherwise leave blocky green/teal patches), softened
+    sa = np.asarray(out['sea'].filter(ImageFilter.GaussianBlur(5)), np.float32)
+    sl = (0.3 * sa[..., 0] + 0.55 * sa[..., 1] + 0.15 * sa[..., 2]) / 255
+    ramp = DEEP + (SHELF - DEEP) * (np.clip((sl - 0.06) / 0.32, 0, 1) ** 0.8)[..., None]
+    out['sea'] = Image.fromarray(np.clip(ramp, 0, 255).astype(np.uint8))
     return out
 
 
 def sample(field, ox, oy, bb, W, H, r0, r1):
     """equirectangular plate rows r0..r1 from the mercator mosaic (bilinear: columns by resize, rows by lerp)"""
-    px = W / (bb[2] - bb[0])
+    py = H / (bb[3] - bb[1])  # rows: latitude may have its own scale (cos-lat corrected plates)
     n256 = (2 ** Z) * 256
     xa, xb = (bb[0] + 180) / 360 * n256 - ox, (bb[2] + 180) / 360 * n256 - ox
-    lat = bb[3] - (np.arange(r0, r1) + 0.5) / px
+    lat = bb[3] - (np.arange(r0, r1) + 0.5) / py
     ys = np.array([merc_y(l, Z) for l in lat]) - oy
     ya, yb = int(max(0, math.floor(ys.min()))), int(min(field.height - 1, math.ceil(ys.max()) + 1))
     band = field.crop((0, ya, field.width, yb + 1)).resize((W, yb - ya + 1), Image.BILINEAR, box=(xa, 0, xb, yb - ya + 1))
@@ -109,6 +114,8 @@ def build(src, dst, bb, F, ox, oy):
     m_img = im.point(lambda v: int(max(0, min(255, (v - 55) * 255 / 45))))
     near = m_img.filter(ImageFilter.GaussianBlur(1.4 * s + 0.4))
     det = im.filter(ImageFilter.GaussianBlur(14 * s + 1))
+    wide = m_img.filter(ImageFilter.GaussianBlur(30 * s + 2))  # mostly-land surroundings -> the water is a river / lake
+    RIVER = np.array([38, 104, 136], np.float32)
     out = np.empty((H, W, 3), np.uint8)
     for r0 in range(0, H, 360):
         r1 = min(H, r0 + 360)
@@ -118,6 +125,8 @@ def build(src, dst, bb, F, ox, oy):
         nr = np.asarray(near.crop((0, r0, W, r1)), np.float32)[..., None] / 255
         L = np.asarray(im.crop((0, r0, W, r1)), np.float32)[..., None]
         D = np.asarray(det.crop((0, r0, W, r1)), np.float32)[..., None]
+        wk = np.clip((np.asarray(wide.crop((0, r0, W, r1)), np.float32)[..., None] / 255 - 0.55) / 0.25, 0, 1)
+        sea = sea * (1 - wk) + np.maximum(sea, RIVER) * wk
         # fine relief from the pack plate: local ratio around 1 (Blue Marble keeps the broad shading)
         land = land * np.clip(1 + (L - D) / 150, 0.7, 1.3)
         edge = np.clip((1 - nr) * m * 2.2, 0, 1)
@@ -154,6 +163,15 @@ def main():
     d, meta = pathlib.Path(sys.argv[1]), json.load(open(sys.argv[2]))
     only = sys.argv[3:]
     cache = d.parent / 'sat'; cache.mkdir(exist_ok=True)
+    if 'water' in only:  # plate_XX_water.png: white, alpha = water (rivers & lakes), from the pack's own 8K plate
+        for k in sorted(meta['plates']):
+            src = d / f'plate_{k}.jpg'
+            if not src.exists(): continue
+            a = np.asarray(Image.open(src).convert('L'), np.float32)
+            wa = Image.fromarray((np.clip(1 - (a - 55) / 45, 0, 1) * 255).astype(np.uint8)).resize((3840, 2160), Image.LANCZOS)
+            out = Image.new('RGBA', wa.size, (255, 255, 255, 0)); out.putalpha(wa); out.save(d / f'plate_{k}_water.png'); print('wrote water', k, flush=True)
+        only = [o for o in only if o != 'water']
+        if not only: return
     if 'base' in only:
         base(d, cache); only = [o for o in only if o != 'base']
         if not only: return

@@ -69,15 +69,18 @@ export class View {
   constructor(W, H, cam, shake = [0, 0]) {
     this.W = W; this.H = H; this.lon = cam[0]; this.lat = cam[1]; this.span = cam[2];
     this.k = W / cam[2]; this.ox = shake[0]; this.oy = shake[1];
+    // STYLE.cosLat: local equirectangular (1 deg of latitude = 1/cos(lat) deg of longitude on screen), for packs whose
+    // plates are cos-lat corrected around their own centre latitude. Off: square degrees (Ottoman pack).
+    this.ky = STYLE.cosLat ? 1 / Math.cos(cam[1] * Math.PI / 180) : 1;
   }
-  p(lon, lat) { return [(lon - this.lon) * this.k + this.W / 2 + this.ox, (this.lat - lat) * this.k + this.H / 2 + this.oy]; }
-  bbox() { const hw = this.span / 2, hh = (this.H / this.k) / 2; return [this.lon - hw, this.lat - hh, this.lon + hw, this.lat + hh]; }
+  p(lon, lat) { return [(lon - this.lon) * this.k + this.W / 2 + this.ox, (this.lat - lat) * this.k * this.ky + this.H / 2 + this.oy]; }
+  bbox() { const hw = this.span / 2, hh = (this.H / (this.k * this.ky)) / 2; return [this.lon - hw, this.lat - hh, this.lon + hw, this.lat + hh]; }
 }
 
 /** plates: [{img, bb:[w,s,e,n]}] coarse -> fine. The coarsest is always drawn; finer ones fade in when they cover the view and add detail. */
 export function drawPlates(ctx, v, plates, under = null) {
   ctx.fillStyle = COL.sea; ctx.fillRect(0, 0, v.W, v.H);
-  if (under && under.img) { const [w, s, e, n] = under.bb, [x0, y0] = v.p(w, n), [x1, y1] = v.p(e, s); ctx.drawImage(under.img, x0, y0, x1 - x0, y1 - y0); } // wide low-res base (tall 9:16 frames)
+  (Array.isArray(under) ? under : [under]).forEach((u) => { if (!u || !u.img) return; const [w, s, e, n] = u.bb, [x0, y0] = v.p(w, n), [x1, y1] = v.p(e, s); ctx.drawImage(u.img, x0, y0, x1 - x0, y1 - y0); }); // wide low-res base(s) under the plates
   const vb = v.bbox(), vw = vb[2] - vb[0], vh = vb[3] - vb[1];
   plates.forEach((pl, i) => {
     if (!pl.img) return;
