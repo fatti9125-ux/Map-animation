@@ -124,7 +124,7 @@ export function draw(K, t) {
     K.CL('Golden_Horn_Water_Glow', cu(99.8), ca * ea(99.8, 125.2, 0.1, 0.01), { glow: '#b4def0' });
     const CS = K.CS;
     { const [x, y] = CS(820, 1000); K.G('g_Sea_of_Marmara', x, y, 250, 96.4, 125.2, { fo: 0.01 }); }
-    { const [x, y] = CS(1790, 330); K.G('g_Bosporus', x, y, 230, 97.9, 104.5); K.G('g_Bosporus', x, y, 230, 113.8, 124.8); }
+    { const [x, y] = CS(1740, 330); K.G('g_Bosporus', x, y, 230, 97.9, 104.5); K.G('g_Bosporus', x, y, 230, 113.8, 124.8); }
     { const [x, y] = CS(720, 200); K.G('g_Golden_Horn', x, y, 250, 99.8, 125.2, { fo: 0.01 }); }
     K.T(W / 2, 92 * U, 'WATER ON THREE SIDES', 103.4, 108.0, { kind: 'blue', size: 32 });
     K.CL('West_Only_Exposure_Red', cu(104.8, 0.8), ca * ea(104.8, 125.2, 0.1, 0.01), { glow: '#e07766' });

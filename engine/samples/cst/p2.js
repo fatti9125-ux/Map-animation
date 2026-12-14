@@ -59,7 +59,7 @@ export function draw(K, t) {
     K.CL('Bosporus_Water_Glow', 1, q(125.2, 126.4, 0, 1.0), { glow: '#b4def0' });
     K.CL('Golden_Horn_Water_Glow', 1, q(125.2, 126.4, 0, 1.0), { glow: '#b4def0' });
     K.CL('West_Only_Exposure_Red', 1, q(125.2, 129.6, 0, 0.6));
-    { const [x, y] = CS(820, 1000); K.G('g_Sea_of_Marmara', x, y, 250, 125.2, 300, { fi: 0, fo: 0.3, pop: false, alpha: cA }); }
+    { const [x, y] = CS(820, 1000); K.G('g_Sea_of_Marmara', x, y, 250, 125.2, 300, { fi: 0, fo: 0.3, pop: false, alpha: cA * (1 - ea(189.4, 200.0, 0.3, 0.3)) }); }
     { const [x, y] = CS(720, 200); const gh = Math.max(ea(125.2, 133.3, 0, 0.3), ea(169.4, 189.6, 0.3, 0.3), ea(198.6, 218.8, 0.3, 0.3)); K.G('g_Golden_Horn', x, y, 250, 0, 300, { fi: 0, fo: 0, pop: false, alpha: cA * gh }); }
     // the land walls: gold, red while broken by the earthquake, gold again when rebuilt
     const broken = t > 213.3 && t < 246.8;
@@ -144,7 +144,7 @@ export function draw(K, t) {
     K.I('Greens_Wall_Worker', xg, yB, 390, 240.3, 247.3);
     K.I('Night_Repair_Workers', 1320 * U, yB, 330, 232.8, 239.3);
     K.G('g_Blues', xb, 520 * U, 230, 239.6, 247.3);
-    K.G('g_Greens', xg, 590 * U, 230, 240.3, 247.3);
+    K.G('g_Greens', xg, 550 * U, 230, 240.3, 247.3);
     K.T(W / 2, 470 * U, 'THEY HATE EACH OTHER', 241.4, 242.8, { kind: 'red', size: 28 });
     K.T(W / 2, 250 * U, 'NOW THEY WORK SIDE BY SIDE', 243.0, 245.2, { kind: 'white', size: 26 });
     K.G('g_Wall_Reconstruction_Timer', W / 2, 250 * U, 470, 245.5, 247.3);
@@ -168,7 +168,7 @@ export function draw(K, t) {
     K.card('card_Justinian_I', 269.6, 277.6, { w: 270, y: 180, x: 60 * U });
     K.P([12.5, 41.9], 'ITALY', 271.9, 285.8, { side: 'left', size: 20 });
     K.P([10.32, 36.86], 'NORTH AFRICA', 272.4, 285.8, { side: 'left', size: 20 });
-    { const [x, y] = S([33.5, 38.6]); K.G('g_Eastern_Roman_Empire', x, y, 460, 272.8, 285.8); }
+    { const [x, y] = S([31.0, 38.9]); K.G('g_Eastern_Roman_Empire', x, y, 460, 272.8, 285.8); }
     K.G('g_City_Peak_Population', 1490 * U, 950 * U, 470, 273.5, 278.2);
     { const [x, y] = S([20.0, 44.5]); K.T(x, y, 'TOO BIG TO HOLD', 276.1, 284.6, { kind: 'red', size: 28 }); }
     // plague, wars, empty treasuries
@@ -183,7 +183,7 @@ export function draw(K, t) {
     K.RT('01_Opening_Persians', 286.6, 292.4, { dur: 1.4, width: 11 });
     K.RT('01_Opening_Avars', 287.3, 292.4, { dur: 1.4, width: 11 });
     { const [x, y] = S([44.6, 33.1]); K.flag('g_Persians_Symbolic_Standard', x + 14 * U, y - 46 * U, 40, 286.8, 292.4); }
-    { const [x, y] = S([47.0, 35.6]); K.G('g_Persians_Map_Badge', x, y, 170, 287.0, 292.4); }
+    { const [x, y] = S([45.5, 35.9]); K.G('g_Persians_Map_Badge', x, y, 170, 287.0, 292.4); }
     { const [x, y] = S([19.1, 47.0]); K.flag('g_Avars_Symbolic_Standard', x + 14 * U, y - 46 * U, 40, 287.5, 292.4); }
     { const [x, y] = S([14.2, 45.6]); K.G('g_Avars_Map_Badge', x, y, 170, 287.6, 292.4); }
     K.T(W / 2, 110 * U, 'AT THE SAME TIME', 290.0, 292.4, { kind: 'red', size: 34 });
