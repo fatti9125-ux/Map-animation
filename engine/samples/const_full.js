@@ -1,0 +1,230 @@
+// Why couldn't anyone take Constantinople for 1,000 years? — episode (first part: 0:00–4:52).
+// Look: the satellite atlas matched to the user's "How Did America Become Independent" reference — NASA Blue Marble colour
+// (deep-blue sea, green/brown land) with the pack's own coastlines and hill-shading (scripts/sat_plates.py), vivid
+// territories, flags at every power, pins, the pack's own navy-and-gold graphics (date pills, labels, stat cards, the
+// WALLS / SEA / CHAIN defence icons), painted portraits and cutouts. Close-ups of the city use the pack's peninsula
+// schematic recoloured to the same satellite palette; its stage layers (water glows, walls, chain, arrows) are drawn on.
+// Assets: data/const (user's Drive pack, prepared by scripts/prep_const.py + sat_plates.py; not committed).
+import { clamp, lerp, ease, env, popIn, loadImages, cameraPath, View, drawPlates, vignette, icon, army, BOX, STYLE, setMapStyle, minimap, flagEl, diamond } from '../src/atlas.js';
+import * as P1 from './cst/p1.js';
+import * as P2 from './cst/p2.js';
+
+export const DURATION = 292.4;
+const PARTS = [P1, P2];
+const PLATES = ['01', '03', '07', '02']; // coarse -> fine
+export const C = { gold: '#f0c273', cream: '#fcf0da', ink: '#18242c', navy: 'rgba(24,38,46,0.95)', red: '#e07766', blue: '#9ed2e5', purple: '#8e5bd0' };
+
+export async function create(canvas, W, H) {
+  setMapStyle('sat'); STYLE.cosLat = true;
+  const ctx = canvas.getContext('2d');
+  const U = H / 1080;
+  const meta = await (await fetch('../data/const/const.json')).json();
+  const names = new Set([...PLATES.map((k) => `plate_${k}_sat.jpg`), 'plate_01_small_sat.jpg', 'city_sat.jpg', 'matte_03.png']);
+  const svgs = new Set();
+  PARTS.forEach((p) => p.IMG.forEach((n) => (n.endsWith('.svg') ? svgs.add(n) : names.add(n))));
+  const im = await loadImages('../data/const/img', [...names]);
+  await Promise.all([...svgs].map((n) => new Promise((res) => { const i = new Image(); i.onload = () => { im[n] = i; res(); }; i.onerror = () => res(); i.src = `../data/const/img/${n}`; })));
+  Object.keys(im).forEach((k) => { const b = k.replace(/\.(png|jpg|svg)$/, ''); if (b !== k && !im[b]) im[b] = im[k]; });
+  const plates = PLATES.map((k) => ({ img: im[`plate_${k}_sat.jpg`], bb: meta.plates[k] }));
+  // the land matte is greyscale (white = land): turn it into an alpha mask once, for destination-in clipping
+  { const m = im['matte_03.png'], c = document.createElement('canvas'); c.width = m.width; c.height = m.height; const g = c.getContext('2d'); g.drawImage(m, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height), px = d.data; for (let i = 0; i < px.length; i += 4) { px[i + 3] = px[i]; px[i] = px[i + 1] = px[i + 2] = 255; }
+    g.putImageData(d, 0, 0); im.matte_03 = c; }
+  const PIN = meta.pins;
+
+  // ------------------------------------------------------------------ the Roman standard (procedural labarum: purple field, gold chi-rho)
+  const labarum = (() => { const c = document.createElement('canvas'); c.width = 600; c.height = 400; const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 0, 400); gr.addColorStop(0, '#7b3fb8'); gr.addColorStop(1, '#5a2a8c'); g.fillStyle = gr; g.fillRect(0, 0, 600, 400);
+    g.strokeStyle = '#f0c273'; g.lineWidth = 10; g.strokeRect(18, 18, 564, 364);
+    g.lineCap = 'round'; g.lineWidth = 30; g.beginPath(); g.moveTo(215, 95); g.lineTo(385, 305); g.moveTo(385, 95); g.lineTo(215, 305); g.stroke();
+    g.beginPath(); g.moveTo(300, 70); g.lineTo(300, 330); g.stroke(); g.lineWidth = 26; g.beginPath(); g.arc(328, 125, 46, -Math.PI / 2, Math.PI / 2); g.lineTo(300, 171); g.stroke();
+    return c; })();
+
+  // ------------------------------------------------------------------ city schematic: layers as Path2D + sampled polylines (draw-on)
+  const NS = 'http://www.w3.org/2000/svg';
+  const CITY = {};
+  Object.entries(meta.city).forEach(([name, els]) => {
+    CITY[name] = els.map((e) => {
+      const o = { ...e, sw: +(e['stroke-width'] || 0), op: +(e.opacity ?? 1), fop: +(e['fill-opacity'] ?? 1) };
+      if (e.k === 'path') {
+        o.p2 = new Path2D(e.d); const p = document.createElementNS(NS, 'path'); p.setAttribute('d', e.d);
+        let L = 0; try { L = p.getTotalLength(); } catch (err) { L = 0; }
+        o.len = L; o.pts = L > 0 ? Array.from({ length: 121 }, (_, i) => { const q = p.getPointAtLength((L * i) / 120); return [q.x, q.y]; }) : [];
+        o.dash = e['stroke-dasharray'] ? e['stroke-dasharray'].split(/[ ,]+/).map(Number) : null;
+      }
+      return o;
+    });
+  });
+
+  // ------------------------------------------------------------------ helpers shared by the parts
+  const K = { ctx, W, H, U, im, meta, PIN, C, v: null, t: 0, labarum, CITY };
+  const ea = (t0, t1, fi = 0.3, fo = 0.45) => env(K.t, t0, t1, fi, fo);
+  K.ea = ea;
+  K.S = (ll, dy = 0) => { const [x, y] = K.v.p(ll[0], ll[1]); return [x, y + dy * U]; };
+  const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+  K.rr = rr;
+  /** a pack graphic (label, date pill, stat card, badge, HUD icon …) centred at x,y; w = width at 1080p */
+  K.G = (img, x, y, w, t0, t1, o = {}) => {
+    if (typeof img === 'string') img = im[img]; if (!img) return;
+    const a = ea(t0, t1, o.fi ?? 0.2, o.fo ?? 0.4) * (o.alpha ?? 1), sc = o.pop === false ? 1 : popIn(K.t, t0); if (a <= 0 || sc <= 0) return;
+    const ww = w * U * sc, hh = ww * img.height / img.width;
+    ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 16 * U; ctx.shadowOffsetY = 4 * U;
+    if (o.glow) { ctx.shadowColor = o.glow; ctx.shadowBlur = 30 * U; ctx.shadowOffsetY = 0; }
+    ctx.drawImage(img, x - ww / 2, y - hh / 2, ww, hh); ctx.restore();
+    if (!o.nobox) BOX(o.kind || 'text', x - ww / 2, y - hh / 2, x + ww / 2, y + hh / 2, a * (sc > 0.7 ? 1 : 0), 'g ' + (img.src || '').split('/').pop());
+    return [ww, hh];
+  };
+  K.GL = (img, ll, w, t0, t1, o = {}) => { const [x, y] = K.S(ll); return K.G(img, x + (o.dx || 0) * U, y + (o.dy || 0) * U, w, t0, t1, o); };
+  /** date pill (the pack's own) at the top centre */
+  K.date = (img, t0, t1, w = 230) => K.G(img, W / 2, 78 * U, w, t0, t1, { fi: 0.25 });
+  /** portrait card (the pack's own) at the right, sliding in */
+  K.card = (img, t0, t1, o = {}) => { if (typeof img === 'string') img = im[img]; if (!img) return; const a = ea(t0, t1, 0.4, 0.45); if (a <= 0) return;
+    const w = (o.w || 290) * U, h = w * img.height / img.width, x = (o.x ?? W - 60 * U - w) + (1 - ease(clamp((K.t - t0) / 0.5))) * 80 * U, y = (o.y ?? 150) * U;
+    ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 26 * U; ctx.shadowOffsetY = 8 * U; ctx.drawImage(img, x, y, w, h); ctx.restore();
+    BOX('text', x, y, x + w, y + h, a, 'card'); };
+  /** place pin in the pack's style: cream dot, short leader, navy box with a gold rim and cream caps */
+  K.P = (ll, text, t0, t1, o = {}) => { const [x, y] = K.S(ll, o.dy || 0); const a = ea(t0, t1, 0.3, 0.45); if (a <= 0) return [x, y];
+    const sc = popIn(K.t, t0), size = (o.size || 25) * U, side = o.side || 'right';
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(sc, sc);
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 8 * U;
+    if (o.star) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = (i % 2 ? 0.45 : 1) * 17 * U, an = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(Math.cos(an) * r, Math.sin(an) * r); } ctx.closePath(); ctx.fillStyle = C.gold; ctx.fill(); ctx.lineWidth = 3 * U; ctx.strokeStyle = C.ink; ctx.stroke(); }
+    else { ctx.beginPath(); ctx.arc(0, 0, 9 * U, 0, Math.PI * 2); ctx.fillStyle = '#ffe5ac'; ctx.fill(); ctx.lineWidth = 3.5 * U; ctx.strokeStyle = C.ink; ctx.stroke(); }
+    ctx.shadowColor = 'transparent';
+    if (text) {
+      ctx.font = `800 ${size}px Montserrat`; const tw = ctx.measureText(text).width, bw = tw + size * 1.1, bh = size * 1.75, dir = side === 'left' ? -1 : 1, lx = dir * 26 * U, ly = -22 * U;
+      ctx.strokeStyle = '#c0a57b'; ctx.lineWidth = 2.5 * U; ctx.beginPath(); ctx.moveTo(dir * 8 * U, -6 * U); ctx.lineTo(lx, ly); ctx.stroke();
+      const bx = side === 'left' ? lx - bw : lx, by = ly - bh / 2;
+      ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 10 * U; rr(bx, by, bw, bh, 7 * U); ctx.fillStyle = C.navy; ctx.fill(); ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = '#a78b63'; ctx.lineWidth = 2 * U; ctx.stroke();
+      ctx.fillStyle = C.cream; ctx.textBaseline = 'middle'; ctx.fillText(text, bx + size * 0.55, by + bh / 2 + 1 * U);
+      ctx.restore(); BOX('text', x + (bx) * sc, y + by * sc, x + (bx + bw) * sc, y + (by + bh) * sc, a * (sc > 0.7 ? 1 : 0), 'pin ' + text);
+    } else ctx.restore();
+    BOX('el', x - 12 * U, y - 12 * U, x + 12 * U, y + 12 * U, a, 'pindot');
+    return [x, y]; };
+  /** callout tag: navy box, gold side bar, Montserrat caps typed on. kind: gold | red | blue | white */
+  const TAGC = { gold: C.gold, red: '#ff8c78', blue: '#b4def0', white: C.cream };
+  K.T = (x, y, text, t0, t1, o = {}) => { const a = ea(t0, t1, 0.12, 0.4); if (a <= 0) return; const size = (o.size || 30) * U;
+    ctx.save(); ctx.globalAlpha = a; ctx.font = `900 ${size}px Montserrat`; const tw = ctx.measureText(text).width, fw = o.flag ? size * 1.5 + size * 0.4 : 0;
+    const w = tw + size * 1.4 + fw, h = size * 1.75, x0 = o.align === 'left' ? x : o.align === 'right' ? x - w : x - w / 2, rev = clamp((K.t - t0) / (0.2 + text.length * 0.012));
+    ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 14 * U; ctx.shadowOffsetY = 3 * U; rr(x0, y - h / 2, lerp(h, w, clamp(rev * 1.5)), h, 8 * U); ctx.fillStyle = C.navy; ctx.fill(); ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(167,139,99,0.9)'; ctx.lineWidth = 2 * U; ctx.stroke();
+    const col = TAGC[o.kind || 'white']; ctx.fillStyle = col; ctx.fillRect(x0 + size * 0.35, y - h * 0.3, 5 * U, h * 0.6);
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, y - h / 2, w * clamp(rev * 1.2), h); ctx.clip();
+    if (o.flag) { const fh = size * 0.95, fwid = fh * o.flag.width / o.flag.height; ctx.drawImage(o.flag, x0 + size * 0.75, y - fh / 2, fwid, fh); }
+    ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(text, x0 + size * 0.8 + fw, y + 1.5 * U);
+    ctx.restore(); ctx.restore(); BOX('text', x0, y - h / 2, x0 + w, y + h / 2, a * (rev > 0.3 ? 1 : 0), text); };
+  K.I = (img, x, y, h, t0, t1, o = {}) => icon(ctx, typeof img === 'string' ? im[img] : img, x, y, h * U, { alpha: ea(t0, t1, o.fi ?? 0.3, o.fo ?? 0.45) * (o.alpha ?? 1), scale: o.pop === false ? 1 : popIn(K.t, t0), flip: !!o.flip });
+  K.A = (img, x, y, h, n, t0, t1, o = {}) => army(ctx, typeof img === 'string' ? im[img] : img, x, y, h * U, n, { alpha: ea(t0, t1, o.fi ?? 0.3, 0.45) * (o.alpha ?? 1), scale: o.pop === false ? 1 : popIn(K.t, t0), flip: !!o.flip, t: K.t, march: o.march || 0, gap: o.gap ?? 0.5, U });
+  /** standard on a pole (the pack's symbolic standards, or the procedural Roman labarum); (x, y) = cloth centre */
+  K.flag = (img, x, y, h, t0, t1) => { if (typeof img === 'string') img = im[img]; flagEl(ctx, img, x, y, h * U, { alpha: ea(t0, t1, 0.3, 0.45), scale: popIn(K.t, t0), t: K.t, U, pole: 0.9 }); };
+  K.FL = (img, ll, t0, t1, o = {}) => { const [x, y] = K.S(ll, o.dy || 0); K.flag(img, x + (o.dx || 0) * U, y, o.h || 46, t0, t1); };
+  K.D = (img, x, y, s, label, t0, t1) => diamond(ctx, typeof img === 'string' ? im[img] : img, x, y, s * U, { label, alpha: ea(t0, t1, 0.25, 0.45), scale: popIn(K.t, t0), U });
+  K.dim = (a, rgb = '6,16,24') => { if (a <= 0) return; if (a >= 0.6) BOX('cover', 0, 0, W, H, 1); ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillRect(0, 0, W, H); };
+  /** full-frame illustration with a slow push; o.blur blurs and darkens it (a backdrop for diagrams and cards) */
+  K.full = (img, t0, t1, o = {}) => { if (typeof img === 'string') img = im[img]; const a = ea(t0, t1, o.fi ?? 0.6, o.fo ?? 0.6); if (a <= 0 || !img) return 0;
+    const s = Math.max(W / img.width, H / img.height) * (1.03 + (K.t - t0) * (o.push ?? 0.012));
+    ctx.save(); ctx.globalAlpha = a; if (o.blur) ctx.filter = `blur(${o.blur * U}px) brightness(${o.bright ?? 0.55}) saturate(0.9)`;
+    ctx.drawImage(img, W * (o.fx ?? 0.5) - img.width * s * (o.fx ?? 0.5), H * (o.fy ?? 0.5) - img.height * s * (o.fy ?? 0.5), img.width * s, img.height * s); ctx.filter = 'none';
+    vignette(ctx, W, H, 0.55); ctx.restore(); if (a > 0.6) BOX('cover', 0, 0, W, H, 1); return a; };
+  /** polyline arrow in screen space, drawn on with progress u (pack style: dark under-stroke, coloured stroke, dark-rimmed tip) */
+  K.arrow = (pts, u, { color = C.red, width = 10, dash = null, head = true, alpha = 1 } = {}) => {
+    if (u <= 0 || alpha <= 0 || pts.length < 2) return;
+    const d = [0]; for (let i = 1; i < pts.length; i++) d.push(d[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const L = d[d.length - 1] * clamp(u), q = [pts[0]];
+    for (let i = 1; i < pts.length; i++) { if (d[i] <= L) q.push(pts[i]); else { const s = (L - d[i - 1]) / (d[i] - d[i - 1]); q.push([lerp(pts[i - 1][0], pts[i][0], s), lerp(pts[i - 1][1], pts[i][1], s)]); break; } }
+    if (q.length < 2) return;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const path = () => { ctx.beginPath(); q.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); };
+    if (dash) ctx.setLineDash(dash.map((x) => x * U));
+    path(); ctx.strokeStyle = 'rgba(18,28,35,0.85)'; ctx.lineWidth = (width + 7) * U; ctx.stroke();
+    path(); ctx.strokeStyle = color; ctx.lineWidth = width * U; ctx.stroke(); ctx.setLineDash([]);
+    if (head) { const [x1, y1] = q[q.length - 1]; let k = q.length - 2; while (k > 0 && Math.hypot(q[k][0] - x1, q[k][1] - y1) < 6 * U) k--; const [x0, y0] = q[k];
+      const an = Math.atan2(y1 - y0, x1 - x0), Lh = width * 3.0 * U; ctx.fillStyle = color; ctx.strokeStyle = 'rgba(18,28,35,0.9)'; ctx.lineWidth = 3 * U;
+      ctx.beginPath(); ctx.moveTo(x1 + Math.cos(an) * Lh * 0.55, y1 + Math.sin(an) * Lh * 0.55); ctx.lineTo(x1 + Math.cos(an + 2.5) * Lh, y1 + Math.sin(an + 2.5) * Lh);
+      ctx.lineTo(x1 - Math.cos(an) * Lh * 0.05, y1 - Math.sin(an) * Lh * 0.05); ctx.lineTo(x1 + Math.cos(an - 2.5) * Lh, y1 + Math.sin(an - 2.5) * Lh); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+  };
+  /** a pack route (lon/lat polylines), drawn on over o.dur seconds */
+  K.RT = (name, t0, t1, o = {}) => { const r = meta.routes[name]; if (!r) return; const a = ea(t0, t1, 0.15, 0.5) * (o.alpha ?? 1); if (a <= 0) return;
+    r.pts.forEach((pl) => K.arrow(pl.map((p) => K.S(p)), (K.t - t0) / (o.dur || 1.2), { color: o.color || r.color, width: o.width || 11, head: o.head ?? r.tip, alpha: a })); };
+  K.routePt = (name, u) => { const pl = meta.routes[name].pts[0], d = [0]; for (let i = 1; i < pl.length; i++) d.push(d[i - 1] + Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1]));
+    const L = d[d.length - 1] * clamp(u); let i = 1; while (i < pl.length - 1 && d[i] < L) i++; const s = (L - d[i - 1]) / Math.max(1e-9, d[i] - d[i - 1]); return [lerp(pl[i - 1][0], pl[i][0], s), lerp(pl[i - 1][1], pl[i][1], s)]; };
+  /** a quadratic arrow between two lon/lat points */
+  K.Q = (a, b, t0, t1, o = {}) => { const [ax, ay] = Array.isArray(a[0]) ? a[0] : K.S(a), [bx, by] = K.S(b), bend = o.bend ?? 0.18, mx = (ax + bx) / 2 - (by - ay) * bend, my = (ay + by) / 2 + (bx - ax) * bend;
+    const pts = Array.from({ length: 31 }, (_, i) => { const s = i / 30; return [(1 - s) ** 2 * ax + 2 * (1 - s) * s * mx + s * s * bx, (1 - s) ** 2 * ay + 2 * (1 - s) * s * my + s * s * by]; });
+    K.arrow(pts, (K.t - t0) / (o.dur || 1.0), { color: o.color || C.red, width: o.width || 10, dash: o.dash || null, head: o.head ?? true, alpha: ea(t0, t1, 0.1, 0.5) }); };
+  /** glowing line along lon/lat points (water channels, borders) */
+  K.glow = (lls, a, { color = C.blue, width = 10 } = {}) => { if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.shadowColor = color; ctx.shadowBlur = 24 * U; ctx.strokeStyle = color; ctx.lineWidth = width * U; ctx.beginPath(); lls.forEach((p, i) => { const [x, y] = K.S(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.restore(); };
+  /** a one-off burst graphic (shatter, smoke, fracture): pops, grows and fades over d seconds */
+  K.burst = (img, x, y, w, t0, d = 0.9) => { if (typeof img === 'string') img = im[img]; const u = clamp((K.t - t0) / d); if (!img || u <= 0 || u >= 1) return;
+    const ww = w * U * (0.6 + 0.6 * ease(u)), hh = ww * img.height / img.width; ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI); ctx.drawImage(img, x - ww / 2, y - hh / 2, ww, hh); ctx.restore(); };
+
+  // ---- territories on plate 03: hand-drawn polygons clipped to the land matte, or the pack's land-clipped masks, tinted
+  const off = document.createElement('canvas'); off.width = W; off.height = H; const oc = off.getContext('2d');
+  const plateRect = (k) => { const [w, s, e, n] = meta.plates[k], [x0, y0] = K.v.p(w, n), [x1, y1] = K.v.p(e, s); return [x0, y0, x1 - x0, y1 - y0]; };
+  K.terr = (polys, color, a, o = {}) => { if (a <= 0) return; oc.setTransform(1, 0, 0, 1, 0, 0); oc.globalCompositeOperation = 'source-over'; oc.clearRect(0, 0, W, H);
+    if (o.img) { const r = plateRect(o.plate || '03'); oc.drawImage(typeof o.img === 'string' ? im[o.img] : o.img, ...r); oc.globalCompositeOperation = 'source-in'; oc.fillStyle = color; oc.fillRect(0, 0, W, H); }
+    else { oc.fillStyle = color; oc.beginPath(); polys.forEach((pl) => pl.forEach(([lo, la], i) => { const [x, y] = K.v.p(lo, la); i ? oc.lineTo(x, y) : oc.moveTo(x, y); })); oc.fill();
+      oc.globalCompositeOperation = 'destination-in'; oc.drawImage(im.matte_03, ...plateRect('03')); }
+    if (o.reveal) { const [cx, cy] = K.v.p(o.reveal[0], o.reveal[1]), R = Math.hypot(W, H) * ease(o.reveal[2]); oc.globalCompositeOperation = 'destination-in'; oc.beginPath(); oc.arc(cx, cy, Math.max(1, R), 0, Math.PI * 2); oc.fill(); }
+    oc.globalCompositeOperation = 'source-over';
+    // fill with a thin light rim (drop-shadow of the shape's own edge)
+    ctx.save(); ctx.globalAlpha = a * (o.img ? 0.95 : 0.66); ctx.filter = `drop-shadow(0 0 ${1.6 * U}px rgba(255,255,255,0.95))`; ctx.drawImage(off, 0, 0); ctx.restore(); };
+
+  // ---- the city schematic (1920 x 1080 frame)
+  let cityS = 1, cityX = 0, cityY = 0;
+  K.CS = (x, y) => [x * cityS + cityX, y * cityS + cityY];
+  K.cityBase = (a) => { if (a <= 0) return; const c = cityCam(K.t).slice(); c[2] = Math.min(0.985, c[2]);
+    c[0] = clamp(c[0], 960 * c[2] + 2, 1920 - 960 * c[2] - 2); c[1] = clamp(c[1], 540 * c[2] + 2, 1080 - 540 * c[2] - 2); cityS = (W / 1920) / c[2]; cityX = W / 2 - c[0] * cityS; cityY = H / 2 - c[1] * cityS;
+    ctx.save(); ctx.globalAlpha = a; ctx.drawImage(im.city_sat, cityX, cityY, 1920 * cityS, 1080 * cityS); ctx.restore(); if (a > 0.6) BOX('cover', 0, 0, W, H, 1); };
+  K.CL = (name, u = 1, a = 1, o = {}) => { const L = CITY[name]; if (!L || a <= 0 || u <= 0) return;
+    ctx.save(); ctx.setTransform(cityS, 0, 0, cityS, cityX, cityY); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (o.glow) { ctx.shadowColor = o.glow; ctx.shadowBlur = 26 * U / cityS; }
+    L.forEach((e) => {
+      if (e.k === 'path') {
+        if (e.fill && e.fill !== 'none') { ctx.globalAlpha = a * e.op * e.fop * (o.fa ?? 1) * clamp(u * 1.4 - 0.2); ctx.fillStyle = o.fill || e.fill; ctx.fill(e.p2); }
+        if (e.stroke && e.stroke !== 'none' && e.sw > 0) {
+          ctx.globalAlpha = a * e.op; ctx.strokeStyle = o.stroke && e.sw < 20 && !/^#(21|12|37|1c)/.test(e.stroke) ? o.stroke : e.stroke; ctx.lineWidth = e.sw * (o.wk || 1);
+          if (e.dash) ctx.setLineDash(e.dash);
+          if (u >= 1 || !e.pts.length) ctx.stroke(e.p2);
+          else { const n = Math.max(2, Math.round(u * 120)); ctx.beginPath(); for (let i = 0; i <= n; i++) { const [x, y] = e.pts[i]; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); }
+          ctx.setLineDash([]);
+          if (e.tip && e.pts.length) { const n = Math.max(2, Math.round(clamp(u) * 120)), [x1, y1] = e.pts[n], [x0, y0] = e.pts[Math.max(0, n - 4)], an = Math.atan2(y1 - y0, x1 - x0), Lh = e.sw * 3.1;
+            ctx.fillStyle = e.tip; ctx.strokeStyle = '#1c2730'; ctx.lineWidth = e.sw * 0.35; ctx.beginPath(); ctx.moveTo(x1 + Math.cos(an) * Lh * 0.5, y1 + Math.sin(an) * Lh * 0.5);
+            ctx.lineTo(x1 + Math.cos(an + 2.5) * Lh, y1 + Math.sin(an + 2.5) * Lh); ctx.lineTo(x1 + Math.cos(an - 2.5) * Lh, y1 + Math.sin(an - 2.5) * Lh); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        }
+      } else if (e.k === 'circle') { ctx.globalAlpha = a * e.op * clamp(u * 2); ctx.beginPath(); ctx.arc(+e.cx, +e.cy, +e.r, 0, Math.PI * 2); if (e.fill && e.fill !== 'none') { ctx.fillStyle = e.fill; ctx.fill(); } if (e.stroke) { ctx.strokeStyle = e.stroke; ctx.lineWidth = e.sw; ctx.stroke(); } }
+    });
+    ctx.restore(); };
+  /** wall cutaway panel: the pack's cutaway layers (1920 x 1080 frame) staged inside a rounded panel */
+  K.cutPanel = (a, layers) => { if (a <= 0) return; const w = 1580 * U, h = w * 1080 / 1920, x = (W - w) / 2, y = (H - h) / 2 + 20 * U;
+    ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 40 * U; rr(x, y, w, h, 18 * U); ctx.fillStyle = '#1b2830'; ctx.fill(); ctx.shadowColor = 'transparent';
+    ctx.save(); rr(x, y, w, h, 18 * U); ctx.clip();
+    layers.forEach(([img, t0, d = 0.5]) => { const u = clamp((K.t - t0) / d); if (u <= 0 || !im[img]) return; ctx.globalAlpha = a * u; ctx.drawImage(im[img], x, y + (1 - ease(u)) * 18 * U, w, h); });
+    ctx.restore(); ctx.globalAlpha = a; rr(x, y, w, h, 18 * U); ctx.strokeStyle = 'rgba(240,194,115,0.75)'; ctx.lineWidth = 3 * U; ctx.stroke(); ctx.restore();
+    BOX('cover', 0, 0, W, H, a > 0.6 ? 1 : 0); return [x, y, w / 1920]; };
+
+  // ------------------------------------------------------------------ camera (map and city), sfx
+  const moves = PARTS.flatMap((p) => p.moves);
+  const cam = cameraPath([29.4, 41.0, 16], moves, 0.004);
+  const cityCam = cameraPath([960, 540, 1], PARTS.flatMap((p) => p.cityMoves || []), 0.004);
+  const shakes = PARTS.flatMap((p) => p.shakes || []);
+  const shakeAt = (t) => { let a = 0; shakes.forEach(([a0, a1, amp]) => { a = Math.max(a, env(t, a0, a1, 0.1, 0.7) * amp); }); a *= U; return [Math.sin(t * 71) * a, Math.cos(t * 53) * a * 0.7]; };
+  const sfx = PARTS.flatMap((p) => p.sfx).concat(moves.filter((m) => !m.cut).map((m) => [m.t0, 'whoosh', Math.min(2, m.t1 - m.t0), 0.5])).sort((a, b) => a[0] - b[0]);
+
+  function render(t) {
+    const v = new View(W, H, cam(t), shakeAt(t));
+    K.v = v; K.t = t; K.shake = shakeAt(t);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.globalCompositeOperation = 'source-over';
+    drawPlates(ctx, v, plates);
+    vignette(ctx, W, H, 0.42);
+    let cin = 0, mini = 1;
+    PARTS.forEach((p) => { if (t < p.T0 - 1 || t > p.T1 + 1) return; const r = p.draw(K, t) || {}; cin = Math.max(cin, r.cin || 0); if (r.mini != null) mini = Math.min(mini, r.mini); });
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    minimap(ctx, W, H, im.plate_01_small_sat, meta.plates['01'], v, clamp((10 - v.span) / 3) * (1 - cin) * mini, U);
+    const fo = clamp((t - 290.8) / 1.5); if (fo > 0) { ctx.fillStyle = `rgba(0,0,0,${fo})`; ctx.fillRect(0, 0, W, H); }
+  }
+
+  return { render, duration: DURATION, sfx, silence: 9999, music: true, vo: 'data/const/vo_part1.wav', cues: {}, shots: [] };
+}
