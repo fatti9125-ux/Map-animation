@@ -82,16 +82,21 @@ export function drawPlates(ctx, v, plates, under = null) {
   ctx.fillStyle = COL.sea; ctx.fillRect(0, 0, v.W, v.H);
   (Array.isArray(under) ? under : [under]).forEach((u) => { if (!u || !u.img) return; const [w, s, e, n] = u.bb, [x0, y0] = v.p(w, n), [x1, y1] = v.p(e, s); ctx.drawImage(u.img, x0, y0, x1 - x0, y1 - y0); }); // wide low-res base(s) under the plates
   const vb = v.bbox(), vw = vb[2] - vb[0], vh = vb[3] - vb[1];
-  plates.forEach((pl, i) => {
-    if (!pl.img) return;
+  const alphas = plates.map((pl, i) => {
+    if (!pl.img) return 0;
+    if (i === 0) return 1;
     const [w, s, e, n] = pl.bb;
-    let a = 1;
-    if (i > 0) {
-      const m = Math.min((vb[0] - w) / vw, (e - vb[2]) / vw, (vb[1] - s) / vh, (n - vb[3]) / vh);
-      const need = v.k / (pl.img.width / (e - w)), base = v.k / (plates[0].img.width / (plates[0].bb[2] - plates[0].bb[0]));
-      a = clamp(m / 0.06) * clamp((base - 1.05) / 0.6) * (need < 4 ? 1 : 1);
-      if (a <= 0) return;
-    }
+    const m = Math.min((vb[0] - w) / vw, (e - vb[2]) / vw, (vb[1] - s) / vh, (n - vb[3]) / vh);
+    const base = v.k / (plates[0].img.width / (plates[0].bb[2] - plates[0].bb[0]));
+    return clamp(m / 0.06) * clamp((base - 1.05) / 0.6);
+  });
+  // a fully opaque finer plate covers the whole view: skip everything under it (big speed-up with many 8K plates)
+  let first = 0; alphas.forEach((a, i) => { if (a >= 1) first = i; });
+  plates.forEach((pl, i) => {
+    if (!pl.img || i < first) return;
+    const [w, s, e, n] = pl.bb;
+    const a = alphas[i];
+    if (a <= 0) return;
     const [x0, y0] = v.p(w, n), [x1, y1] = v.p(e, s);
     // crop the source to the visible part (big speed-up for 8K plates)
     const sx = Math.max(0, (-x0) / (x1 - x0)), sy = Math.max(0, (-y0) / (y1 - y0));

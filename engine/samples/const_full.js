@@ -1,4 +1,4 @@
-// Why couldn't anyone take Constantinople for 1,000 years? — episode (first part: 0:00–4:52).
+// Why couldn't anyone take Constantinople for 1,000 years? — the full episode (0:00–21:58). const_rest.js renders 4:51 → end.
 // Look: the satellite atlas matched to the user's "How Did America Become Independent" reference — NASA Blue Marble colour
 // (deep-blue sea, green/brown land) with the pack's own coastlines and hill-shading (scripts/sat_plates.py), vivid
 // territories, flags at every power, pins, the pack's own navy-and-gold graphics (date pills, labels, stat cards, the
@@ -6,30 +6,36 @@
 // schematic recoloured to the same satellite palette; its stage layers (water glows, walls, chain, arrows) are drawn on.
 // Assets: data/const (user's Drive pack, prepared by scripts/prep_const.py + sat_plates.py; not committed).
 import { clamp, lerp, ease, env, popIn, loadImages, cameraPath, View, drawPlates, vignette, icon, army, BOX, STYLE, setMapStyle, minimap, flagEl, diamond } from '../src/atlas.js';
-import * as P1 from './cst/p1.js';
-import * as P2 from './cst/p2.js';
 
-export const DURATION = 292.4;
-const PARTS = [P1, P2];
-const PLATES = ['01', '03', '07', '02']; // coarse -> fine
+export const DURATION = 1318.8;
+// parts load one by one: a part that fails to load becomes empty (and says so on screen) instead of breaking the rest
+const PART_FILES = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'];
+let PARTS = null;
+const PLATES0 = ['01', '03', '07', '02']; // plates of the parts that don't list their own
 export const C = { gold: '#f0c273', cream: '#fcf0da', ink: '#18242c', navy: 'rgba(24,38,46,0.95)', red: '#e07766', blue: '#9ed2e5', purple: '#8e5bd0' };
 
-export async function create(canvas, W, H) {
+export async function create(canvas, W, H, opts = {}) {
   setMapStyle('sat'); STYLE.cosLat = true;
   const ctx = canvas.getContext('2d');
   const U = H / 1080;
+  const OFF = opts.off || 0, END = opts.end || DURATION;
+  PARTS = await Promise.all(PART_FILES.map((n) => import(`./cst/${n}.js`).catch((e) => ({ T0: 0, T1: 99999, IMG: [], ERR: `${n}: ${e.message}`, draw: () => ({}) }))));
+  const ACT = PARTS.filter((p) => p.T1 > OFF - 2 && p.T0 < END + 2); // parts inside the rendered range (only their images load)
   const meta = await (await fetch('../data/const/const.json')).json();
-  const names = new Set([...PLATES.map((k) => `plate_${k}_sat.jpg`), 'plate_01_small_sat.jpg', 'city_sat.jpg', 'matte_03.png']);
+  const words = (await (await fetch('../data/const/vo_full_words.json')).json()).words;
+  const PLATES = [...new Set(ACT.flatMap((p) => p.PLATES || PLATES0))].sort((a, b) => (meta.plates[b][2] - meta.plates[b][0]) - (meta.plates[a][2] - meta.plates[a][0]));
+  const names = new Set([...PLATES.map((k) => `plate_${k}_sat.jpg`), 'plate_01_small_sat.jpg', 'plate_base_sat.jpg', 'city_sat.jpg', 'matte_03.png']);
   const svgs = new Set();
-  PARTS.forEach((p) => p.IMG.forEach((n) => (n.endsWith('.svg') ? svgs.add(n) : names.add(n))));
+  ACT.forEach((p) => p.IMG.forEach((n) => (n.endsWith('.svg') ? svgs.add(n) : names.add(n))));
   const im = await loadImages('../data/const/img', [...names]);
   await Promise.all([...svgs].map((n) => new Promise((res) => { const i = new Image(); i.onload = () => { im[n] = i; res(); }; i.onerror = () => res(); i.src = `../data/const/img/${n}`; })));
   Object.keys(im).forEach((k) => { const b = k.replace(/\.(png|jpg|svg)$/, ''); if (b !== k && !im[b]) im[b] = im[k]; });
   const plates = PLATES.map((k) => ({ img: im[`plate_${k}_sat.jpg`], bb: meta.plates[k] }));
-  // the land matte is greyscale (white = land): turn it into an alpha mask once, for destination-in clipping
-  { const m = im['matte_03.png'], c = document.createElement('canvas'); c.width = m.width; c.height = m.height; const g = c.getContext('2d'); g.drawImage(m, 0, 0);
+  const under = { img: im['plate_base_sat.jpg'], bb: [-40.0, -26.0, 110.0, 84.0] };
+  // the land mattes are greyscale (white = land): turn each into an alpha mask once, for destination-in clipping
+  Object.keys(im).filter((k) => /^matte_\d\d\.png$/.test(k)).forEach((k) => { const m = im[k], c = document.createElement('canvas'); c.width = m.width; c.height = m.height; const g = c.getContext('2d'); g.drawImage(m, 0, 0);
     const d = g.getImageData(0, 0, c.width, c.height), px = d.data; for (let i = 0; i < px.length; i += 4) { px[i + 3] = px[i]; px[i] = px[i + 1] = px[i + 2] = 255; }
-    g.putImageData(d, 0, 0); im.matte_03 = c; }
+    g.putImageData(d, 0, 0); im[k.slice(0, -4)] = c; });
   const PIN = meta.pins;
 
   // ------------------------------------------------------------------ the Roman standard (procedural labarum: purple field, gold chi-rho)
@@ -58,6 +64,15 @@ export async function create(canvas, W, H) {
 
   // ------------------------------------------------------------------ helpers shared by the parts
   const K = { ctx, W, H, U, im, meta, PIN, C, v: null, t: 0, labarum, CITY };
+  // ---- VO cues: K.cue('exact phrase', notBefore) = start time of the first match at or after notBefore (word timings)
+  const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, ''), WN = words.map((w) => norm(w[2])), memo = new Map();
+  K.missing = [];
+  K.cue = (phrase, after = 0) => { const key = phrase + '@' + after; if (memo.has(key)) return memo.get(key);
+    const tk = phrase.split(/\s+/).map(norm).filter(Boolean); let r = null;
+    for (let i = 0; i < words.length && r == null; i++) { if (words[i][0] < after - 0.05) continue; if (tk.every((x, j) => WN[i + j] === x)) r = words[i][0]; }
+    if (r == null) { K.missing.push(`${phrase}@${after}`); console.warn('CUE MISSING', phrase, after); r = after; }
+    memo.set(key, r); return r; };
+  K.cueEnd = (phrase, after = 0) => { const t0 = K.cue(phrase, after), n = phrase.split(/\s+/).filter((x) => norm(x)).length; const i = words.findIndex((w) => Math.abs(w[0] - t0) < 1e-6); return i >= 0 ? words[Math.min(words.length - 1, i + n - 1)][1] : t0; };
   const ea = (t0, t1, fi = 0.3, fo = 0.45) => env(K.t, t0, t1, fi, fo);
   K.ea = ea;
   K.S = (ll, dy = 0) => { const [x, y] = K.v.p(ll[0], ll[1]); return [x, y + dy * U]; };
@@ -113,7 +128,15 @@ export async function create(canvas, W, H) {
     if (o.flag) { const fh = size * 0.95, fwid = fh * o.flag.width / o.flag.height; ctx.drawImage(o.flag, x0 + size * 0.75, y - fh / 2, fwid, fh); }
     ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(text, x0 + size * 0.8 + fw, y + 1.5 * U);
     ctx.restore(); ctx.restore(); BOX('text', x0, y - h / 2, x0 + w, y + h / 2, a * (rev > 0.3 ? 1 : 0), text); };
-  K.I = (img, x, y, h, t0, t1, o = {}) => icon(ctx, typeof img === 'string' ? im[img] : img, x, y, h * U, { alpha: ea(t0, t1, o.fi ?? 0.3, o.fo ?? 0.45) * (o.alpha ?? 1), scale: o.pop === false ? 1 : popIn(K.t, t0), flip: !!o.flip });
+  K.I = (img, x, y, h, t0, t1, o = {}) => icon(ctx, typeof img === 'string' ? im[img] : img, x, y, h * U, { alpha: ea(t0, t1, o.fi ?? 0.3, o.fo ?? 0.45) * (o.alpha ?? 1), scale: o.pop === false ? 1 : popIn(K.t, t0), flip: !!o.flip,
+    rise: o.bob ? (Math.sin(K.t * 2.3 + x * 0.013) * 0.5 + 0.5) * o.bob * U : 0 });
+  /** icon riding along a pack route: u = progress 0..1 (ships, armies); o.dy lifts it above the line */
+  K.ride = (img, route, u, h, t0, t1, o = {}) => { const [x, y] = K.S(K.routePt(route, clamp(u)), o.dy || 0); K.I(img, x + (o.dx || 0) * U, y, h, t0, t1, { bob: 4, ...o }); };
+  /** falling snow over the whole frame (the pack's two snow layers, scrolled) */
+  K.snow = (a) => { if (a <= 0) return; [['g_Snow_Far', 40, 0.7], ['g_Snow_Near', 90, 1]].forEach(([n, sp, k]) => { const img = im[n]; if (!img) return; const y = ((K.t * sp * U) % H);
+    ctx.save(); ctx.globalAlpha = a * k; ctx.drawImage(img, 0, y - H, W, H); ctx.drawImage(img, 0, y, W, H); ctx.restore(); }); };
+  /** the pack's SIEGE n badge, top-left */
+  K.siege = (n, t0, t1) => K.G(`g_Siege_0${n}`, 200 * U, 80 * U, 300, t0, t1, { nobox: false });
   K.A = (img, x, y, h, n, t0, t1, o = {}) => army(ctx, typeof img === 'string' ? im[img] : img, x, y, h * U, n, { alpha: ea(t0, t1, o.fi ?? 0.3, 0.45) * (o.alpha ?? 1), scale: o.pop === false ? 1 : popIn(K.t, t0), flip: !!o.flip, t: K.t, march: o.march || 0, gap: o.gap ?? 0.5, U });
   /** standard on a pole (the pack's symbolic standards, or the procedural Roman labarum); (x, y) = cloth centre */
   K.flag = (img, x, y, h, t0, t1) => { if (typeof img === 'string') img = im[img]; flagEl(ctx, img, x, y, h * U, { alpha: ea(t0, t1, 0.3, 0.45), scale: popIn(K.t, t0), t: K.t, U, pole: 0.9 }); };
@@ -166,7 +189,7 @@ export async function create(canvas, W, H) {
   K.terr = (polys, color, a, o = {}) => { if (a <= 0) return; oc.setTransform(1, 0, 0, 1, 0, 0); oc.globalCompositeOperation = 'source-over'; oc.clearRect(0, 0, W, H);
     if (o.img) { const r = plateRect(o.plate || '03'); oc.drawImage(typeof o.img === 'string' ? im[o.img] : o.img, ...r); oc.globalCompositeOperation = 'source-in'; oc.fillStyle = color; oc.fillRect(0, 0, W, H); }
     else { oc.fillStyle = color; oc.beginPath(); polys.forEach((pl) => pl.forEach(([lo, la], i) => { const [x, y] = K.v.p(lo, la); i ? oc.lineTo(x, y) : oc.moveTo(x, y); })); oc.fill();
-      oc.globalCompositeOperation = 'destination-in'; oc.drawImage(im.matte_03, ...plateRect('03')); }
+      oc.globalCompositeOperation = 'destination-in'; oc.drawImage(im['matte_' + (o.plate || '03')], ...plateRect(o.plate || '03')); }
     if (o.reveal) { const [cx, cy] = K.v.p(o.reveal[0], o.reveal[1]), R = Math.hypot(W, H) * ease(o.reveal[2]); oc.globalCompositeOperation = 'destination-in'; oc.beginPath(); oc.arc(cx, cy, Math.max(1, R), 0, Math.PI * 2); oc.fill(); }
     oc.globalCompositeOperation = 'source-over';
     // fill with a thin light rim (drop-shadow of the shape's own edge)
@@ -205,26 +228,34 @@ export async function create(canvas, W, H) {
     ctx.restore(); ctx.globalAlpha = a; rr(x, y, w, h, 18 * U); ctx.strokeStyle = 'rgba(240,194,115,0.75)'; ctx.lineWidth = 3 * U; ctx.stroke(); ctx.restore();
     BOX('cover', 0, 0, W, H, a > 0.6 ? 1 : 0); return [x, y, w / 1920]; };
 
-  // ------------------------------------------------------------------ camera (map and city), sfx
-  const moves = PARTS.flatMap((p) => p.moves);
+  // ------------------------------------------------------------------ camera (map and city), sfx — parts with setup(K) build theirs from VO cues
+  const SET = PARTS.map((p) => { if (!p.setup) return p; try { return p.setup(K); } catch (e) { p.ERR = `setup ${p.T0}: ${e.message}`; return {}; } });
+  const byT = (a, b) => a.t0 - b.t0;
+  const moves = SET.flatMap((p) => p.moves || []).sort(byT);
   const cam = cameraPath([29.4, 41.0, 16], moves, 0.004);
-  const cityCam = cameraPath([960, 540, 1], PARTS.flatMap((p) => p.cityMoves || []), 0.004);
-  const shakes = PARTS.flatMap((p) => p.shakes || []);
+  const cityCam = cameraPath([960, 540, 1], SET.flatMap((p) => p.cityMoves || []).sort(byT), 0.004);
+  const shakes = SET.flatMap((p) => p.shakes || []);
   const shakeAt = (t) => { let a = 0; shakes.forEach(([a0, a1, amp]) => { a = Math.max(a, env(t, a0, a1, 0.1, 0.7) * amp); }); a *= U; return [Math.sin(t * 71) * a, Math.cos(t * 53) * a * 0.7]; };
-  const sfx = PARTS.flatMap((p) => p.sfx).concat(moves.filter((m) => !m.cut).map((m) => [m.t0, 'whoosh', Math.min(2, m.t1 - m.t0), 0.5])).sort((a, b) => a[0] - b[0]);
+  const sfx = SET.flatMap((p) => p.sfx || []).concat(moves.filter((m) => !m.cut).map((m) => [m.t0, 'whoosh', Math.min(2, m.t1 - m.t0), 0.5])).sort((a, b) => a[0] - b[0]);
 
-  function render(t) {
+  function render(t0) {
+    const t = t0 + OFF;
     const v = new View(W, H, cam(t), shakeAt(t));
     K.v = v; K.t = t; K.shake = shakeAt(t);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.globalCompositeOperation = 'source-over';
-    drawPlates(ctx, v, plates);
+    drawPlates(ctx, v, plates, under);
     vignette(ctx, W, H, 0.42);
     let cin = 0, mini = 1;
-    PARTS.forEach((p) => { if (t < p.T0 - 1 || t > p.T1 + 1) return; const r = p.draw(K, t) || {}; cin = Math.max(cin, r.cin || 0); if (r.mini != null) mini = Math.min(mini, r.mini); });
+    const errs = [];
+    ACT.forEach((p) => { if (p.ERR) { errs.push(p.ERR); return; } if (t < p.T0 - 1 || t > p.T1 + 1) return;
+      ctx.save(); let r = {}; try { r = p.draw(K, t) || {}; } catch (e) { errs.push(`${p.T0}: ${e.message}`); } ctx.restore();
+      cin = Math.max(cin, r.cin || 0); if (r.mini != null) mini = Math.min(mini, r.mini); });
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     minimap(ctx, W, H, im.plate_01_small_sat, meta.plates['01'], v, clamp((10 - v.span) / 3) * (1 - cin) * mini, U);
-    const fo = clamp((t - 290.8) / 1.5); if (fo > 0) { ctx.fillStyle = `rgba(0,0,0,${fo})`; ctx.fillRect(0, 0, W, H); }
+    if (errs.length) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.font = `700 ${22 * U}px monospace`; ctx.fillStyle = '#ff3030'; errs.forEach((e, i) => ctx.fillText('ERROR ' + e.slice(0, 120), 20 * U, H - 30 * U - i * 28 * U)); }
+    const fo = Math.max(clamp((t - (END - 1.4)) / 1.3), OFF > 0 ? 1 - clamp((t - OFF) / 0.8) : 0); if (fo > 0) { ctx.fillStyle = `rgba(0,0,0,${fo})`; ctx.fillRect(0, 0, W, H); }
   }
 
-  return { render, duration: DURATION, sfx, silence: 9999, music: true, vo: 'data/const/vo_part1.wav', cues: {}, shots: [] };
+  const sfxR = sfx.map(([tt, ...r]) => [tt - OFF, ...r]).filter(([tt]) => tt >= 0 && tt < END - OFF);
+  return { render, duration: END - OFF, sfx: sfxR, silence: 9999, music: true, vo: opts.vo || 'data/const/vo_full.wav', cues: {}, shots: [], missing: K.missing };
 }
