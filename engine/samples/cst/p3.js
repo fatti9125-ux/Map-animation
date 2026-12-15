@@ -82,7 +82,7 @@ export function draw(K, t) {
     K.terr(null, PERS, pa, { img: 'terr_Sasanian_626_Editorial.png', plate: '04', reveal: [CTES[0], CTES[1], clamp((t - Q.persian - 0.2) / 2.2)] });
     K.T(W / 2, 78 * U, 'EARLY 600s', Q.early + 1.1, Q.y626 - 0.1, { kind: 'gold', size: 30 });
     { const [x, y] = S(CTES); K.flag('g_Persians_Symbolic_Standard', x + 14 * U, y - 46 * U, 40, Q.persian + 0.6, Q.camped + 1.2); }
-    { const [x, y] = S([51.0, 34.6]); K.G('g_Sasanian_Persia', x, y, 330, Q.persian + 0.9, Q.camped + 1.2); }
+    { const [x, y] = S([48.5, 34.0]); K.G('g_Sasanian_Persia', x, y, 330, Q.persian + 0.9, Q.camped + 1.2); }
     { const [x, y] = S([47.5, 30.6]); K.G('g_Persians_Map_Badge', x, y, 150, Q.war, Q.camped + 1.2); }
     K.T(W / 2, 170 * U, 'THE LONGEST WAR', Q.war, Q.take - 0.1, { kind: 'red', size: 30 });
     { const [x, y] = S([27.0, 38.3]); K.T(x, y, 'ROMANS', Q.romans, Q.camped + 1.2, { kind: 'gold', size: 26, flag: K.labarum }); }
@@ -233,7 +233,7 @@ export function draw(K, t) {
     K.I('Byzantine_Dromon', lerp(260, 760, sl) * U, 830 * U, 420, Q.ram - 0.1, Q.within + 0.1, { pop: false, alpha: rm, bob: 6 });
     const sink = ease(clamp((t - Q.sink) / 1.2));
     ctx.save(); ctx.globalAlpha = rm; ctx.translate(1290 * U, (800 + sink * 70) * U); ctx.rotate(sink * 0.35); K.I('Persian_Timber_Raft', 0, 0, 170, Q.ram - 0.1, Q.within + 0.1, { pop: false, alpha: 1 - sink * 0.6 }); ctx.restore();
-    ctx.save(); ctx.globalAlpha = rm; ctx.translate(1600 * U, (840 + sink * 60) * U); ctx.rotate(-sink * 0.3); K.I('Slav_Monoxylon', 0, 0, 120, Q.ram + 0.1, Q.within + 0.1, { pop: false, alpha: 1 - sink * 0.6, flip: true }); ctx.restore();
+    ctx.save(); ctx.globalAlpha = rm; ctx.translate(1700 * U, (840 + sink * 60) * U); ctx.rotate(-sink * 0.3); K.I('Slav_Monoxylon', 0, 0, 120, Q.ram + 0.1, Q.within + 0.1, { pop: false, alpha: 1 - sink * 0.6, flip: true }); ctx.restore();
     K.burst('g_Arrow_Shatter_Burst', 1120 * U, 690 * U, 260, Q.ram + 0.6, 0.9);
     K.G('g_Sinking_Ship_Wake', 1300 * U, 870 * U, 300, Q.sink, Q.within + 0.1, { nobox: true, alpha: rm });
     K.G('g_Sinking_Ship_Wake', 1610 * U, 900 * U, 240, Q.sink + 0.3, Q.within + 0.1, { nobox: true, alpha: rm });
@@ -247,7 +247,7 @@ export function draw(K, t) {
     K.P(CPL, 'CONSTANTINOPLE', Q.within + 0.1, e5, { star: true, side: 'right', size: 20 });
     K.T(W / 2, 150 * U, 'WITHIN TWO DAYS', Q.within + 0.2, Q.never - 0.1, { kind: 'gold', size: 30 });
     K.RT('04_Avar_Retreat_North', Q.leave - 0.4, e5, { dur: 1.8, width: 11 });
-    K.ride('Avar_Cavalry', '04_Avar_Retreat_North', (t - Q.leave + 0.4) / 1.8, 80, Q.leave - 0.3, e5, { bob: 0 });
+    K.ride('Avar_Cavalry', '04_Avar_Retreat_North', Math.min(0.8, (t - Q.leave + 0.4) / 1.8), 80, Q.leave - 0.3, e5, { bob: 0 });
     { const [x, y] = S([23.5, 46.6]); K.flag('g_Avars_Symbolic_Standard', x + 14 * U, y - 46 * U, 38, Q.leave + 1.0, e5); K.G('g_Avars_Map_Badge', x - 170 * U, y + 30 * U, 150, Q.leave + 1.2, e5); }
     { const [x, y] = S([23.5, 46.6]); K.burst('g_Arrow_Shatter_Burst', x - 170 * U, y + 30 * U, 200, Q.never + 0.3, 0.9); }
     K.T(W / 2, 150 * U, 'NEVER A SERIOUS THREAT AGAIN', Q.never, e5, { kind: 'red', size: 30 });
@@ -257,7 +257,7 @@ export function draw(K, t) {
     const e6 = Q.hold2 + 1.2;
     K.terr(null, PERS, ea(Q.year + 0.3, e6, 0.5, 0.6), { img: 'terr_Sasanian_626_Editorial.png', plate: '04' });
     K.RT('04_Persian_Retreat_East', Q.defeats, e6, { dur: 1.6, width: 11 });
-    K.ride('Sasanian_Infantry', '04_Persian_Retreat_East', (t - Q.defeats) / 1.6, 70, Q.defeats + 0.1, e6, { bob: 0 });
+    K.ride('Sasanian_Infantry', '04_Persian_Retreat_East', Math.min(0.8, (t - Q.defeats) / 1.6), 70, Q.defeats + 0.1, e6, { bob: 0 });
     { const [x, y] = S(CTES); K.D('p_Heraclius', x - 110 * U, y - 40 * U, 60, '', Q.defeats + 0.2, e6);
       K.flag(K.labarum, x + 14 * U, y - 46 * U, 40, Q.lands, e6);
       K.A('Byzantine_Defender', x + 40 * U, y + 120 * U, 54, 4, Q.lands + 0.2, e6, { gap: 0.5 });

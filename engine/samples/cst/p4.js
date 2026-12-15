@@ -97,7 +97,7 @@ export function draw(K, t) {
     { const [x, y] = S(ARAB); K.flag('g_Arabs_Symbolic_Standard', x + 14 * U, y - 46 * U, 40, Q.power, e);
       K.G('g_Arabs_Map_Badge', x + 150 * U, y + 40 * U, 150, Q.power + 0.4, e);
       K.A('Caliphate_Infantry', x + 175 * U, y + 140 * U, 64, 5, Q.armies, e, { gap: 0.45 }); }
-    { const [x, y] = S([46.0, 22.3]); K.G('g_The_Caliphate', x, y + 100 * U, 330, Q.calif, e); }
+    { const [x, y] = S([44.5, 24.0]); K.G('g_The_Caliphate', x, y + 60 * U, 330, Q.calif, e); }
     K.P(CPL, '', Q.s630 + 1.0, e, { star: true });
     { const [x, y] = S(CPL); K.flag(K.labarum, x + 30 * U, y - 62 * U, 34, Q.s630 + 1.1, Q.egypt + 1.0); }
     K.RT('05_Arabia_to_Syria', Q.syria - 0.3, e, { dur: 1.2, width: 10 });
@@ -125,7 +125,7 @@ export function draw(K, t) {
     const e = Q.liquid + 0.6;
     K.date('g_c672', Q.c672 + 0.2, e);
     K.P(CPL, 'CONSTANTINOPLE', Q.c672 + 0.8, e, { star: true, side: 'left', size: 22 });
-    { const [x, y] = S(CPL); K.flag(K.labarum, x + 30 * U, y - 62 * U, 36, Q.refugee, e); }
+    { const [x, y] = S(CPL); K.flag(K.labarum, x - 40 * U, y - 70 * U, 36, Q.refugee, e); }
     K.P(SYR, 'SYRIA', Q.c672 + 1.0, e, { side: 'right', size: 22 });
     K.RT('05_Kallinikos_from_Syria', Q.refugee, e, { dur: 2.0, width: 10 });
     { const p = K.routePt('05_Kallinikos_from_Syria', clamp((t - Q.refugee) / 2.0)); const [x, y] = S(p); K.D('p_Kallinikos', x, y - 70 * U, 46, '', Q.refugee + 0.2, e); }
@@ -158,7 +158,7 @@ export function draw(K, t) {
     K.G('g_State_Secret', W / 2, 220 * U, 400, Q.state, Q.workers - 0.1);
     K.G('g_Locked_Secret', W / 2 - 330 * U, 560 * U, 120, Q.state + 0.3, Q.lost + 1.0);
     K.T(W / 2, 220 * U, 'WORKERS KNOW ONLY THEIR OWN PART', Q.workers, Q.capture - 0.1, { kind: 'gold', size: 28 });
-    [[520, 520, 'PART 1'], [W / U / 2, 340, 'PART 2'], [1400, 600, 'PART 3']].forEach(([x, y, s], i) => K.T(x * U, y * U, s, Q.workers + 0.5 + i * 0.5, Q.capture - 0.1, { kind: 'blue', size: 24 }));
+    [[400, 440, 'PART 1'], [W / U / 2, 340, 'PART 2'], [1520, 440, 'PART 3']].forEach(([x, y, s], i) => K.T(x * U, y * U, s, Q.workers + 0.5 + i * 0.5, Q.capture - 0.1, { kind: 'blue', size: 24 }));
     K.I('Caliphate_Infantry', 380 * U, 1040 * U, 400, Q.capture, Q.lost + 1.0, { alpha: sa });
     K.G('g_Bronze_Prow_Detail', 1450 * U, 820 * U, 230, Q.capture + 0.3, Q.lost + 1.0);
     K.T(W / 2, 220 * U, 'ENEMIES CAPTURE THE EQUIPMENT…', Q.capture, Q.cant - 0.1, { kind: 'white', size: 28 });
@@ -171,6 +171,7 @@ export function draw(K, t) {
     if (pa > 0) { K.dim(0.25 * pa); }
     K.T(W / 2, 470 * U, 'TODAY: MAINLY PETROLEUM?', Q.today + 0.3, Q.s670, { kind: 'gold', size: 34 });
     K.G('g_Legend_Question_Marker', W / 2, 640 * U, 130, Q.today + 0.3, Q.s670);
+    K.G('g_Fire_Plume', W / 2 - 330 * U, 650 * U, 260, Q.petrol - 0.4, Q.s670, { nobox: true }); K.G('g_Fire_On_Water', W / 2 + 330 * U, 660 * U, 230, Q.petrol + 0.2, Q.s670, { nobox: true });
     K.T(W / 2, 820 * U, 'NO ONE KNOWS FOR SURE', Q.nosure, Q.s670, { kind: 'white', size: 30 });
     cin = gf;
   }
@@ -208,7 +209,7 @@ export function draw(K, t) {
     // how big was it?
     K.G('g_Blockade_Debated', W / 2, 170 * U, 440, Q.argue, Q.survives - 0.1);
     { const [x, y] = S(CPL); K.G('g_Legend_Question_Marker', x - 150 * U, y + 130 * U, 80, Q.argue + 0.5, Q.survives); }
-    { const [x, y] = S([28.2, 40.55]); K.T(x, y, 'A LOOSE BLOCKADE?', Q.loose, Q.survives, { kind: 'blue', size: 24 }); K.T(x, y + 70 * U, 'A FEW YEARS EARLIER?', Q.earlier, Q.survives, { kind: 'blue', size: 24 }); }
+    { const [x, y] = S([28.95, 40.55]); K.T(x, y, 'A LOOSE BLOCKADE?', Q.loose, Q.survives, { kind: 'blue', size: 24 }); K.T(x, y + 70 * U, 'A FEW YEARS EARLIER?', Q.earlier, Q.survives, { kind: 'blue', size: 24 }); }
     K.G('g_Result_Holds', W / 2, 170 * U, 420, Q.survives, e);
   }
   // ---------------------------------------------------------------- 494–526: siege 3 — 717: Maslama's army and the great fleet (map 06)
@@ -224,11 +225,11 @@ export function draw(K, t) {
     K.T(W / 2, 170 * U, 'THE CALIPH\'S BROTHER', Q.brother, Q.crosses + 1.0, { kind: 'gold', size: 28 });
     K.RT('06_717_Land_Force', Q.crosses - 0.2, e, { dur: 1.6, width: 11 });
     K.ride('Caliphate_Infantry', '06_717_Land_Force', (t - Q.crosses + 0.2) / 1.6, 60, Q.crosses, Q.digs + 0.4, { bob: 0 });
-    { const [x, y] = S([28.25, 41.35]); K.G('g_Europe', x, y - 40 * U, 230, Q.crosses + 0.6, Q.fleet); }
+    { const [x, y] = S([27.6, 41.25]); K.G('g_Europe', x, y, 230, Q.crosses + 0.6, Q.fleet); }
     { const [x, y] = S([28.7, 41.12]); K.A('Caliphate_Infantry', x, y, 64, t > Q.n120 ? 8 : 5, Q.digs, e, { gap: 0.42 }); K.flag('g_Arabs_Symbolic_Standard', x - 90 * U, y - 110 * U, 36, Q.digs + 0.2, e); }
     { const [x, y] = S([28.7, 41.12]); K.T(x - 70 * U, y + 80 * U, 'DUG IN AT THE LAND WALLS', Q.digs + 0.3, Q.sources, { kind: 'red', size: 22 }); K.T(x - 70 * U, y + 80 * U, '120,000 MEN?', Q.n120 + 0.2, e, { kind: 'gold', size: 24 }); }
     K.RT('06_717_Naval_Force', Q.fleet, e, { dur: 2.0, width: 11 });
-    [0, 0.35, 0.7].forEach((d, i) => K.ride('Caliphate_Galley', '06_717_Naval_Force', (t - Q.fleet - d) / 2.4 * (1 - i * 0.12), 54, Q.fleet + d, e, {}));
+    [0, 0.35, 0.7].forEach((d, i) => K.ride('Caliphate_Galley', '06_717_Naval_Force', Math.min(0.86 - i * 0.07, (t - Q.fleet - d) / 2.4), 54, Q.fleet + d, e, {}));
     { const [x, y] = S([27.9, 40.75]); K.G('g_Sea_of_Marmara', x, y + 60 * U, 250, Q.fleet + 0.6, Q.sources); }
     // the claimed numbers
     K.G('g_718_Fleet_And_Army', 1500 * U, 960 * U, 460, Q.sources + 0.4, e);
@@ -236,9 +237,9 @@ export function draw(K, t) {
       K.flag('g_Arabs_Symbolic_Standard', x + 110 * U, y - 40 * U, 34, Q.back + 0.4, Q.crosses + 0.4); K.T(x, y + 110 * U, 'SUMMER 717', Q.summer, Q.crosses + 0.4, { kind: 'gold', size: 24 }); }
     [[[27.7, 40.65], 0], [[27.95, 40.55], 0.2], [[28.2, 40.62], 0.4], [[27.5, 40.52], 0.6], [[28.4, 40.5], 0.8]].forEach(([ll, d], i) => { const [x, y] = S(ll); K.I('Caliphate_Galley', x, y, 46, Q.n1800 + d, e, { bob: 3, flip: i % 2 === 1 }); });
     { const [x, y] = S([27.95, 40.42]); K.T(x, y + 10 * U, '1,800 SHIPS?', Q.n1800 + 0.4, e, { kind: 'gold', size: 26 }); }
-    K.G('g_Legend_Question_Marker', 1250 * U, 960 * U, 80, Q.inflated + 0.3, e);
-    K.T(W / 2, 170 * U, 'PROBABLY INFLATED', Q.inflated + 0.2, Q.largest - 0.1, { kind: 'red', size: 28 });
-    K.T(W / 2, 170 * U, 'ONE OF THE LARGEST ATTACKS OF THE AGE', Q.largest, e, { kind: 'gold', size: 28 });
+    K.G('g_Legend_Question_Marker', 1200 * U, 960 * U, 80, Q.inflated + 0.3, e);
+    K.T(700 * U, 1000 * U, 'PROBABLY INFLATED', Q.inflated + 0.2, Q.largest - 0.1, { kind: 'red', size: 28 });
+    K.T(700 * U, 1000 * U, 'ONE OF THE LARGEST ATTACKS OF THE AGE', Q.largest, e, { kind: 'gold', size: 28 });
   }
   // ---------------------------------------------------------------- 526–546: inside — Leo III, Greek fire on the approach, food by sea (city schematic)
   const cA = ea(Q.inside - 0.6, Q.wint + 0.5, 0.5, 0.5);
@@ -302,7 +303,7 @@ export function draw(K, t) {
       if (t > Q.desert) K.flag(K.labarum, x + 40 * U, y - 80 * U, 28, Q.desert + 0.3 + i * 0.3, e); });
     { const [x, y] = S([35.6, 30.4]); K.T(x + 40 * U, y, 'EGYPTIAN CHRISTIANS', Q.xian + 0.4, e, { kind: 'blue', size: 24, flag: K.labarum }); }
     K.T(W / 2 + 380 * U, 170 * U, 'THEY DESERT TO THE BYZANTINES', Q.desert, Q.captured - 0.1, { kind: 'gold', size: 28 });
-    K.T(W / 2 + 380 * U, 170 * U, 'CAPTURED OR BURNED', Q.captured, e, { kind: 'red', size: 30 });
+    K.T(W / 2 + 380 * U, 170 * U, 'CAPTURED OR BURNED', Q.captured, Q.ally + 0.3, { kind: 'red', size: 30 });
   }
   // ---------------------------------------------------------------- 570–583: an unexpected ally — the Bulgars attack the Arab camp; 15 August 718 (map 07)
   if (t > Q.ally - 0.4 && t < Q.storms + 1.2) {
@@ -310,7 +311,7 @@ export function draw(K, t) {
     K.P(CPL, 'CONSTANTINOPLE', Q.ally + 0.8, e, { star: true, side: 'right', size: 20 });
     { const [x, y] = S([28.6, 41.15]); K.I('Umayyad_Winter_Camp', x - 30 * U, y + 10 * U, 70, Q.ally + 1.0, e); K.flag('g_Arabs_Symbolic_Standard', x - 110 * U, y - 70 * U, 30, Q.ally + 1.2, e); }
     K.RT('07_718_Bulgar_Relief', Q.bulgars - 0.4, e, { dur: 1.6, width: 11 });
-    K.ride('Bulgar_Cavalry', '07_718_Bulgar_Relief', (t - Q.bulgars + 0.4) / 1.6, 74, Q.bulgars - 0.3, e, { bob: 0, flip: true });
+    K.ride('Bulgar_Cavalry', '07_718_Bulgar_Relief', Math.min(0.86, (t - Q.bulgars + 0.4) / 1.6), 74, Q.bulgars - 0.3, e, { bob: 0, flip: true });
     { const [x, y] = S([26.0, 44.13]); K.flag('g_Bulgars_Symbolic_Standard', x + 14 * U, y - 46 * U, 40, Q.ally + 0.6, e);
       K.G('g_Bulgars', x - 170 * U, y + 30 * U, 230, Q.bulgars, e);
       K.G('g_Bulgars_Map_Badge', x - 170 * U, y + 125 * U, 140, Q.bulgars + 0.3, e);
