@@ -270,8 +270,8 @@ export function draw(K, t) {
     const end = Q.july + 1.0;
     K.P(VEN, '', Q.young - 0.2, end, { star: true });
     { const [x, y] = S(VEN); K.G('g_Venice', x + 40 * U, y - 104 * U, 220, Q.young - 0.2, end); K.flag('g_Crusaders_Symbolic_Standard', x + 56 * U, y - 34 * U, 40, Q.young - 0.2, end); }
-    K.P(CPL, 'CONSTANTINOPLE', Q.young, end, { star: true, side: 'left', size: 20 });
-    { const [x, y] = S(CPL); K.flag(K.labarum, x + 26 * U, y - 60 * U, 34, Q.young + 0.1, end); }
+    K.P(CPL, 'CONSTANTINOPLE', Q.young + 1.4, end, { star: true, side: 'left', size: 20 });
+    { const [x, y] = S(CPL); K.flag(K.labarum, x + 26 * U, y - 60 * U, 34, Q.young + 1.5, end); }
     K.RT('09_Alexios_to_Crusader_Camp', Q.young + 0.4, Q.turns, { dur: 2.4, width: 11 });
     { const u = 0.12 + clamp((t - Q.young - 0.4) / 2.6) * 0.78; const [x, y] = S(K.routePt('09_Alexios_to_Crusader_Camp', u));
       K.D('p_Alexios_IV_Angelos', x, y - 70 * U, 60, 'ALEXIOS', Q.young + 0.5, Q.payoff - 0.1); }
@@ -448,7 +448,7 @@ export function draw(K, t) {
     const pts = K.meta.routes['09_Fourth_Crusade_Fleet_Diversion'].pts[0].slice().reverse();
     K.arrow(pts.map((p) => S(p)), (t - Q.shipped + 0.2) / 2.4, { color: '#f0c273', width: 12, alpha: ea(Q.shipped - 0.2, end, 0.1, 0.4) });
     { const u = clamp((t - Q.shipped) / 2.6), back = (k) => K.routePt('09_Fourth_Crusade_Fleet_Diversion', 1 - k);
-      const [x, y] = S(back(u * 0.9)); K.I('Venetian_Transport_1204', x, y, 66, Q.shipped, Q.stmark + 0.2, { bob: 3 }); K.I('Bronze_Horses_of_St_Marks', x, y - 60 * U, 60, Q.shipped + 0.1, Q.stmark + 0.2); }
+      const [x, y] = S(back(0.1 + u * 0.8)); K.I('Venetian_Transport_1204', x, y, 66, Q.shipped, Q.stmark + 0.2, { bob: 3 }); K.I('Bronze_Horses_of_St_Marks', x, y - 60 * U, 60, Q.shipped + 0.1, Q.stmark + 0.2); }
     K.P(VEN, '', Q.shipped + 0.4, end, { star: true });
     { const [x, y] = S(VEN); K.G('g_Venice', x - 170 * U, y + 20 * U, 220, Q.shipped + 0.4, end);
       K.I('Bronze_Horses_of_St_Marks', x + 100 * U, y + 190 * U, 120, Q.stmark - 0.3, end);
