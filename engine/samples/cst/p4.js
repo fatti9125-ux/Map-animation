@@ -171,7 +171,7 @@ export function draw(K, t) {
     if (pa > 0) { K.dim(0.25 * pa); }
     K.T(W / 2, 470 * U, 'TODAY: MAINLY PETROLEUM?', Q.today + 0.3, Q.s670, { kind: 'gold', size: 34 });
     K.G('g_Legend_Question_Marker', W / 2, 640 * U, 130, Q.today + 0.3, Q.s670);
-    K.G('g_Fire_Plume', W / 2 - 330 * U, 650 * U, 260, Q.petrol - 0.4, Q.s670, { nobox: true }); K.G('g_Fire_On_Water', W / 2 + 330 * U, 660 * U, 230, Q.petrol + 0.2, Q.s670, { nobox: true });
+    K.G('g_Fire_Plume', W / 2 - 330 * U, 650 * U, 260, Q.petrol - 0.4, Q.s670); K.G('g_Fire_On_Water', W / 2 + 330 * U, 660 * U, 230, Q.petrol + 0.2, Q.s670); K.T(W / 2, 330 * U, 'THE EXACT RECIPE IS LOST', Q.today + 1.6, Q.petrol - 0.2, { kind: 'white', size: 24 });
     K.T(W / 2, 820 * U, 'NO ONE KNOWS FOR SURE', Q.nosure, Q.s670, { kind: 'white', size: 30 });
     cin = gf;
   }
