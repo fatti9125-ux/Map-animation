@@ -97,7 +97,7 @@ export function draw(K, t) {
     { const [x, y] = S(ARAB); K.flag('g_Arabs_Symbolic_Standard', x + 14 * U, y - 46 * U, 40, Q.power, e);
       K.G('g_Arabs_Map_Badge', x + 150 * U, y + 40 * U, 150, Q.power + 0.4, e);
       K.A('Caliphate_Infantry', x + 175 * U, y + 140 * U, 64, 5, Q.armies, e, { gap: 0.45 }); }
-    { const [x, y] = S([44.5, 24.0]); K.G('g_The_Caliphate', x, y + 60 * U, 330, Q.calif, e); }
+    { const [x, y] = S([50.5, 28.0]); K.G('g_The_Caliphate', x, y, 330, Q.calif, e); }
     K.P(CPL, '', Q.s630 + 1.0, e, { star: true });
     { const [x, y] = S(CPL); K.flag(K.labarum, x + 30 * U, y - 62 * U, 34, Q.s630 + 1.1, Q.egypt + 1.0); }
     K.RT('05_Arabia_to_Syria', Q.syria - 0.3, e, { dur: 1.2, width: 10 });
@@ -125,10 +125,10 @@ export function draw(K, t) {
     const e = Q.liquid + 0.6;
     K.date('g_c672', Q.c672 + 0.2, e);
     K.P(CPL, 'CONSTANTINOPLE', Q.c672 + 0.8, e, { star: true, side: 'left', size: 22 });
-    { const [x, y] = S(CPL); K.flag(K.labarum, x - 40 * U, y - 70 * U, 36, Q.refugee, e); }
+    { const [x, y] = S(CPL); K.flag(K.labarum, x + 30 * U, y - 62 * U, 36, Q.refugee, e); }
     K.P(SYR, 'SYRIA', Q.c672 + 1.0, e, { side: 'right', size: 22 });
     K.RT('05_Kallinikos_from_Syria', Q.refugee, e, { dur: 2.0, width: 10 });
-    { const p = K.routePt('05_Kallinikos_from_Syria', clamp((t - Q.refugee) / 2.0)); const [x, y] = S(p); K.D('p_Kallinikos', x, y - 70 * U, 46, '', Q.refugee + 0.2, e); }
+    { const p = K.routePt('05_Kallinikos_from_Syria', clamp((t - Q.refugee) / 2.0)); const [x, y] = S(p); K.D('p_Kallinikos', x, y + 75 * U, 46, '', Q.refugee + 0.2, e); }
     K.card('card_Kallinikos', Q.name - 0.2, e, { w: 260, y: 170 });
     { const [x, y] = S([33.5, 39.0]); K.T(x, y, 'ARCHITECT', Q.arch, e, { kind: 'gold', size: 26 }); }
     { const [x, y] = S(CPL); K.I('Recipe_Sealed_and_Locked', x + 40 * U, y + 190 * U, 110, Q.secret, e); K.T(x + 40 * U, y + 230 * U, 'A SECRET', Q.secret + 0.3, e, { kind: 'red', size: 24 }); }

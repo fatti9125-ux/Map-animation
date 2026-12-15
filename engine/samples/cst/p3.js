@@ -232,8 +232,8 @@ export function draw(K, t) {
     const sl = ease(clamp((t - Q.ram) / 0.7));
     K.I('Byzantine_Dromon', lerp(260, 760, sl) * U, 830 * U, 420, Q.ram - 0.1, Q.within + 0.1, { pop: false, alpha: rm, bob: 6 });
     const sink = ease(clamp((t - Q.sink) / 1.2));
-    ctx.save(); ctx.globalAlpha = rm; ctx.translate(1290 * U, (800 + sink * 70) * U); ctx.rotate(sink * 0.35); K.I('Persian_Timber_Raft', 0, 0, 170, Q.ram - 0.1, Q.within + 0.1, { pop: false, alpha: 1 - sink * 0.6 }); ctx.restore();
-    ctx.save(); ctx.globalAlpha = rm; ctx.translate(1700 * U, (840 + sink * 60) * U); ctx.rotate(-sink * 0.3); K.I('Slav_Monoxylon', 0, 0, 120, Q.ram + 0.1, Q.within + 0.1, { pop: false, alpha: 1 - sink * 0.6, flip: true }); ctx.restore();
+    ctx.save(); ctx.globalAlpha = rm; ctx.translate(1180 * U, (800 + sink * 70) * U); ctx.rotate(sink * 0.35); K.I('Persian_Timber_Raft', 0, 0, 170, Q.ram - 0.1, Q.within + 0.1, { pop: false, alpha: 1 - sink * 0.6 }); ctx.restore();
+    ctx.save(); ctx.globalAlpha = rm; ctx.translate(1740 * U, (840 + sink * 60) * U); ctx.rotate(-sink * 0.3); K.I('Slav_Monoxylon', 0, 0, 120, Q.ram + 0.1, Q.within + 0.1, { pop: false, alpha: 1 - sink * 0.6, flip: true }); ctx.restore();
     K.burst('g_Arrow_Shatter_Burst', 1120 * U, 690 * U, 260, Q.ram + 0.6, 0.9);
     K.G('g_Sinking_Ship_Wake', 1300 * U, 870 * U, 300, Q.sink, Q.within + 0.1, { nobox: true, alpha: rm });
     K.G('g_Sinking_Ship_Wake', 1610 * U, 900 * U, 240, Q.sink + 0.3, Q.within + 0.1, { nobox: true, alpha: rm });

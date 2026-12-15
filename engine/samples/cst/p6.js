@@ -16,7 +16,7 @@ export const IMG = ['g_c1050', 'terr_Byzantium_1050_Editorial.png', 'terr_Seljuk
   'Hagia_Sophia_Pre_1453', 'Silver_Marks_and_Treasury', 'g_1202', 'g_Venice', 'g_Fourth_Crusade_1202', 'Venetian_Transport_1204', 'card_Enrico_Dandolo',
   'p_Enrico_Dandolo', 'g_Blind_In_90s', 'card_Alexios_IV_Angelos', 'p_Alexios_IV_Angelos', 'card_Isaac_II_Angelos', 'p_Isaac_II_Angelos', 'card_Alexios_III_Angelos',
   'p_Alexios_III_Angelos', 'g_Alexios_Promise', 'bg_Theodosian_Walls.jpg', 'g_1203_July', 'g_1203_08_01', 'g_Siege_06', 'g_Galata', 'g_Golden_Horn', 'g_Bosporus',
-  'Galata_Harbour_Chain_Tower', 'g_Walls_Idle', 'g_Sea_Lit', 'g_Sea_Failed', 'g_Chain_Lit', 'g_Chain_Failed', 'Hagia_Sophia_Worshippers', 'g_1204_04_09',
+  'Galata_Harbour_Chain_Tower', 'g_Walls_Lit', 'g_Sea_Lit', 'g_Sea_Failed', 'g_Chain_Lit', 'g_Chain_Failed', 'Hagia_Sophia_Worshippers', 'g_1204_04_09',
   'g_1204_04_12', 'g_Weather_Storm', 'bg_Golden_Horn_1204.jpg', 'Venetian_Flying_Bridge', 'Venetian_Sailor', 'g_1204_Looting', 'g_Fire_On_Water', 'Byzantium_Greek_Town',
   'Bronze_Horses_of_St_Marks', 'g_Result_Falls', 'g_Persians_Map_Badge', 'g_Arabs_Map_Badge'];
 
@@ -320,7 +320,7 @@ export function draw(K, t) {
     K.date('g_1203_July', Q.july + 0.1, Q.freed - 0.4);
     K.siege(6, Q.july + 0.6, Q.bronze - 0.3);
     // HUD: land walls idle, the sea walls and the chain
-    K.G('g_Walls_Idle', W - 330 * U, 118 * U, 108, Q.weak, Q.close, { alpha: cA });
+    K.G('g_Walls_Lit', W - 330 * U, 118 * U, 108, Q.weak, Q.close, { alpha: cA });
     K.G('g_Sea_Lit', W - 205 * U, 118 * U, 108, Q.weak + 0.2, Q.close, { alpha: cA });
     K.G('g_Chain_Lit', W - 80 * U, 118 * U, 108, Q.weak + 0.4, Q.falls, { alpha: cA });
     K.G('g_Chain_Failed', W - 80 * U, 118 * U, 108, Q.falls, Q.close, { alpha: cA });
@@ -463,7 +463,7 @@ export function draw(K, t) {
     K.T(W / 2, 170 * U, 'AFTER ALMOST 900 YEARS', Q.after900, end, { kind: 'gold', size: 34 });
     K.G('g_Siege_06', W / 2 - 210 * U, 330 * U, 340, Q.after900 + 0.5, end);
     K.G('g_Result_Falls', W / 2 + 210 * U, 330 * U, 340, Q.cfalls, end);
-    [['g_Walls_Idle', -1], ['g_Sea_Failed', 0], ['g_Chain_Failed', 1]].forEach(([n, i], k) => K.G(n, W / 2 + i * 150 * U, 490 * U, 120, Q.cfalls + 0.3 + k * 0.25, end));
+    [['g_Walls_Lit', -1], ['g_Sea_Failed', 0], ['g_Chain_Failed', 1]].forEach(([n, i], k) => K.G(n, W / 2 + i * 150 * U, 490 * U, 120, Q.cfalls + 0.3 + k * 0.25, end));
     [['g_Persians_Map_Badge', Q.notP, -1], ['g_Arabs_Map_Badge', Q.notA, 0]].forEach(([n, t0, i]) => { const x = W / 2 + i * 300 * U - 150 * U;
       K.G(n, x, 690 * U, 180, t0, end); strike(K, x, 690 * U, 44, t0 + 0.3, end); });
     K.G('g_Crusaders_Map_Badge', W / 2 + 450 * U, 690 * U, 180, Q.but, end);
@@ -481,7 +481,7 @@ export function draw(K, t) {
     K.CL('Historic_City_Triangle_Gold', 1, hA, { fa: 0.35 });
     K.siege(6, Q.look - 0.3, T1 + 0.3);
     K.CL('Land_Walls_Glow', 1, q(Q.notLW, T1 + 0.3, 0.3, 0.4), { glow: '#f0c273' });
-    K.G('g_Walls_Idle', W - 330 * U, 118 * U, 108, Q.notLW + 0.2, T1 + 0.3, { alpha: hA });
+    K.G('g_Walls_Lit', W - 330 * U, 118 * U, 108, Q.notLW + 0.2, T1 + 0.3, { alpha: hA });
     { const [x, y] = CS(740, 700); K.T(x, y, 'NOT THROUGH THE LAND WALLS', Q.notLW + 0.2, T1 + 0.3, { kind: 'gold', size: 26 }); }
     K.CL('Golden_Horn_Water_Glow', 1, q(Q.ghorn, T1 + 0.3, 0.3, 0.4), { glow: '#ff6f5e' });
     { const [x, y] = CS(720, 200); K.G('g_Golden_Horn', x, y, 230, Q.ghorn, T1 + 0.3, { alpha: hA }); }
