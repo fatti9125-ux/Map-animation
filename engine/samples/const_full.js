@@ -17,8 +17,12 @@ export const C = { gold: '#f0c273', cream: '#fcf0da', ink: '#18242c', navy: 'rgb
 export async function create(canvas, W, H, opts = {}) {
   setMapStyle('sat'); STYLE.cosLat = true;
   const ctx = canvas.getContext('2d');
-  const U = H / 1080;
+  const U = opts.U ?? H / 1080;
   const OFF = opts.off || 0, END = opts.end || DURATION;
+  // portrait (shorts): the parts draw in a frame as wide as the screen and 1080·U tall, centred on the map, so screen-anchored
+  // graphics stay visible; full-screen layers (map, illustrations, dims, snow, the city schematic) still cover the whole canvas.
+  // Landscape: the frame IS the canvas.
+  const FW = W, FH = opts.zoom ? 1080 * U : H, FX = (W - FW) / 2, FY = (H - FH) / 2 + (opts.dy || 0);
   PARTS = await Promise.all(PART_FILES.map((n) => import(`./cst/${n}.js`).catch((e) => ({ T0: 0, T1: 99999, IMG: [], ERR: `${n}: ${e.message}`, draw: () => ({}) }))));
   const ACT = PARTS.filter((p) => p.T1 > OFF - 2 && p.T0 < END + 2); // parts inside the rendered range (only their images load)
   const meta = await (await fetch('../data/const/const.json')).json();
@@ -63,7 +67,9 @@ export async function create(canvas, W, H, opts = {}) {
   });
 
   // ------------------------------------------------------------------ helpers shared by the parts
-  const K = { ctx, W, H, U, im, meta, PIN, C, v: null, t: 0, labarum, CITY };
+  const K = { ctx, W: FW, H: FH, U, im, meta, PIN, C, v: null, t: 0, labarum, CITY, portrait: !!opts.zoom, fx: FX, fy: FY };
+  K.VX = (f) => -FX + W * f; // x at fraction f of the VISIBLE width (frame coords)
+  K.VY = (f) => -FY + H * f;
   // ---- VO cues: K.cue('exact phrase', notBefore) = start time of the first match at or after notBefore (word timings)
   const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, ''), WN = words.map((w) => norm(w[2])), memo = new Map();
   K.missing = [];
@@ -75,7 +81,7 @@ export async function create(canvas, W, H, opts = {}) {
   K.cueEnd = (phrase, after = 0) => { const t0 = K.cue(phrase, after), n = phrase.split(/\s+/).filter((x) => norm(x)).length; const i = words.findIndex((w) => Math.abs(w[0] - t0) < 1e-6); return i >= 0 ? words[Math.min(words.length - 1, i + n - 1)][1] : t0; };
   const ea = (t0, t1, fi = 0.3, fo = 0.45) => env(K.t, t0, t1, fi, fo);
   K.ea = ea;
-  K.S = (ll, dy = 0) => { const [x, y] = K.v.p(ll[0], ll[1]); return [x, y + dy * U]; };
+  K.S = (ll, dy = 0) => { const [x, y] = K.v.p(ll[0], ll[1]); return [x - FX, y - FY + dy * U]; };
   const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
   K.rr = rr;
   /** a pack graphic (label, date pill, stat card, badge, HUD icon …) centred at x,y; w = width at 1080p */
@@ -91,10 +97,10 @@ export async function create(canvas, W, H, opts = {}) {
   };
   K.GL = (img, ll, w, t0, t1, o = {}) => { const [x, y] = K.S(ll); return K.G(img, x + (o.dx || 0) * U, y + (o.dy || 0) * U, w, t0, t1, o); };
   /** date pill (the pack's own) at the top centre */
-  K.date = (img, t0, t1, w = 230) => K.G(img, W / 2, 78 * U, w, t0, t1, { fi: 0.25 });
+  K.date = (img, t0, t1, w = 230) => K.G(img, FW / 2, 78 * U, w, t0, t1, { fi: 0.25 });
   /** portrait card (the pack's own) at the right, sliding in */
   K.card = (img, t0, t1, o = {}) => { if (typeof img === 'string') img = im[img]; if (!img) return; const a = ea(t0, t1, 0.4, 0.45); if (a <= 0) return;
-    const w = (o.w || 290) * U, h = w * img.height / img.width, x = (o.x ?? W - 60 * U - w) + (1 - ease(clamp((K.t - t0) / 0.5))) * 80 * U, y = (o.y ?? 150) * U;
+    const w = (o.w || 290) * U, h = w * img.height / img.width, x = (o.x ?? FW - 60 * U - w) + (1 - ease(clamp((K.t - t0) / 0.5))) * 80 * U, y = (o.y ?? 150) * U;
     ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 26 * U; ctx.shadowOffsetY = 8 * U; ctx.drawImage(img, x, y, w, h); ctx.restore();
     BOX('text', x, y, x + w, y + h, a, 'card'); };
   /** place pin in the pack's style: cream dot, short leader, navy box with a gold rim and cream caps */
@@ -133,8 +139,8 @@ export async function create(canvas, W, H, opts = {}) {
   /** icon riding along a pack route: u = progress 0..1 (ships, armies); o.dy lifts it above the line */
   K.ride = (img, route, u, h, t0, t1, o = {}) => { const [x, y] = K.S(K.routePt(route, clamp(u)), o.dy || 0); K.I(img, x + (o.dx || 0) * U, y, h, t0, t1, { bob: 4, ...o }); };
   /** falling snow over the whole frame (the pack's two snow layers, scrolled) */
-  K.snow = (a) => { if (a <= 0) return; [['g_Snow_Far', 40, 0.7], ['g_Snow_Near', 90, 1]].forEach(([n, sp, k]) => { const img = im[n]; if (!img) return; const y = ((K.t * sp * U) % H);
-    ctx.save(); ctx.globalAlpha = a * k; ctx.drawImage(img, 0, y - H, W, H); ctx.drawImage(img, 0, y, W, H); ctx.restore(); }); };
+  K.snow = (a) => { if (a <= 0) return; ctx.save(); ctx.translate(-FX, -FY); [['g_Snow_Far', 40, 0.7], ['g_Snow_Near', 90, 1]].forEach(([n, sp, k]) => { const img = im[n]; if (!img) return; const y = ((K.t * sp * U) % H);
+    ctx.save(); ctx.globalAlpha = a * k; ctx.drawImage(img, 0, y - H, W, H); ctx.drawImage(img, 0, y, W, H); ctx.restore(); }); ctx.restore(); };
   /** the pack's SIEGE n badge, top-left */
   K.siege = (n, t0, t1) => K.G(`g_Siege_0${n}`, 200 * U, 80 * U, 300, t0, t1, { nobox: false });
   K.A = (img, x, y, h, n, t0, t1, o = {}) => army(ctx, typeof img === 'string' ? im[img] : img, x, y, h * U, n, { alpha: ea(t0, t1, o.fi ?? 0.3, 0.45) * (o.alpha ?? 1), scale: o.pop === false ? 1 : popIn(K.t, t0), flip: !!o.flip, t: K.t, march: o.march || 0, gap: o.gap ?? 0.5, U });
@@ -142,11 +148,11 @@ export async function create(canvas, W, H, opts = {}) {
   K.flag = (img, x, y, h, t0, t1) => { if (typeof img === 'string') img = im[img]; flagEl(ctx, img, x, y, h * U, { alpha: ea(t0, t1, 0.3, 0.45), scale: popIn(K.t, t0), t: K.t, U, pole: 0.9 }); };
   K.FL = (img, ll, t0, t1, o = {}) => { const [x, y] = K.S(ll, o.dy || 0); K.flag(img, x + (o.dx || 0) * U, y, o.h || 46, t0, t1); };
   K.D = (img, x, y, s, label, t0, t1) => diamond(ctx, typeof img === 'string' ? im[img] : img, x, y, s * U, { label, alpha: ea(t0, t1, 0.25, 0.45), scale: popIn(K.t, t0), U });
-  K.dim = (a, rgb = '6,16,24') => { if (a <= 0) return; if (a >= 0.6) BOX('cover', 0, 0, W, H, 1); ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillRect(0, 0, W, H); };
+  K.dim = (a, rgb = '6,16,24') => { if (a <= 0) return; if (a >= 0.6) BOX('cover', 0, 0, W, H, 1); ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillRect(-FX, -FY, W, H); };
   /** full-frame illustration with a slow push; o.blur blurs and darkens it (a backdrop for diagrams and cards) */
   K.full = (img, t0, t1, o = {}) => { if (typeof img === 'string') img = im[img]; const a = ea(t0, t1, o.fi ?? 0.6, o.fo ?? 0.6); if (a <= 0 || !img) return 0;
     const s = Math.max(W / img.width, H / img.height) * (1.03 + (K.t - t0) * (o.push ?? 0.012));
-    ctx.save(); ctx.globalAlpha = a; if (o.blur) ctx.filter = `blur(${o.blur * U}px) brightness(${o.bright ?? 0.55}) saturate(0.9)`;
+    ctx.save(); ctx.translate(-FX, -FY); ctx.globalAlpha = a; if (o.blur) ctx.filter = `blur(${o.blur * U}px) brightness(${o.bright ?? 0.55}) saturate(0.9)`;
     ctx.drawImage(img, W * (o.fx ?? 0.5) - img.width * s * (o.fx ?? 0.5), H * (o.fy ?? 0.5) - img.height * s * (o.fy ?? 0.5), img.width * s, img.height * s); ctx.filter = 'none';
     vignette(ctx, W, H, 0.55); ctx.restore(); if (a > 0.6) BOX('cover', 0, 0, W, H, 1); return a; };
   /** polyline arrow in screen space, drawn on with progress u (pack style: dark under-stroke, coloured stroke, dark-rimmed tip) */
@@ -193,14 +199,22 @@ export async function create(canvas, W, H, opts = {}) {
     if (o.reveal) { const [cx, cy] = K.v.p(o.reveal[0], o.reveal[1]), R = Math.hypot(W, H) * ease(o.reveal[2]); oc.globalCompositeOperation = 'destination-in'; oc.beginPath(); oc.arc(cx, cy, Math.max(1, R), 0, Math.PI * 2); oc.fill(); }
     oc.globalCompositeOperation = 'source-over';
     // fill with a thin light rim (drop-shadow of the shape's own edge)
-    ctx.save(); ctx.globalAlpha = a * (o.img ? 0.95 : 0.66); ctx.filter = `drop-shadow(0 0 ${1.6 * U}px rgba(255,255,255,0.95))`; ctx.drawImage(off, 0, 0); ctx.restore(); };
+    ctx.save(); ctx.globalAlpha = a * (o.img ? 0.95 : 0.66); ctx.filter = `drop-shadow(0 0 ${1.6 * U}px rgba(255,255,255,0.95))`; ctx.drawImage(off, -FX, -FY); ctx.restore(); };
 
   // ---- the city schematic (1920 x 1080 frame)
   let cityS = 1, cityX = 0, cityY = 0;
-  K.CS = (x, y) => [x * cityS + cityX, y * cityS + cityY];
+  K.CS = (x, y) => [x * cityS + cityX - FX, y * cityS + cityY - FY];
+  // portrait: the schematic is scaled to nearly the frame width (landscape: to the frame height)
   K.cityBase = (a) => { if (a <= 0) return; const c = cityCam(K.t).slice(); c[2] = Math.min(0.985, c[2]);
-    c[0] = clamp(c[0], 960 * c[2] + 2, 1920 - 960 * c[2] - 2); c[1] = clamp(c[1], 540 * c[2] + 2, 1080 - 540 * c[2] - 2); cityS = (W / 1920) / c[2]; cityX = W / 2 - c[0] * cityS; cityY = H / 2 - c[1] * cityS;
-    ctx.save(); ctx.globalAlpha = a; ctx.drawImage(im.city_sat, cityX, cityY, 1920 * cityS, 1080 * cityS); ctx.restore(); if (a > 0.6) BOX('cover', 0, 0, W, H, 1); };
+    c[0] = clamp(c[0], 960 * c[2] + 2, 1920 - 960 * c[2] - 2); c[1] = clamp(c[1], 540 * c[2] + 2, 1080 - 540 * c[2] - 2); cityS = (K.portrait ? (FW / 1920) * 1.12 : FH / 1080) / c[2]; cityX = FX + FW / 2 - c[0] * cityS; cityY = FY + FH / 2 - c[1] * cityS;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a;
+    if (K.portrait) { // the schematic is landscape: fill the rest of the tall frame with a blurred, darkened copy of it
+      const bs = Math.max(W / 1920, H / 1080) * 1.05; ctx.filter = `blur(${18 * U}px) brightness(0.55)`; ctx.drawImage(im.city_sat, W / 2 - 960 * bs, H / 2 - 540 * bs, 1920 * bs, 1080 * bs); ctx.filter = 'none';
+      ctx.drawImage(im.city_sat, 0, 0, 1920, 1080, cityX, cityY, 1920 * cityS, 1080 * cityS);
+      const fade = (y0, y1) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, 'rgba(6,16,24,0.55)'); g.addColorStop(1, 'rgba(6,16,24,0)'); ctx.fillStyle = g; ctx.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)); };
+      fade(cityY - 2, cityY + 40 * U); fade(cityY + 1080 * cityS + 2, cityY + 1080 * cityS - 40 * U);
+    } else ctx.drawImage(im.city_sat, cityX, cityY, 1920 * cityS, 1080 * cityS);
+    ctx.restore(); if (a > 0.6) BOX('cover', 0, 0, W, H, 1); };
   K.CL = (name, u = 1, a = 1, o = {}) => { const L = CITY[name]; if (!L || a <= 0 || u <= 0) return;
     ctx.save(); ctx.setTransform(cityS, 0, 0, cityS, cityX, cityY); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     if (o.glow) { ctx.shadowColor = o.glow; ctx.shadowBlur = 26 * U / cityS; }
@@ -221,7 +235,7 @@ export async function create(canvas, W, H, opts = {}) {
     });
     ctx.restore(); };
   /** wall cutaway panel: the pack's cutaway layers (1920 x 1080 frame) staged inside a rounded panel */
-  K.cutPanel = (a, layers) => { if (a <= 0) return; const w = 1580 * U, h = w * 1080 / 1920, x = (W - w) / 2, y = (H - h) / 2 + 20 * U;
+  K.cutPanel = (a, layers) => { if (a <= 0) return; const w = Math.min(1580 * U, FW - 40 * U), h = w * 1080 / 1920, x = (FW - w) / 2, y = (FH - h) / 2 + 20 * U;
     ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 40 * U; rr(x, y, w, h, 18 * U); ctx.fillStyle = '#1b2830'; ctx.fill(); ctx.shadowColor = 'transparent';
     ctx.save(); rr(x, y, w, h, 18 * U); ctx.clip();
     layers.forEach(([img, t0, d = 0.5]) => { const u = clamp((K.t - t0) / d); if (u <= 0 || !im[img]) return; ctx.globalAlpha = a * u; ctx.drawImage(im[img], x, y + (1 - ease(u)) * 18 * U, w, h); });
@@ -240,7 +254,8 @@ export async function create(canvas, W, H, opts = {}) {
 
   function render(t0) {
     const t = t0 + OFF;
-    const v = new View(W, H, cam(t), shakeAt(t));
+    const c = cam(t), sh = shakeAt(t), cz = opts.zoom ? [c[0], c[1], c[2] / opts.zoom] : c;
+    const v = new View(W, H, opts.camAt ? opts.camAt(t, cz) : cz, [sh[0], sh[1] + (opts.dy || 0)]);
     K.v = v; K.t = t; K.shake = shakeAt(t);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.globalCompositeOperation = 'source-over';
     drawPlates(ctx, v, plates, under);
@@ -248,10 +263,10 @@ export async function create(canvas, W, H, opts = {}) {
     let cin = 0, mini = 1;
     const errs = [];
     ACT.forEach((p) => { if (p.ERR) { errs.push(p.ERR); return; } if (t < p.T0 - 1 || t > p.T1 + 1) return;
-      ctx.save(); let r = {}; try { r = p.draw(K, t) || {}; } catch (e) { errs.push(`${p.T0}: ${e.message}`); } ctx.restore();
+      ctx.save(); ctx.translate(FX, FY); let r = {}; try { r = p.draw(K, t) || {}; } catch (e) { errs.push(`${p.T0}: ${e.message}`); } ctx.restore();
       cin = Math.max(cin, r.cin || 0); if (r.mini != null) mini = Math.min(mini, r.mini); });
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    minimap(ctx, W, H, im.plate_01_small_sat, meta.plates['01'], v, clamp((10 - v.span) / 3) * (1 - cin) * mini, U);
+    minimap(ctx, W, H, im.plate_01_small_sat, meta.plates['01'], v, clamp((10 - v.span) / 3) * (1 - cin) * mini * (K.portrait ? 0 : 1), U);
     if (errs.length) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.font = `700 ${22 * U}px monospace`; ctx.fillStyle = '#ff3030'; errs.forEach((e, i) => ctx.fillText('ERROR ' + e.slice(0, 120), 20 * U, H - 30 * U - i * 28 * U)); }
     const fo = Math.max(clamp((t - (END - 1.4)) / 1.3), OFF > 0 ? 1 - clamp((t - OFF) / 0.8) : 0); if (fo > 0) { ctx.fillStyle = `rgba(0,0,0,${fo})`; ctx.fillRect(0, 0, W, H); }
   }

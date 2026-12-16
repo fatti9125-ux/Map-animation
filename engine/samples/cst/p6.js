@@ -320,10 +320,12 @@ export function draw(K, t) {
     K.date('g_1203_July', Q.july + 0.1, Q.freed - 0.4);
     K.siege(6, Q.july + 0.6, Q.bronze - 0.3);
     // HUD: land walls idle, the sea walls and the chain
-    K.G('g_Walls_Lit', W - 330 * U, 118 * U, 108, Q.weak, Q.close, { alpha: cA });
-    K.G('g_Sea_Lit', W - 205 * U, 118 * U, 108, Q.weak + 0.2, Q.close, { alpha: cA });
-    K.G('g_Chain_Lit', W - 80 * U, 118 * U, 108, Q.weak + 0.4, Q.falls, { alpha: cA });
-    K.G('g_Chain_Failed', W - 80 * U, 118 * U, 108, Q.falls, Q.close, { alpha: cA });
+    // (portrait: the HUD row sits above the frame, under the hook title, so it never meets the centred tags)
+    const hx = (k) => (K.portrait ? W / 2 + (k - 1) * 125 * U : W - 330 * U + k * 125 * U), hy = K.portrait ? -62 * U : 118 * U;
+    K.G('g_Walls_Lit', hx(0), hy, 108, Q.weak, Q.close, { alpha: cA });
+    K.G('g_Sea_Lit', hx(1), hy, 108, Q.weak + 0.2, Q.close, { alpha: cA });
+    K.G('g_Chain_Lit', hx(2), hy, 108, Q.weak + 0.4, Q.falls, { alpha: cA });
+    K.G('g_Chain_Failed', hx(2), hy, 108, Q.falls, Q.close, { alpha: cA });
     // the fleet arrives at the mouth of the Bosporus
     { const [x, y] = CS(1760, 330); K.G('g_Bosporus', x, y, 220, Q.arrives, Q.flees, { alpha: cA }); }
     const SHIPS = [[1640, 760], [1760, 690], [1560, 860]];
@@ -364,7 +366,7 @@ export function draw(K, t) {
       strike(K, x, y, 46, Q.killed, Q.now - 0.2); K.T(x, y + 124 * U, 'OVERTHROWN · KILLED', Q.killed, Q.now - 0.2, { kind: 'red', size: 22 }); }
     K.date('g_1203_08_01', Q.aug1, Q.early - 0.1);
     // the promise cannot be kept
-    { const [px, py] = CS(670, 200); K.G('g_Alexios_Promise', px, py, 420, Q.keep - 0.3, Q.people);
+    { const [px, py] = K.portrait ? [W / 2 - 150 * U, 1000 * U] : CS(670, 200); K.G('g_Alexios_Promise', px, py, 420, Q.keep - 0.3, Q.people);
     strike(K, px, py, 50, Q.keep + 0.2, Q.people); }
     { const [x, y] = CS(1330, 900); K.I('Silver_Marks_and_Treasury', x, y, 120, Q.treasury - 0.2, Q.early); strike(K, x, y - 60 * U, 40, Q.treasury + 0.3, Q.early);
       K.T(x, y + 40 * U, 'THE TREASURY IS EMPTY', Q.treasury + 0.3, Q.early, { kind: 'red', size: 22 }); }
@@ -412,9 +414,9 @@ export function draw(K, t) {
     K.CL('City_Fires_1204_Markers', clamp((t - Q.looted - 0.3) / 1.0), q(Q.looted + 0.3, Q.bronze - 0.3, 0.2, 0.4));
     [[622, 592], [724, 514], [865, 570], [916, 690], [1225, 655], [1064, 778], [581, 752]].forEach(([fx, fy], i) => { const [x, y] = CS(fx, fy);
       K.I('g_Fire_On_Water', x, y + 10 * U, 64, Q.looted + 0.4 + i * 0.22, Q.bronze - 0.3, { alpha: cA }); K.burst('g_Smoke_Puff', x, y - 40 * U, 130, Q.looted + 0.6 + i * 0.22, 1.6); });
-    K.G('g_1204_Looting', W - 300 * U, 170 * U, 400, Q.looted + 0.3, Q.bronze - 0.3, { alpha: cA });
+    K.G('g_1204_Looting', K.portrait ? W / 2 : W - 300 * U, K.portrait ? -62 * U : 170 * U, 400, Q.looted + 0.3, Q.bronze - 0.3, { alpha: cA });
     [['Hagia_Sophia_Pre_1453', 'CHURCHES', Q.ch], ['New_Rome_City', 'PALACES', Q.pal], ['Byzantium_Greek_Town', 'HOMES', Q.homes]]
-      .forEach(([img, lab, t0], i) => { const x = W / 2 + (i - 1) * 380 * U + 120 * U; K.I(img, x, 975 * U, 104, t0, Q.bronze - 0.3, { alpha: cA }); K.T(x, 1012 * U, lab, t0 + 0.1, Q.bronze - 0.3, { kind: 'red', size: 22 }); });
+      .forEach(([img, lab, t0], i) => { const x = W / 2 + (i - 1) * (K.portrait ? 320 : 380) * U + (K.portrait ? 0 : 120) * U; K.I(img, x, 975 * U, 104, t0, Q.bronze - 0.3, { alpha: cA }); K.T(x, 1012 * U, lab, t0 + 0.1, Q.bronze - 0.3, { kind: 'red', size: 22 }); });
     K.T(W / 2, 170 * U, 'LOOTED FOR THREE DAYS', Q.looted + 0.2, Q.homes + 0.5, { kind: 'red', size: 28 });
     K.T(W / 2, 170 * U, 'STRIPPED', Q.homes + 0.5, Q.bronze - 0.3, { kind: 'red', size: 30 });
     cin = Math.max(cin, cA); mini = Math.min(mini, 1 - cA);
