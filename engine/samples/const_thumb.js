@@ -7,8 +7,8 @@ export const DURATION = 1;
 const CPL = [28.98, 41.01];
 // [standard, origin lon/lat, bend]
 const ATTACKS = [
-  ['g_Crusaders_Symbolic_Standard', [19.0, 40.4], 0.08],
-  ['g_Arabs_Symbolic_Standard', [21.8, 37.8], 0.06],
+  ['g_Crusaders_Symbolic_Standard', [21.0, 40.6], 0.06],
+  ['g_Arabs_Symbolic_Standard', [22.6, 37.9], 0.06],
   ['g_Bulgars_Symbolic_Standard', [28.2, 44.75], -0.10],
   ['g_Rus_Symbolic_Standard', [36.0, 44.6], 0.10],
   ['g_Ottomans_Symbolic_Standard', [36.8, 41.7], -0.06],
@@ -21,7 +21,7 @@ export async function create(canvas, W, H) {
   const meta = await (await fetch('../data/const/const.json')).json();
   const PL = ['01', '03', '07', '06'];
   const im = await loadImages('../data/const/img', [...PL.map((k) => `plate_${k}_sat.jpg`), 'plate_base_sat.jpg', 'g_Arrow_Shatter_Burst.png', 'g_Smoke_Puff.png',
-    'Theodosian_Intact_Tower.png', ...ATTACKS.map((a) => `${a[0]}.png`)]);
+    'Theodosian_Intact_Tower.png', 'p_Mehmed_II.png', ...ATTACKS.map((a) => `${a[0]}.png`)]);
   Object.keys(im).forEach((k) => { im[k.replace(/\.(png|jpg)$/, '')] = im[k]; });
   const plates = PL.map((k) => ({ img: im[`plate_${k}_sat`], bb: meta.plates[k] })).sort((a, b) => (b.bb[2] - b.bb[0]) - (a.bb[2] - a.bb[0]));
   const under = { img: im.plate_base_sat, bb: [-40.0, -26.0, 110.0, 84.0] };
@@ -83,6 +83,12 @@ export async function create(canvas, W, H) {
       ctx.strokeText(txt, 0, 0); ctx.shadowColor = 'transparent'; ctx.fillStyle = fill; ctx.fillText(txt, 0, 0); ctx.restore(); };
     line('1,000 YEARS', 64 * U, 190 * U, 150, '#ffd23a', -0.035);
     line('UNTOUCHABLE', 70 * U, 345 * U, 128, '#ffffff', -0.035);
+    // the main character: Mehmed II, the sultan who finally took the city, big at the bottom-left, looking at it
+    { const m = im.p_Mehmed_II, h = 610 * U, w = h * m.width / m.height, x = -24 * U, y = H - h + 4 * U;
+      const sh = ctx.createRadialGradient(x + w * 0.45, H, 40 * U, x + w * 0.45, H, w * 0.95); sh.addColorStop(0, 'rgba(4,10,18,0.7)'); sh.addColorStop(1, 'rgba(4,10,18,0)');
+      ctx.fillStyle = sh; ctx.fillRect(0, H - h * 1.1, w * 1.6, h * 1.1);
+      ctx.save(); ctx.shadowColor = 'rgba(255,214,110,0.85)'; ctx.shadowBlur = 28 * U; ctx.drawImage(m, x, y, w, h);
+      ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 30 * U; ctx.shadowOffsetX = 10 * U; ctx.drawImage(m, x, y, w, h); ctx.restore(); }
     vignette(ctx, W, H, 0.25);
     void clamp;
   }
