@@ -137,6 +137,24 @@ def music(dur, bpm=92):
     return out * np.minimum(1, tt / 1.5) * np.minimum(1, (dur - tt) / 2.0)
 
 
+_WAV = {}
+
+
+def wav_sfx(path, amp=0.5, dur=None):
+    """a pack sound file (path relative to the repo), resampled to SR, scaled to amp, optionally cut to dur s"""
+    if path not in _WAV:
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
+        _WAV[path] = x / (np.abs(x).max() + 1e-9)
+    x = _WAV[path]
+    if dur:
+        n = int(dur * SR)
+        x = np.resize(x, n) if n > len(x) else x[:n].copy()
+        f = min(int(0.4 * SR), n // 3)
+        x[-f:] *= np.linspace(1, 0, f); x[:f] *= np.linspace(0, 1, f)
+    return amp * 0.35 * x
+
+
 def main():
     base = sys.argv[1]
     meta = json.load(open(base + '.sfx.json'))
@@ -150,7 +168,7 @@ def main():
     mix *= np.clip(np.abs(t - gap) / 0.25, 0, 1) ** 2 * 0.85 + 0.15 * (np.abs(t - gap) > 0.25)
     for ev in meta['sfx']:
         when, kind, *extra = ev
-        s = SFX[kind](*extra)
+        s = wav_sfx(kind, *extra) if kind.endswith('.wav') else SFX[kind](*extra)
         i = int(when * SR)
         j = min(len(mix), i + len(s))
         mix[i:j] += s[: j - i]
