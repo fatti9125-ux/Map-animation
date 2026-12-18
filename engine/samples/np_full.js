@@ -37,7 +37,7 @@ export async function create(canvas, W, H, opts = {}) {
   K.cut = (t, cx, cy, w) => ({ t0: t, t1: t + 0.02, to: [cx, cy, w], cut: true });
   const SET = ACT.map((p) => { if (!p.setup) return {}; try { return p.setup(K) || {}; } catch (e) { p.ERR = `setup ${p.T0}: ${e.message}`; return {}; } });
   const STAGES = SET.flatMap((s) => s.stages || []).sort((a, b) => a.t0 - b.t0).filter((s) => s.t1 > OFF - 2 && s.t0 < END + 2);
-  STAGES.forEach((s) => { s.cam = cameraPath(s.start, (s.moves || []).sort((a, b) => a.t0 - b.t0), s.push ?? 0.006); s.fi = s.fi ?? 0.5; s.fo = s.fo ?? 0.5; });
+  STAGES.forEach((s) => { const path = cameraPath(s.start, (s.moves || []).sort((a, b) => a.t0 - b.t0).map((m) => ({ ...m, t0: m.t0 - s.t0, t1: m.t1 - s.t0 })), s.push ?? 0.006); s.cam = (t) => path(t - s.t0); s.fi = s.fi ?? 0.5; s.fo = s.fo ?? 0.5; });
   const MAPS = new Set(STAGES.map((s) => s.map).filter(Boolean));
 
   // ------------------------------------------------------------------ images

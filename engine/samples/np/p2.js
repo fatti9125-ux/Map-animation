@@ -91,7 +91,7 @@ export function draw(K, t) {
     const t1 = Q.dream - 0.1;
     K.date('Date_1_MAY_1607', Q.y1607, Q.sails);
     K.attempt(1, Q.y1607 + 0.3, t1);
-    K.P('London', 'LONDON', Q.y1607 + 0.1, Q.noopen - 0.5);
+    K.P('London', 'LONDON', Q.y1607 + 0.1, Q.tiny - 0.1); K.P('London', 'LONDON', Q.sails + 0.2, Q.noopen - 0.5);
     const [lx, ly] = K.S(K.pin('London')); K.flag('f_England_St_George_1607', lx + 80 * U, ly - 70 * U, 46, Q.y1607 + 0.3, Q.sails + 0.5);
     K.T(lx - 40 * U, ly + 70 * U, 'A LONDON TRADING COMPANY', Q.y1607 + 0.6, Q.hudson + 1.6, { kind: 'white', size: 24 });
     K.portrait('Henry_Hudson', Q.hudson, t1, { y: 140 });
@@ -103,7 +103,7 @@ export function draw(K, t) {
     K.portrait('Hopewell_Cabin_Boy', Q.boy, Q.sails + 0.3, { side: 'right', w: 200, y: 150 });
     // the voyage north to Svalbard
     K.P('Norway', 'NORWAY', Q.sails + 0.2, Q.noopen);
-    K.P('Svalbard', 'SVALBARD', Q.sails + 1.0, t1, { side: 'left' });
+    K.P('Svalbard', 'SVALBARD', Q.sails + 1.0, t1, { side: 'left', up: 60 });
     K.RT('Hudson_Hopewell', Q.sails + 0.3, t1, { dur: 2.8, width: 9 });
     const back = t > Q.turns + 0.2, u = back ? 1 - clamp((t - Q.turns - 0.2) / 3.0) * 0.35 : clamp((t - Q.sails - 0.3) / 2.8);
     const [hx, hy] = K.ride('s_Hopewell', 'Hudson_Hopewell', u, 110, Q.sails + 0.3, t1, { dy: 22, flip: back });
@@ -145,8 +145,7 @@ export function draw(K, t) {
     K.I('s_Parry_Boat_Sledge', W * 0.34 + pull, gy, 330, Q.drag + 0.1, Q.row + 0.2, { fo: 0.3 });
     K.A('s_British_Sledge_Sailor', W * 0.72 + pull, gy + 10 * U, 300, 3, Q.drag + 0.4, Q.row + 0.2, { march: 1, gap: 0.55 });
     K.T(W / 2, 150 * U, 'BOATS DRAGGED LIKE SLEDGES', Q.drag + 0.3, Q.row, { kind: 'gold', size: 32 });
-    K.O('Open_Water_Lead', Q.row, t1, { at: [W * 0.5, H * 0.82], w: 1500, alpha: 0.9, pop: false });
-    K.I('s_Arctic_Whaleboat', W * 0.42 + Math.sin(t * 2) * 6 * U, H - 90 * U, 260, Q.row + 0.1, Q.pull, { bob: 6, fo: 0.3 });
+    K.I('s_Arctic_Whaleboat', W * 0.64 + Math.sin(t * 2) * 6 * U, H * 0.66, 210, Q.row + 0.1, Q.pull, { bob: 6, fo: 0.3, slide: -200 });
     K.T(W / 2, 150 * U, 'WATER → THEY ROW', Q.row + 0.1, Q.pull - 0.05, { kind: 'blue', size: 32 });
     K.I('s_Parry_Boat_Sledge', W * 0.36 + (t - Q.pull) * 30 * U, gy, 330, Q.pull + 0.1, t1);
     K.A('s_British_Sledge_Sailor', W * 0.74 + (t - Q.pull) * 30 * U, gy + 10 * U, 300, 3, Q.pull + 0.2, t1, { march: 1, gap: 0.55 });
