@@ -68,7 +68,7 @@ export function draw(K, t) {
     const [sx, sy] = K.ride('s_USS_Polaris', 'Hall_Polaris', uR, 130, Q.polaris, t1, { dy: 24 });
     K.flag('f_United_States_37_Stars_1871_And_1875', sx + 90 * U, sy - 120 * U, 36, Q.polaris + 0.3, t1);
     K.card('Polaris', sx, sy + 70 * U, Q.polaris + 0.2, Q.further, { kind: 'white', size: 24 });
-    K.T(W / 2, 150 * U, 'FURTHER NORTH THAN ANY SHIP', Q.further, t1, { kind: 'gold', size: 30 });
+    K.T(W * 0.72, H * 0.86, 'FURTHER NORTH THAN ANY SHIP', Q.further, t1, { kind: 'gold', size: 30 });
     K.card('Hall_Ship_Record', sx + 30 * U, sy + 80 * U, Q.rec, t1, { kind: 'gold', size: 28 });
     K.ring(sx, sy - 40 * U, 90 * U, Q.rec, t1, { color: '#ffd23a' });
     // the pole seems within reach (it lies just off the top of this map)
@@ -147,15 +147,16 @@ export function draw(K, t) {
     K.ride('s_HMS_Discovery', 'Nares_Alert_and_Discovery', Math.max(0, uR - 0.06), 110, Q.push + 0.4, t1, { dy: 50, dx: 40 });
     K.flag('f_Royal_Navy_White_Ensign', W - 160 * U, 200 * U, 50, Q.push + 0.4, t1);
     // where the open polar sea should begin …
-    const [ox, oy] = K.S([975, 230]), k = K.scale(), R = 150 * k, aG = env(t, Q.should, Q.waste + 0.6, 0.5, 0.3);
+    const [ox, oy] = K.S([975, 200]), k = K.scale(), R = 128 * k, aG = env(t, Q.should, Q.waste + 0.6, 0.5, 0.3);
     if (aG > 0) { ctx.save(); ctx.globalAlpha = aG * 0.6; ctx.fillStyle = '#2f8fb0'; ctx.beginPath(); ctx.arc(ox, oy, R, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
     K.ring(ox, oy, R, Q.should, t1, { color: '#8fe3ff', dash: [14, 10], lw: 5 });
     K.T(ox, oy, 'OPEN POLAR SEA?', Q.should + 0.3, Q.waste, { kind: 'blue', size: 28 });
     // … a wasteland of ice
-    K.O('Fade_To_White', Q.waste, t1, { at: [ox, oy], w: (2 * R) / U, alpha: 0.85 * clamp((t - Q.waste) / 0.8), pop: false, shadow: false, nobox: true });
+    const fw = K.im.i_Fade_To_White, aw = env(t, Q.waste, t1, 0.8, 0.4) * 0.9;
+    if (fw && aw > 0) { ctx.save(); ctx.globalAlpha = aw; ctx.beginPath(); ctx.arc(ox, oy, R, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(fw, ox - R * 1.2, oy - R * 1.2, R * 2.4, R * 2.4); ctx.restore(); }
     K.O('Ice_Wall', Q.waste + 0.2, t1, { at: [ox, oy + R * 0.2], w: (1.7 * R) / U });
     K.T(ox, oy - R - 40 * U, 'A WASTELAND OF ICE', Q.waste + 0.2, Q.noopen, { kind: 'white', size: 30 });
-    K.stamp('NO OPEN WATER · NO SHORTCUT', W / 2, H * 0.8, Q.noopen + 0.2, t1, { size: 40 });
+    K.stamp('NO OPEN WATER · NO SHORTCUT', W * 0.3, H * 0.8, Q.noopen + 0.2, t1, { size: 40 });
   }
   if (t > Q.every - 0.4 && t < Q.idea + 0.3) {
     const t1 = Q.idea - 0.1;
@@ -199,7 +200,7 @@ export function draw(K, t) {
   // ---------------------------------------------------------------- no second winter: retreat south (map 03)
   if (t > Q.winter - 0.4) {
     const t1 = 340, ub = clamp((t - Q.retreats - 0.3) / 2.6);
-    const fog = K.im.i_Fog_Snow_Wind_Layer; if (fog) { ctx.save(); ctx.globalAlpha = env(t, Q.winter, t1, 0.4, 0.3) * 0.85; const x = -((t * 90 * U) % W); ctx.drawImage(fog, x, 0, W, H); ctx.drawImage(fog, x + W, 0, W, H); ctx.restore(); }
+    const fog = K.im.i_Fog_Snow_Wind_Layer; if (fog) { ctx.save(); ctx.globalAlpha = env(t, Q.winter + 0.4, t1, 0.6, 0.3) * 0.3; const x = -((t * 90 * U) % W); ctx.drawImage(fog, x, 0, W, H); ctx.drawImage(fog, x + W, 0, W, H); ctx.restore(); }
     K.T(W / 2, 150 * U, "CAN'T SURVIVE ANOTHER WINTER", Q.winter + 0.2, Q.retreats, { kind: 'white', size: 30 });
     K.RT('Nares_Alert_and_Discovery', Q.winter, t1, { u: 1, width: 7, alpha: 0.7, head: false });
     K.ride('s_HMS_Alert', 'Nares_Alert_and_Discovery', 1 - ub, 110, Q.winter, t1, { dy: 22, dx: -30, flip: ub > 0 });

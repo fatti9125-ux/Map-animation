@@ -216,7 +216,7 @@ export function draw(K, t) {
       if (p) { const top = p[1] + 300 * p[3], bot = p[1] + 1050 * p[3], ax = p[0] + 1500 * p[2];
         K.arrow([[ax, top + 20 * U], [ax, lerp(top + 20 * U, bot, clamp((t - Q.deep) / 1.6))]], 1, { color: '#ffd23a', width: 8, alpha: env(t, Q.deep, t1, 0.2, 0.35) });
         K.T(p[0] + 1150 * p[2], p[1] + 820 * p[3], 'MORE THAN 4 KM DEEP', Q.deep + 0.6, t1, { kind: 'gold', size: 28 });
-        K.T(p[0] + 760 * p[2], p[1] + 640 * p[3], 'IN THE MIDDLE OF AN OCEAN', Q.ocean, t1, { kind: 'blue', size: 26 });
+        K.T(p[0] + 620 * p[2], p[1] + 905 * p[3], 'IN THE MIDDLE OF AN OCEAN', Q.ocean, t1, { kind: 'blue', size: 26 });
         K.card('Sea_Ice_Thickness', p[0] + 520 * p[2], p[1] + 160 * p[3], Q.floats + 0.4, t1, { kind: 'blue', size: 28 });
         K.ring(p[0] + 520 * p[2], p[1] + 270 * p[3], 70 * U, Q.thick, t1, { color: '#ffd23a' }); } }
   }
@@ -258,10 +258,10 @@ export function draw(K, t) {
     K.arrow([[fx + ca * 260 * U, fy + sa * 260 * U - 30 * U], [fx + ca * 470 * U, fy + sa * 470 * U - 30 * U]], clamp((t - Q.walking - 0.6) / 0.6), { color: '#3fb86b', width: 10, alpha: env(t, Q.walking + 0.6, t1, 0.2, 0.3) });
     K.arrow([[fx - ca * 330 * U, fy - sa * 330 * U + 40 * U], [fx - ca * 520 * U, fy - sa * 520 * U + 40 * U]], clamp((t - Q.moving) / 0.6), { color: '#3f8fe0', width: 10, alpha: env(t, Q.moving, t1, 0.2, 0.3) });
     K.T(fx + ca * 360 * U, fy + sa * 360 * U - 90 * U, 'WALKING NORTH', Q.walking + 0.9, t1, { kind: 'white', size: 22 });
-    K.T(fx - ca * 420 * U, fy - sa * 420 * U + 110 * U, 'ICE DRIFTS BACK', Q.moving + 0.3, t1, { kind: 'blue', size: 22 });
+    K.T(clamp(fx - ca * 420 * U, 180 * U, W - 180 * U), clamp(fy - sa * 420 * U + 110 * U, 120 * U, H - 60 * U), 'ICE DRIFTS BACK', Q.moving + 0.3, t1, { kind: 'blue', size: 22 });
     K.T(W / 2, 150 * U, 'A MOVING SURFACE', Q.moving + 0.1, t1, { kind: 'blue', size: 30 });
     K.ring(px, py, 60 * U, Q.nothing, t1, { color: '#ffffff', dash: [8, 8], lw: 4 });
-    K.hand('90°N — nothing marks it', px, py - 110 * U, Q.nothing + 0.4, t1, { size: 40 });
+    K.T(px, py - 110 * U, '90°N · NOTHING MARKS IT', Q.nothing + 0.4, t1, { kind: 'white', size: 24 });
     K.O('Compass_Rose', Q.nothing + 0.2, t1, { at: [W - 160 * U, H - 170 * U], w: 150, rot: Math.sin(t * 2.4) * 0.6 });
     K.T(W / 2, H - 90 * U, 'THE ICE WILL DECIDE ALMOST EVERY ATTEMPT', Q.remember + 0.3, t1, { kind: 'gold', size: 30 });
   }

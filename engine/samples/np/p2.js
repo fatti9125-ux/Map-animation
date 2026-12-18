@@ -55,7 +55,7 @@ export function draw(K, t) {
     K.date('Date_1500s', Q.s1500, t1);
     K.P('London', 'LONDON', Q.s1500 + 0.3, t1);
     const [lx, ly] = K.S(K.pin('London')); K.flag('f_England_St_George_1607', lx + 70 * U, ly - 60 * U, 42, Q.s1500 + 0.5, t1);
-    K.T(W * 0.72, H * 0.8, 'EUROPEAN TRADERS', Q.s1500 + 0.6, t1, { kind: 'white', size: 28 });
+    K.T(W * 0.74, H * 0.6, 'EUROPEAN TRADERS', Q.s1500 + 0.6, t1, { kind: 'white', size: 28 });
     const far = K.pin('Bering Strait');
     K.Q(K.pin('London'), far, Q.china, t1, { color: '#ffd23a', dash: [16, 10], bend: 0.12, dur: 1.4 });
     K.T(W * 0.36, 150 * U, 'A SHORTCUT TO CHINA & INDIA', Q.china + 0.4, t1, { kind: 'gold', size: 30 });
@@ -92,7 +92,7 @@ export function draw(K, t) {
     K.date('Date_1_MAY_1607', Q.y1607, Q.sails);
     K.attempt(1, Q.y1607 + 0.3, t1);
     K.P('London', 'LONDON', Q.y1607 + 0.1, Q.tiny - 0.1); K.P('London', 'LONDON', Q.sails + 0.2, Q.noopen - 0.5);
-    const [lx, ly] = K.S(K.pin('London')); K.flag('f_England_St_George_1607', lx + 80 * U, ly - 70 * U, 46, Q.y1607 + 0.3, Q.sails + 0.5);
+    const [lx, ly] = K.S(K.pin('London')); K.flag('f_England_St_George_1607', lx + 80 * U, ly - 70 * U, 46, Q.y1607 + 0.3, Q.tiny - 0.1);
     K.T(lx - 40 * U, ly + 70 * U, 'A LONDON TRADING COMPANY', Q.y1607 + 0.6, Q.hudson + 1.6, { kind: 'white', size: 24 });
     K.portrait('Henry_Hudson', Q.hudson, t1, { y: 140 });
     // the ship: 80 tons, 10 men and a boy
@@ -161,12 +161,12 @@ export function draw(K, t) {
     const slip = t > Q.south ? (t - Q.south) * 14 * U : 0;
     K.O('Drifting_Floe', Q.south, Q.reaches, { at: [px, py + 30 * U + slip], w: 380, alpha: 0.95, pop: false });
     K.O('Parry_Sledge_Team', Q.brutal + 0.2, t1, { at: [px, py - 18 * U], w: 180 });
-    K.hand('something is wrong…', px + 260 * U, py - 160 * U, Q.wrong, Q.walk, { size: 40 });
+    K.T(px + 300 * U, py - 160 * U, 'SOMETHING IS WRONG…', Q.wrong, Q.walk, { kind: 'red', size: 28 });
     K.O('Parry_Northward_Walk_Arrow', Q.walk, Q.reaches, { at: [px - 150 * U, py - 120 * U], w: 30, nobox: true, reveal: null });
-    K.T(px - 150 * U, py - 280 * U, 'WALK NORTH ALL DAY', Q.walk + 0.2, Q.reaches, { kind: 'white', size: 24 });
+    K.T(px - 340 * U, py - 120 * U, 'WALK NORTH ALL DAY', Q.walk + 0.2, Q.reaches, { kind: 'white', size: 24 });
     K.I('s_Sextant_and_Compass', W * 0.15, H - 50 * U, 260, Q.checks, Q.south + 1, {});
     K.T(W * 0.17, H - 30 * U, 'POSITION CHECK', Q.checks + 0.2, Q.south + 1, { kind: 'gold', size: 22 });
-    K.T(W / 2, 150 * U, 'FAR LESS THAN THEY WALKED', Q.less + 0.2, Q.south, { kind: 'red', size: 30 });
+    K.T(W * 0.62, H * 0.88, 'FAR LESS THAN THEY WALKED', Q.less + 0.2, Q.south, { kind: 'red', size: 30 });
     K.O('Parry_Southward_Ice_Arrow', Q.south, Q.reaches, { at: [px + 150 * U, py + 60 * U], w: 30, nobox: true });
     K.T(px + 150 * U, py + 240 * U, 'ICE DRIFTS SOUTH', Q.south + 0.2, Q.reaches, { kind: 'blue', size: 24 });
     K.stamp('A GIANT TREADMILL', W / 2, 150 * U, Q.treadmill, Q.reaches, { size: 44, rot: -0.04 });
