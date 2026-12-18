@@ -95,14 +95,14 @@ export function draw(K, t) {
     K.O('Open_Water_Lead', Q.sinkWord + 0.2, Q.back + 0.6, { at: [sx + 20 * U, sy + 6 * U], w: 300, rot: -0.15, pop: false, alpha: 0.75, reveal: clamp((t - Q.sinkWord - 0.2) / 0.8) });
     K.I('s_Jeannette_Crushed', sx, sy + 50 * U, 170, Q.sinkWord + 0.25, Q.back + 0.6, { fi: 0.15 });
     K.O('Damage_Splinters', Q.sinkWord + 0.25, Q.sinkWord + 1.8, { at: [sx, sy - 40 * U], w: 360 });
-    K.T(sx, sy - 190 * U, 'USS JEANNETTE', Q.sinks + 0.3, Q.men33 - 0.2, { kind: 'white', size: 28, flag: 'f_United_States_38_Stars_1879_And_1881' });
+    K.T(sx, sy - 190 * U, 'USS JEANNETTE', Q.sinks + 0.3, Q.sinkWord + 0.1, { kind: 'white', size: 28, flag: 'f_United_States_38_Stars_1879_And_1881' });
     K.T(sx, sy - 190 * U, 'THE SHIP SINKS', Q.sinkWord + 0.2, Q.men33 - 0.2, { kind: 'red', size: 28 });
     K.O('Crew_33_On_Ice', Q.men33, Q.back + 0.6, { at: [sx + 330 * U, sy - 40 * U], w: 400 });
     K.T(sx + 330 * U, sy + 50 * U, '33 MEN ON THE ICE', Q.men33 + 0.3, Q.came - 0.1, { kind: 'gold', size: 28 });
     K.T(W / 2, 64 * U, 'THE MIDDLE OF THE ARCTIC OCEAN', Q.middle, Q.came + 0.3, { kind: 'blue', size: 30 });
     // they came for the pole: dashed arrow ship → pole, struck out
     const pole = [960, 18];
-    K.P(pole, 'NORTH POLE', Q.came, Q.back + 0.6, { red: true });
+    K.P(pole, 'NORTH POLE', Q.came, Q.back + 0.6, { red: true, up: 40 });
     K.Q(JS, pole, Q.came + 0.2, Q.back + 0.6, { color: '#ffd23a', dash: [16, 12], bend: -0.25, dur: 1.2, width: 8 });
     if (t > Q.never) { const [px, py] = K.S(pole), [ax, ay] = [lerp(sx, px, 0.55), lerp(sy, py, 0.55)]; K.stamp('NEVER REACHED', ax + 60 * U, ay, Q.never, Q.back + 0.6, { size: 40 }); }
     K.O('Lost_Party_Marker', Q.home, Q.back + 0.6, { at: [sx + 560 * U, sy - 60 * U], w: 90 });
@@ -143,13 +143,13 @@ export function draw(K, t) {
   // ---------------------------------------------------------------- 1968: snowmobiles over the ice (map 06)
   if (t > Q.first - 0.4 && t < Q.moon + 0.3) {
     const t1 = Q.moon - 0.1, u = clamp((t - Q.first - 1.4) / (Q.snow + 0.8 - Q.first - 1.4));
-    K.P([960, 486], 'NORTH POLE', Q.first + 0.3, t1, { red: true });
+    K.P([960, 486], 'NORTH POLE', Q.first + 0.3, t1, { red: true, side: 'left', up: 40 });
     K.P('Ellesmere Island', 'ELLESMERE ISLAND', Q.first + 0.6, t1, { side: 'left' });
     K.RT('Plaisted_Snowmobile_Route', Q.first + 1.4, t1, { u, width: 10 });
     const [sx, sy] = K.S(K.routePt('Plaisted_Snowmobile_Route', u));
     K.I('s_Plaisted_Snowmobile', sx, sy + 26 * U, 110, Q.first + 1.4, t1, { bob: 3 });
     const [ox, oy] = K.S([953.5, 858.5]); K.flag('f_Canada_1965_Onward', ox - 70 * U, oy - 40 * U, 44, Q.first + 0.9, t1);
-    K.T(W / 2, 140 * U, 'OVER THE ICE · UNDISPUTED', Q.nobody, t1, { kind: 'gold', size: 30 });
+    K.T(W * 0.72, H * 0.86, 'OVER THE ICE · UNDISPUTED', Q.nobody, t1, { kind: 'gold', size: 30 });
     K.date('Date_19_APRIL_1968', Q.april, t1);
     K.T(W * 0.75, H * 0.72, 'ON A SNOWMOBILE', Q.snow, t1, { kind: 'white', size: 30, flag: 'f_United_States_50_Stars_1960_Onward' });
     K.I('s_Plaisted_Snowmobile', W * 0.2, H - 40 * U, 250, Q.snow - 0.2, t1, { slide: -300 });
@@ -217,8 +217,10 @@ export function draw(K, t) {
         K.arrow([[ax, top + 20 * U], [ax, lerp(top + 20 * U, bot, clamp((t - Q.deep) / 1.6))]], 1, { color: '#ffd23a', width: 8, alpha: env(t, Q.deep, t1, 0.2, 0.35) });
         K.T(p[0] + 1150 * p[2], p[1] + 820 * p[3], 'MORE THAN 4 KM DEEP', Q.deep + 0.6, t1, { kind: 'gold', size: 28 });
         K.T(p[0] + 620 * p[2], p[1] + 905 * p[3], 'IN THE MIDDLE OF AN OCEAN', Q.ocean, t1, { kind: 'blue', size: 26 });
-        K.card('Sea_Ice_Thickness', p[0] + 520 * p[2], p[1] + 160 * p[3], Q.floats + 0.4, t1, { kind: 'blue', size: 28 });
-        K.ring(p[0] + 520 * p[2], p[1] + 270 * p[3], 70 * U, Q.thick, t1, { color: '#ffd23a' }); } }
+        K.card('Sea_Ice_Thickness', p[0] + 520 * p[2], p[1] + 115 * p[3], Q.floats + 0.4, t1, { kind: 'blue', size: 28 });
+        K.ring(p[0] + 520 * p[2], p[1] + 270 * p[3], 70 * U, Q.thick, t1, { color: '#ffd23a' });
+        K.T(p[0] + 960 * p[2], p[1] + 300 * p[3], 'ABOUT ONE STOREY THICK', Q.thick + 0.5, t1, { kind: 'gold', size: 22 });
+        K.pulse(ax, bot - 10 * U, 60 * U, Q.deep + 1.8, t1, { color: '#ffd23a' }); K.O('Compass_Rose', Q.ocean + 1.2, t1, { at: [p[0] + 1780 * p[2], p[1] + 160 * p[3]], w: 110, rot: Math.sin(t * 1.3) * 0.3 }); } }
   }
   // ---------------------------------------------------------------- nearest land ~700 km (map 01)
   if (t > Q.nearest - 0.5 && t < Q.still + 0.3) {
@@ -257,11 +259,11 @@ export function draw(K, t) {
     const an = Math.atan2(py - fy, px - fx), ca = Math.cos(an), sa = Math.sin(an);
     K.arrow([[fx + ca * 260 * U, fy + sa * 260 * U - 30 * U], [fx + ca * 470 * U, fy + sa * 470 * U - 30 * U]], clamp((t - Q.walking - 0.6) / 0.6), { color: '#3fb86b', width: 10, alpha: env(t, Q.walking + 0.6, t1, 0.2, 0.3) });
     K.arrow([[fx - ca * 330 * U, fy - sa * 330 * U + 40 * U], [fx - ca * 520 * U, fy - sa * 520 * U + 40 * U]], clamp((t - Q.moving) / 0.6), { color: '#3f8fe0', width: 10, alpha: env(t, Q.moving, t1, 0.2, 0.3) });
-    K.T(fx + ca * 360 * U, fy + sa * 360 * U - 90 * U, 'WALKING NORTH', Q.walking + 0.9, t1, { kind: 'white', size: 22 });
+    K.T(fx + ca * 470 * U, fy + sa * 470 * U - 60 * U, 'WALKING NORTH', Q.walking + 0.9, t1, { kind: 'white', size: 22 });
     K.T(clamp(fx - ca * 420 * U, 180 * U, W - 180 * U), clamp(fy - sa * 420 * U + 110 * U, 120 * U, H - 60 * U), 'ICE DRIFTS BACK', Q.moving + 0.3, t1, { kind: 'blue', size: 22 });
     K.T(W / 2, 150 * U, 'A MOVING SURFACE', Q.moving + 0.1, t1, { kind: 'blue', size: 30 });
     K.ring(px, py, 60 * U, Q.nothing, t1, { color: '#ffffff', dash: [8, 8], lw: 4 });
-    K.T(px, py - 110 * U, '90°N · NOTHING MARKS IT', Q.nothing + 0.4, t1, { kind: 'white', size: 24 });
+    K.T(px, py - 190 * U, '90°N · NOTHING MARKS IT', Q.nothing + 0.4, t1, { kind: 'white', size: 24 });
     K.O('Compass_Rose', Q.nothing + 0.2, t1, { at: [W - 160 * U, H - 170 * U], w: 150, rot: Math.sin(t * 2.4) * 0.6 });
     K.T(W / 2, H - 90 * U, 'THE ICE WILL DECIDE ALMOST EVERY ATTEMPT', Q.remember + 0.3, t1, { kind: 'gold', size: 30 });
   }

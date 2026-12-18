@@ -14,7 +14,7 @@ let Q = {};
 export function setup(K) {
   const c = (p, a) => K.cue(p, a);
   Q = {
-    s1500: c('In the 1500s', 129), china: c('to China and India', 132), thinkers: c('and many of the most respected', 134), ring: c('The ice, they say', 139),
+    s1500: c('In the 1500s', 129), china: c('to China and India', 132), thinkers: c('and many of the most respected', 134), reasonable: c('something that sounds reasonable', 137), ring: c('The ice, they say', 139),
     breakw: c('Break through it', 142), warm: c('is warm, open water', 145), sail: c('Sail across the top of the world', 148), asia: c('and you reach Asia in weeks', 150),
     y1607: c('In 1607, a London trading', 152), hudson: c('hires an English captain', 155), tiny: c('His ship is tiny', 158), crew: c('His crew is 10 men', 161), boy: c('and a boy', 162),
     sails: c('He sails North to the islands', 164), july: c('In July, he reaches', 166), noopen: c('And there, he finds no open sea', 170), packed: c('just ice packed against', 172),
@@ -28,7 +28,7 @@ export function setup(K) {
   return {
     stages: [
       { map: '02', t0: Q.s1500 - 0.5, t1: Q.thinkers - 0.1, start: [1120, 470, 1250], fi: 0.6, moves: [K.mv(Q.s1500 + 0.4, 1060, 420, 1500, 2.4)] },
-      { map: '08', t0: Q.thinkers - 0.1, t1: Q.y1607 - 0.1, start: [960, 600, 1450], fi: 0.6, push: 0.008, moves: [K.mv(Q.ring, 960, 560, 1050, 1.4), K.mv(Q.warm, 960, 540, 760, 1.3), K.mv(Q.sail, 1060, 560, 1250, 1.4)] },
+      { map: '08', t0: Q.thinkers - 0.1, t1: Q.y1607 - 0.1, start: [960, 600, 1450], fi: 0.6, push: 0.008, moves: [K.mv(Q.reasonable - 0.6, 980, 580, 1250, 1.6), K.mv(Q.ring, 960, 560, 1050, 1.4), K.mv(Q.warm, 960, 540, 760, 1.3), K.mv(Q.sail, 1060, 560, 1250, 1.4)] },
       { map: '02', t0: Q.y1607 - 0.1, t1: Q.dream - 0.1, start: [1240, 640, 760], fi: 0.6, moves: [K.mv(Q.sails, 1150, 500, 920, 2.6), K.mv(Q.noopen - 0.3, 1080, 360, 560, 1.4)] },
       { map: '08', t0: Q.dream - 0.1, t1: Q.centuries - 0.1, start: [960, 540, 900], fi: 0.5, push: 0.012 },
       { map: '05', t0: Q.centuries - 0.1, t1: Q.drag - 0.1, start: [880, 470, 1300], fi: 0.6, moves: [K.mv(Q.y1827, 800, 560, 760, 1.6)] },
@@ -54,7 +54,7 @@ export function draw(K, t) {
     const t1 = Q.thinkers - 0.1;
     K.date('Date_1500s', Q.s1500, t1);
     K.P('London', 'LONDON', Q.s1500 + 0.3, t1);
-    const [lx, ly] = K.S(K.pin('London')); K.flag('f_England_St_George_1607', lx + 70 * U, ly - 60 * U, 42, Q.s1500 + 0.5, t1);
+    const [lx, ly] = K.S(K.pin('London')); K.flag('f_England_St_George_1607', lx - 60 * U, ly - 60 * U, 42, Q.s1500 + 0.5, t1);
     K.T(W * 0.74, H * 0.6, 'EUROPEAN TRADERS', Q.s1500 + 0.6, t1, { kind: 'white', size: 28 });
     const far = K.pin('Bering Strait');
     K.Q(K.pin('London'), far, Q.china, t1, { color: '#ffd23a', dash: [16, 10], bend: 0.12, dur: 1.4 });
@@ -65,6 +65,7 @@ export function draw(K, t) {
     const t1 = Q.y1607 - 0.1, [cx, cy] = K.S([960, 540]), k = K.scale();
     K.O('Compass_Rose', Q.thinkers + 0.2, t1, { at: [W - 150 * U, H - 160 * U], w: 170, rot: Math.sin(t * 1.3) * 0.3 });
     K.T(W / 2, 150 * U, 'WHAT THE THINKERS BELIEVED', Q.thinkers + 0.3, Q.ring - 0.1, { kind: 'white', size: 30 });
+    K.hand('…something that sounds reasonable', W / 2, H - 110 * U, Q.reasonable + 0.2, Q.ring + 0.2, { size: 44 });
     // the ring of ice around the edge
     K.ring(cx, cy, 182 * k, Q.ring + 0.1, t1, { color: '#ffffff', lw: 7 });
     K.T(W / 2, 150 * U, 'ICE: ONLY A RING AROUND THE EDGE', Q.ring + 0.2, Q.warm - 0.1, { kind: 'blue', size: 30 });
@@ -76,9 +77,9 @@ export function draw(K, t) {
     K.pulse(cx, cy, 160 * k, Q.warm, Q.sail, { color: '#8fe3ff' });
     K.O('Pole_Glow', Q.warm, t1, { at: [cx, cy - 30 * k], w: 70 * k / 1.0, glow: '#7fdcff', nobox: true });
     K.card('Open_Polar_Sea', W / 2, 150 * U, Q.warm + 0.1, Q.sail, { kind: 'gold', size: 34 });
-    K.hand('warm, open water', cx + 260 * k, cy + 120 * k, Q.warm + 0.4, Q.sail, { size: 44 });
+    K.hand('warm, open water', W * 0.2, H * 0.84, Q.warm + 0.4, Q.sail, { size: 44 });
     // sail across the top of the world → Asia in weeks
-    const path = [[1150, 930], [1040, 700], [970, 545], [1080, 380], [1260, 300]], u = clamp((t - Q.sail - 0.2) / 2.6);
+    const path = [[1150, 930], [1040, 700], [970, 545], [1080, 380], [1260, 300]], u = clamp((t - Q.sail - 0.2) / 2.6) * 0.85;
     if (t > Q.sail) { const sp = path.map((p) => K.S(p)); K.arrow(sp, u, { color: '#ffd23a', width: 8, dash: [16, 10], alpha: env(t, Q.sail, t1, 0.2, 0.4) });
       const L = []; let tot = 0; for (let i = 1; i < sp.length; i++) { const d = Math.hypot(sp[i][0] - sp[i - 1][0], sp[i][1] - sp[i - 1][1]); L.push(d); tot += d; }
       let rem = tot * u, i = 0; while (i < L.length - 1 && rem > L[i]) { rem -= L[i]; i++; } const f = clamp(rem / L[i]), sx = lerp(sp[i][0], sp[i + 1][0], f), sy = lerp(sp[i][1], sp[i + 1][1], f);
@@ -92,7 +93,7 @@ export function draw(K, t) {
     K.date('Date_1_MAY_1607', Q.y1607, Q.sails);
     K.attempt(1, Q.y1607 + 0.3, t1);
     K.P('London', 'LONDON', Q.y1607 + 0.1, Q.tiny - 0.1); K.P('London', 'LONDON', Q.sails + 0.2, Q.noopen - 0.5);
-    const [lx, ly] = K.S(K.pin('London')); K.flag('f_England_St_George_1607', lx + 80 * U, ly - 70 * U, 46, Q.y1607 + 0.3, Q.tiny - 0.1);
+    const [lx, ly] = K.S(K.pin('London')); K.flag('f_England_St_George_1607', lx - 60 * U, ly - 70 * U, 46, Q.y1607 + 0.3, Q.tiny - 0.1);
     K.T(lx - 40 * U, ly + 70 * U, 'A LONDON TRADING COMPANY', Q.y1607 + 0.6, Q.hudson + 1.6, { kind: 'white', size: 24 });
     K.portrait('Henry_Hudson', Q.hudson, t1, { y: 140 });
     // the ship: 80 tons, 10 men and a boy
@@ -163,7 +164,7 @@ export function draw(K, t) {
     K.O('Parry_Sledge_Team', Q.brutal + 0.2, t1, { at: [px, py - 18 * U], w: 180 });
     K.T(px + 300 * U, py - 160 * U, 'SOMETHING IS WRONG…', Q.wrong, Q.walk, { kind: 'red', size: 28 });
     K.O('Parry_Northward_Walk_Arrow', Q.walk, Q.reaches, { at: [px - 150 * U, py - 120 * U], w: 30, nobox: true, reveal: null });
-    K.T(px - 340 * U, py - 120 * U, 'WALK NORTH ALL DAY', Q.walk + 0.2, Q.reaches, { kind: 'white', size: 24 });
+    K.T(px - 340 * U, py - 120 * U, 'WALK NORTH ALL DAY', Q.walk + 0.2, Q.treadmill - 0.1, { kind: 'white', size: 24 });
     K.I('s_Sextant_and_Compass', W * 0.15, H - 50 * U, 260, Q.checks, Q.south + 1, {});
     K.T(W * 0.17, H - 30 * U, 'POSITION CHECK', Q.checks + 0.2, Q.south + 1, { kind: 'gold', size: 22 });
     K.T(W * 0.62, H * 0.88, 'FAR LESS THAN THEY WALKED', Q.less + 0.2, Q.south, { kind: 'red', size: 30 });

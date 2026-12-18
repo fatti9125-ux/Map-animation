@@ -57,7 +57,7 @@ export function draw(K, t) {
   // ---------------------------------------------------------------- 1871: Hall and the Polaris up the channel (map 03) — attempt 3
   if (t < Q.sick + 0.3) {
     const t1 = Q.sick - 0.1, uR = clamp((t - Q.channel - 0.2) / (Q.rec - Q.channel));
-    K.date('Date_1871', Q.y1871, Q.rec);
+    K.date('Date_1871', Q.y1871, Q.channel + 0.2);
     K.attempt(3, Q.y1871 + 0.3, t1);
     K.T(W * 0.62, H * 0.86, 'THE AMERICANS JOIN THE RACE', Q.y1871 + 0.5, Q.channel, { kind: 'white', size: 28, flag: 'f_United_States_37_Stars_1871_And_1875' });
     K.portrait('Charles_Francis_Hall', Q.hall, t1, { y: 140 });
@@ -100,13 +100,13 @@ export function draw(K, t) {
     K.T(W / 2, 64 * U, 'THE EXPEDITION FALLS APART', Q.apart, Q.drift, { kind: 'red', size: 30 });
     K.RT('Polaris_Ice_Floe_Drift', Q.drift + 0.2, t1, { u, width: 8 });
     const [fx, fy] = K.S(K.routePt('Polaris_Ice_Floe_Drift', u));
-    K.O('Drifting_Floe', Q.stranded, t1, { at: [fx, fy], w: 300, pop: false });
-    K.O('Polaris_19_On_Floe', Q.stranded + 0.2, t1, { at: [fx, fy - 6 * U], w: 220 });
+    K.O('Drifting_Floe', Q.stranded, t1, { at: [fx, fy - 40 * U], w: 250, pop: false });
+    K.O('Polaris_19_On_Floe', Q.stranded + 0.2, t1, { at: [fx, fy - 46 * U], w: 185 });
     K.card('Polaris_19_Survivors', fx + 280 * U, fy - 90 * U, Q.stranded + 0.5, Q.km, { kind: 'gold', size: 26 });
     K.card('Polaris_Floe_Duration', W / 2, 150 * U, Q.drift + 0.3, t1, { kind: 'gold', size: 32 });
     K.P('Greenland', 'GREENLAND', Q.apart + 0.3, t1, {});
-    K.P('Labrador', 'LABRADOR', Q.km, t1, { side: 'left' });
-    K.P('Newfoundland', 'NEWFOUNDLAND', Q.found, t1, { side: 'left' });
+    K.P('Labrador', 'LABRADOR', Q.km, t1, { side: 'left', up: 50 });
+    K.P('Newfoundland', 'NEWFOUNDLAND', Q.found, t1, { side: 'left', up: 14 });
     const [nx, ny] = K.S(K.pin('Newfoundland'));
     K.I('s_Rescue_Ship_1884', nx + 170 * U, ny + 60 * U, 130, Q.found + 0.2, t1, { slide: 120, bob: 3 });
     K.T(nx + 170 * U, ny + 110 * U, 'A SHIP FINDS THEM', Q.found + 0.4, t1, { kind: 'white', size: 24 });
