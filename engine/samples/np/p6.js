@@ -39,7 +39,7 @@ export function setup(K) {
       { map: null, t0: Q.within - 0.1, t1: Q.y1900 - 0.1, start: [960, 540, 1920], fi: 0.45, fill: '#081420' },
       W_(Q.y1900 - 0.1, T1, [1080, 430, 900], [mv(Q.fjl, 1085, 400, 460, 1.2), mv(Q.leader, 1050, 395, 520), mv(Q.beats, 1040, 390, 700, 1.0), mv(Q.last, 1020, 420, 1100, 1.3)]),
     ],
-    barShow: [[Q.bynow - 0.3, Q.within - 0.2], [Q.reaches - 0.5, T1]],
+    barShow: [[Q.bynow - 0.3, Q.within - 0.2], [Q.reaches - 0.5, 674.0]],
     barSteps: [[Q.reaches + 0.4, 86 + 34 / 60, '1900', '#ba4352', 'CAGNI']],
     sfx: [[Q.next, 'slide'], [Q.andree, 'slide'], [Q.fly, 'rise'], [Q.july97, 'ding'], [Q.two, 'slide'], [Q.off, 'data/northpole/sfx/Map_Whoosh.wav', 0.5], [Q.hydrogen, 'pop'],
       [Q.plan, 'draw'], [Q.straight, 'pop'], [Q.after, 'type'], [Q.down, 'drop'], [Q.down + 0.2, 'data/northpole/sfx/Ice_Crack.wav', 0.6], [Q.walking, 'draw'], [Q.disappear, 'rumble'],
@@ -154,7 +154,7 @@ export function draw(K, t) {
   }
   // ---------------------------------------------------------------- 1900: the Duke of the Abruzzi, Cagni's 86°34′ (attempt 9)
   if (t > Q.y1900 - 0.4) {
-    const t1 = T1, u = clamp((t - Q.cagni - 0.3) / (Q.reaches + 0.3 - Q.cagni - 0.3)), [sx, sy] = K.S(K.routePt('Cagni_Record', 0));
+    const t1 = 673.9, u = clamp((t - Q.cagni - 0.3) / (Q.reaches + 0.3 - Q.cagni - 0.3)), [sx, sy] = K.S(K.routePt('Cagni_Record', 0));
     K.attempt(9, Q.y1900 + 0.2, t1);
     K.T(W / 2, 64 * U, '1900', Q.y1900, Q.reaches, { kind: 'gold', size: 34 });
     K.T(W / 2, H - 90 * U, 'AN ITALIAN EXPEDITION', Q.y1900 + 0.4, Q.fjl, { kind: 'white', size: 30, flag: 'f_Italy_Plain_Country_Identifier' });
