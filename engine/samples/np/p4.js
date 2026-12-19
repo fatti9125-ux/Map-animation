@@ -216,7 +216,7 @@ export function draw(K, t) {
   if (t > Q.leaves - 0.6 && t < Q.drag + 0.3) { K.attempt(6, Q.leaves, Q.drag - 0.1); K.portrait('George_W_De_Long', Q.captain, Q.twoyears, { y: 140 }); }
   if (t > Q.leaves - 0.6 && t < Q.september + 0.3) {
     const t1 = Q.september - 0.1, u = clamp((t - Q.long - 0.2) / (Q.september - 0.2 - Q.long));
-    K.date('Date_8_JULY_1879', Q.july, t1);
+    K.date('Date_8_JULY_1879', Q.july, Q.pacific);
     K.P('San Francisco', 'SAN FRANCISCO', Q.leaves, t1, { up: 40 });
     K.RT('Jeannette_San_Francisco_to_Ice', Q.long + 0.2, t1, { u, width: 9 });
     const [sx, sy] = K.ride('s_USS_Jeannette', 'Jeannette_San_Francisco_to_Ice', u, 120, Q.leaves, t1, { dy: 20 });

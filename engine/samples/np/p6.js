@@ -70,7 +70,7 @@ export function draw(K, t) {
     K.flag(SE, ...K.S(K.pin('Danes Island')).map((v, i) => v + (i ? -150 : 90) * U), 32, Q.off + 0.2, Q.plan);
     K.card('Ornen_The_Eagle', W / 2, H - 90 * U, Q.hydrogen - 0.2, Q.plan + 0.4, { kind: 'white', size: 28, flag: SE });
     // float straight to the pole: the plan (dashed) vs what happened
-    K.P([960, 400], 'NORTH POLE', Q.plan, Q.after, { red: true, side: 'left', up: 40 });
+    K.P([960, 400], 'NORTH POLE', Q.plan + 0.9, Q.after, { red: true, side: 'left', up: 40 });
     K.Q(K.pin('Danes Island'), [960, 400], Q.plan + 0.2, Q.after, { color: '#ffd23a', dash: [16, 10], width: 7, bend: -0.12, dur: 1.0 });
     K.T(W / 2, H - 90 * U, 'FLOAT OVER THE ICE · STRAIGHT TO THE POLE', Q.plan + 0.5, Q.after, { kind: 'gold', size: 28 });
     K.RT('Andree_Balloon_Flight', Q.plan + 0.3, tA, { u, width: 9 });
@@ -147,6 +147,8 @@ export function draw(K, t) {
     K.flag('f_United_States_46_Stars_Peary_1909', W * 0.7, 640 * U, 40, Q.claim + 0.7, t1);
     K.T(W / 2, H - 160 * U, 'TWO MEN WILL CLAIM THE POLE', Q.claim + 0.4, Q.onefam + 0.2, { kind: 'white', size: 30 });
     K.big('?', 480, Q.claim + 0.8, t1, { size: 150, color: '#ffd23a', serif: false });
+    K.pulse(W / 2, 480 * U, 120 * U, Q.onefam + 1.0, Q.lied, { color: '#ffd23a' });
+    K.hand('who got there first?', W / 2, 700 * U, Q.onefam + 1.4, t1, { size: 44, color: '#ffe6a8' });
     K.T(W / 2, H - 160 * U, 'ONE BECOMES FAMOUS', Q.onefam + 0.3, Q.lied, { kind: 'gold', size: 30 });
     K.stamp('HE MAY HAVE LIED', W / 2, H - 160 * U, Q.lied, t1, { size: 46 });
   }

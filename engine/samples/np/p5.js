@@ -80,7 +80,7 @@ export function draw(K, t) {
   if (t < Q.name + 0.3) {
     const t1 = Q.name - 0.1, [sx, sy] = K.S(K.routePt('Wreckage_Transpolar_Drift', 0)), [gx, gy] = K.S(K.routePt('Wreckage_Transpolar_Drift', 1));
     K.hand('one more secret…', W / 2, H - 110 * U, Q.secret + 0.1, Q.three + 0.4, { size: 50, color: '#ffd23a' });
-    K.I('s_Jeannette_Crushed', sx, sy + 30 * U, 110, T0, t1, {});
+    K.I('s_Jeannette_Crushed', sx, sy + 50 * U, 110, T0, t1, {});
     K.P(K.routePt('Wreckage_Transpolar_Drift', 0), 'SANK HERE · 1881', Q.three + 0.3, t1, { up: -50 });
     K.T(W / 2, 64 * U, 'THREE YEARS LATER · 1884', Q.three + 0.5, Q.think, { kind: 'gold', size: 32 });
     K.I('s_Jeannette_Wreckage_Floe', gx, gy + 40 * U, 150, Q.found, t1, { bob: 3 });
@@ -174,7 +174,7 @@ export function draw(K, t) {
     K.T(W * 0.67, H - 90 * U, 'NOT STRAIGHT FOR THE POLE', Q.straight + 0.2, Q.march, { kind: 'red', size: 28 });
     // March 1895: Nansen and Johansen leave the ship
     K.date('Date_14_MARCH_1895', Q.march, Q.reach);
-    K.stamp('EVEN CRAZIER', W * 0.5, H * 0.3, Q.crazier, Q.leaves + 0.6, { size: 44, color: '#ffd23a' });
+    K.stamp('EVEN CRAZIER', W * 0.72, H * 0.6, Q.crazier, Q.leaves + 0.6, { size: 44, color: '#ffd23a' });
     K.portrait('Fridtjof_Nansen', Q.leaves, t1, { y: 140, w: 220 });
     K.portrait('Hjalmar_Johansen', Q.johansen, t1, { y: 140, w: 220, x: 290 });
     const uN = clamp((t - Q.foot) / (Q.reach + 0.2 - Q.foot));
@@ -182,6 +182,7 @@ export function draw(K, t) {
     const [nx, ny] = K.S(K.routePt('Nansen_and_Johansen_North', uN));
     K.I('s_Husky_Dog_Team', nx + 60 * U, ny + 30 * U, 70, Q.dogs, t1, { bob: 1 });
     K.O('Nansen_2_Explorers', Q.dogs, t1, { at: [nx - 40 * U, ny + 4 * U], w: 70 });
+    K.hand('~660 km to the pole', W * 0.72, 300 * U, Q.foot + 0.3, Q.reach + 0.2, { size: 44, color: '#ffd23a' });
     K.T(W / 2, H - 90 * U, 'SLEDS · DOGS · ON FOOT FOR THE POLE', Q.dogs + 0.2, Q.reach, { kind: 'white', size: 28 });
     K.date('Date_7_APRIL_1895', Q.reach, t1);
     K.G('f_Norwegian_Flag_Drop', nx + 10 * U, ny - 70 * U, 60, Q.reach + 0.3, t1, { shadow: true });
@@ -241,10 +242,10 @@ export function draw(K, t) {
     K.portrait('Frederick_Jackson', Q.jackson, t1, { y: 140, w: 230, side: 'right' });
     K.I('s_Fridtjof_Nansen', jx - 120 * U, jy + 150 * U, 220, Q.walks + 0.3, t1, { slide: -120 });
     K.I('s_Frederick_Jackson', jx + 120 * U, jy + 150 * U, 220, Q.jackson + 0.2, t1, { slide: 120, flip: true });
-    K.T(W / 2, H - 90 * U, 'A BRITISH EXPLORER · FREDERICK JACKSON', Q.british, Q.chance, { kind: 'white', size: 28, flag: 'f_United_Kingdom_1801' });
+    K.T(W / 2, H - 90 * U, 'A BRITISH EXPLORER · FREDERICK JACKSON', Q.british, Q.camped + 0.2, { kind: 'white', size: 28, flag: 'f_United_Kingdom_1801' });
     K.T(W / 2, H - 90 * U, 'CAMPED ON THE SAME ISLANDS', Q.camped + 0.3, Q.chance, { kind: 'blue', size: 28 });
     K.T(W / 2, H - 90 * U, 'BY PURE CHANCE', Q.chance, t1, { kind: 'gold', size: 30 });
-    K.stamp('SAVED', jx, jy - 150 * U, Q.saved, t1, { size: 56, color: '#7fe0a0' });
+    K.stamp('SAVED', jx + 160 * U, jy - 150 * U, Q.saved, t1, { size: 56, color: '#7fe0a0' });
   }
   // ---------------------------------------------------------------- August 1896: the Fram breaks free near Spitsbergen; every man home
   if (t > Q.twomonths - 0.4) {
@@ -262,7 +263,7 @@ export function draw(K, t) {
     K.O('Fram_13_Crew', Q.every, t1, { at: [W / 2, H * 0.28], w: 600 });
     K.T(W / 2, H * 0.28 + 120 * U, 'EVERY SINGLE MAN COMES HOME', Q.every + 0.2, t1, { kind: 'gold', size: 32 });
     K.portrait('Fridtjof_Nansen', Q.didnt, t1, { y: 140, w: 230 });
-    K.T(W * 0.3, H - 90 * U, 'NO POLE', Q.didnt + 0.2, t1, { kind: 'red', size: 30 });
-    K.T(W * 0.64, H - 90 * U, 'BUT THE ARCTIC CAN BE SURVIVED', Q.proved, t1, { kind: 'gold', size: 30 });
+    K.T(W * 0.3, H - 90 * U, 'NO POLE', Q.didnt + 0.2, T1 - 0.5, { kind: 'red', size: 30 });
+    K.T(W * 0.64, H - 90 * U, 'BUT THE ARCTIC CAN BE SURVIVED', Q.proved, T1 - 0.5, { kind: 'gold', size: 30 });
   }
 }
