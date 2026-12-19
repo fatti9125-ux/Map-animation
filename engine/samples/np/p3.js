@@ -2,7 +2,7 @@
 // three attempts / three failures, the Royal Navy 1875 (attempt 4): no open polar sea, Markham's record, scurvy, retreat 1876.
 import { clamp, lerp, ease, env } from '../../src/atlas.js';
 
-export const T0 = 224.0, T1 = 340;
+export const T0 = 224.0, T1 = 336.6;
 export const IMG = ['bg_Arctic_Pressure_Ridges.jpg', 'i_Drifting_Floe.png', 'i_Polaris_19_On_Floe.png', 'i_Fade_To_White.png', 'i_Ice_Wall.png', 'i_Food_Shortage_Marker.png',
   'i_Fog_Snow_Wind_Layer.png', 'i_Pole_Glow.png', 'i_Crew_Marker.png',
   's_USS_Polaris.png', 's_HMS_Alert.png', 's_HMS_Discovery.png', 's_British_Sledge_Sailor.png', 's_Loaded_Sledge.png', 's_US_Navy_Arctic_Sailor.png', 's_Rescue_Ship_1884.png',
@@ -39,7 +39,7 @@ export function setup(K) {
       { map: '08', t0: Q.idea - 0.1, t1: Q.foot - 0.1, start: [960, 540, 900], fi: 0.5, push: 0.02 },
       { map: '03', t0: Q.foot - 0.1, t1: Q.apartM - 0.1, start: [985, 340, 600], fi: 0.5, moves: [K.mv(Q.markham, 975, 320, 520, 1.4)] },
       { map: null, t0: Q.apartM - 0.1, t1: Q.winter - 0.1, start: [960, 540, 1920], fi: 0.4, fill: '#081420' },
-      { map: '03', t0: Q.winter - 0.1, t1: 340, start: [960, 420, 820], fi: 0.5, moves: [K.mv(Q.retreats, 900, 640, 1000, 2.4)] },
+      { map: '03', t0: Q.winter - 0.1, t1: 336.6, start: [960, 420, 820], fi: 0.5, moves: [K.mv(Q.retreats, 900, 640, 1000, 2.4)] },
     ],
     barShow: [[Q.m8320 - 0.3, Q.apartM + 0.3]],
     barSteps: [[Q.m8320 + 0.3, 83 + 20 / 60, '1876', '#b93c4c', 'MARKHAM']],
@@ -199,7 +199,7 @@ export function draw(K, t) {
   }
   // ---------------------------------------------------------------- no second winter: retreat south (map 03)
   if (t > Q.winter - 0.4) {
-    const t1 = 340, ub = clamp((t - Q.retreats - 0.3) / 2.6);
+    const t1 = 336.6, ub = clamp((t - Q.retreats - 0.3) / 2.6);
     const fog = K.im.i_Fog_Snow_Wind_Layer; if (fog) { ctx.save(); ctx.globalAlpha = env(t, Q.winter + 0.4, t1, 0.6, 0.3) * 0.3; const x = -((t * 90 * U) % W); ctx.drawImage(fog, x, 0, W, H); ctx.drawImage(fog, x + W, 0, W, H); ctx.restore(); }
     K.T(W / 2, 150 * U, "CAN'T SURVIVE ANOTHER WINTER", Q.winter + 0.2, Q.retreats, { kind: 'white', size: 30 });
     K.RT('Nares_Alert_and_Discovery', Q.winter, t1, { u: 1, width: 7, alpha: 0.7, head: false });

@@ -9,7 +9,7 @@ import { clamp, lerp, ease, env, popIn, loadImages, cameraPath, vignette, icon, 
 export const DURATION = 997.2;
 // master-map camera: old framings are widened by WIDEN, never tighter than MIN_DEG (degrees across the frame)
 const WIDEN = 3.0, MIN_DEG = 78, MAX_DEG = 115, CLOSE_DEG = 36; // close: a crash-zoom beat on a small place
-const PART_FILES = ['p1', 'p2', 'p3'];
+const PART_FILES = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
 export const C = { gold: '#f0c273', cream: '#fcf0da', ink: '#14212b', navy: 'rgba(16,34,52,0.94)', red: '#ff7a68', blue: '#9fd8ee', ice: '#e8f6ff', sea: '#06233f' };
 const D = '../data/northpole';
 
