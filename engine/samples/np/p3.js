@@ -29,9 +29,9 @@ export function setup(K) {
   };
   return {
     stages: [
-      { map: '03', t0: Q.y1871 - 0.5, t1: Q.sick - 0.1, start: [900, 840, 1150], fi: 0.6, moves: [K.mv(Q.channel, 930, 700, 1000, 2.2), K.mv(Q.further, 990, 420, 760, 2.2)] },
+      { map: '03', t0: Q.y1871 - 0.5, t1: Q.sick - 0.1, start: [900, 840, 1150], fi: 0.6, moves: [{ ...K.mv(Q.channel, 930, 700, 1000, 2.2), close: true }, K.mv(Q.further, 990, 420, 760, 2.2)] },
       { map: null, t0: Q.sick - 0.1, t1: Q.apart - 0.1, start: [960, 540, 1920], fi: 0.45, fill: '#0b1620' },
-      { map: '02', t0: Q.apart - 0.1, t1: Q.three - 0.1, start: [820, 470, 860], fi: 0.5, moves: [K.mv(Q.drift, 790, 590, 820, 4.5)] },
+      { map: '02', t0: Q.apart - 0.1, t1: Q.three - 0.1, start: [820, 470, 860], fi: 0.5, moves: [K.mv(Q.drift, 790, 590, 820, 4.5), K.mv(Q.km - 0.3, 770, 660, 820, 1.2)] },
       { map: null, t0: Q.three - 0.1, t1: Q.destroy - 0.1, start: [960, 540, 1920], fi: 0.4, fill: '#081420' },
       { map: '08', t0: Q.destroy - 0.1, t1: Q.y1875 - 0.1, start: [960, 540, 1200], fi: 0.5, push: 0.02 },
       { map: '03', t0: Q.y1875 - 0.1, t1: Q.every - 0.1, start: [880, 800, 1100], fi: 0.5, moves: [K.mv(Q.push, 910, 640, 1000, 2.0), K.mv(Q.top, 975, 360, 720, 2.0)] },
@@ -66,7 +66,7 @@ export function draw(K, t) {
     K.P('Nares Strait', 'NARROW CHANNEL', Q.channel + 0.3, Q.further, {});
     K.RT('Hall_Polaris', Q.channel + 0.2, t1, { u: uR, width: 9 });
     const [sx, sy] = K.ride('s_USS_Polaris', 'Hall_Polaris', uR, 130, Q.polaris, t1, { dy: 24 });
-    K.flag('f_United_States_37_Stars_1871_And_1875', sx - 100 * U, sy - 110 * U, 36, Q.polaris + 0.3, t1);
+    K.flag('f_United_States_37_Stars_1871_And_1875', sx + 135 * U, sy - 20 * U, 36, Q.polaris + 0.3, t1);
     K.card('Polaris', sx, sy + 70 * U, Q.polaris + 0.2, Q.further, { kind: 'white', size: 24 });
     K.T(W * 0.72, H * 0.86, 'FURTHER NORTH THAN ANY SHIP', Q.further, t1, { kind: 'gold', size: 30 });
     K.card('Hall_Ship_Record', sx + 30 * U, sy + 80 * U, Q.rec, t1, { kind: 'gold', size: 28 });
@@ -109,7 +109,7 @@ export function draw(K, t) {
     K.P('Newfoundland', 'NEWFOUNDLAND', Q.found, t1, { side: 'left', up: 14 });
     const [nx, ny] = K.S(K.pin('Newfoundland'));
     K.I('s_Rescue_Ship_1884', nx + 170 * U, ny + 60 * U, 130, Q.found + 0.2, t1, { slide: 120, bob: 3 });
-    K.T(nx + 170 * U, ny + 110 * U, 'A SHIP FINDS THEM', Q.found + 0.4, t1, { kind: 'white', size: 24 });
+    K.T(nx + 400 * U, ny + 60 * U, 'A SHIP FINDS THEM', Q.found + 0.4, t1, { kind: 'white', size: 24 });
   }
   // ---------------------------------------------------------------- three attempts, three failures
   if (t > Q.three - 0.4 && t < Q.destroy + 0.3) {
@@ -150,7 +150,7 @@ export function draw(K, t) {
     const [ox, oy] = K.S([975, 200]), k = K.scale(), R = Math.max(128 * k, 150 * U), aG = env(t, Q.should, Q.waste + 0.6, 0.5, 0.3);
     if (aG > 0) { ctx.save(); ctx.globalAlpha = aG * 0.6; ctx.fillStyle = '#2f8fb0'; ctx.beginPath(); ctx.arc(ox, oy, R, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
     K.ring(ox, oy, R, Q.should, t1, { color: '#8fe3ff', dash: [14, 10], lw: 5 });
-    K.T(ox, oy, 'OPEN POLAR SEA?', Q.should + 0.3, Q.waste, { kind: 'blue', size: 28 });
+    K.T(ox, oy - R - 40 * U, 'OPEN POLAR SEA?', Q.should + 0.3, Q.waste, { kind: 'blue', size: 28 });
     // … a wasteland of ice
     const fw = K.im.i_Fade_To_White, aw = env(t, Q.waste, t1, 0.8, 0.4) * 0.9;
     if (fw && aw > 0) { ctx.save(); ctx.globalAlpha = aw; ctx.beginPath(); ctx.arc(ox, oy, R, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(fw, ox - R * 1.2, oy - R * 1.2, R * 2.4, R * 2.4); ctx.restore(); }

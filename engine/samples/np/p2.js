@@ -31,7 +31,7 @@ export function setup(K) {
       { map: '08', t0: Q.thinkers - 0.1, t1: Q.y1607 - 0.1, start: [960, 600, 1450], fi: 0.6, push: 0.008, moves: [K.mv(Q.reasonable - 0.6, 980, 580, 1250, 1.6), K.mv(Q.ring, 960, 560, 1050, 1.4), K.mv(Q.warm, 960, 540, 760, 1.3), K.mv(Q.sail, 1060, 560, 1250, 1.4)] },
       { map: '02', t0: Q.y1607 - 0.1, t1: Q.dream - 0.1, start: [1240, 640, 760], fi: 0.6, moves: [K.mv(Q.sails, 1150, 500, 920, 2.6), K.mv(Q.noopen - 0.3, 1080, 360, 560, 1.4)] },
       { map: '08', t0: Q.dream - 0.1, t1: Q.centuries - 0.1, start: [960, 540, 900], fi: 0.5, push: 0.012 },
-      { map: '05', t0: Q.centuries - 0.1, t1: Q.drag - 0.1, start: [880, 470, 1300], fi: 0.6, moves: [K.mv(Q.y1827, 800, 560, 760, 1.6)] },
+      { map: '05', t0: Q.centuries - 0.1, t1: Q.drag - 0.1, start: [880, 470, 1300], fi: 0.6, moves: [{ ...K.mv(Q.y1827, 800, 560, 760, 1.6), close: true }] },
       { map: null, t0: Q.drag - 0.1, t1: Q.brutal - 0.1, start: [960, 540, 1920], fi: 0.4, fill: '#081420' },
       { map: '05', t0: Q.brutal - 0.1, t1: Q.y1871 + 0.4, start: [830, 520, 620], fi: 0.45, moves: [K.mv(Q.reaches, 860, 470, 760, 1.3)] },
     ],
@@ -85,7 +85,7 @@ export function draw(K, t) {
       let rem = tot * u, i = 0; while (i < L.length - 1 && rem > L[i]) { rem -= L[i]; i++; } const f = clamp(rem / L[i]), sx = lerp(sp[i][0], sp[i + 1][0], f), sy = lerp(sp[i][1], sp[i + 1][1], f);
       K.I('s_Hopewell', sx, sy + 30 * U, 120, Q.sail + 0.2, t1, { bob: 4 }); }
     K.P([1266, 356], 'ASIA', Q.asia, t1, { side: 'left' });
-    K.T(W / 2, 150 * U, 'ASIA IN WEEKS', Q.asia + 0.2, t1, { kind: 'gold', size: 32 });
+    K.T(W * 0.3, 150 * U, 'ASIA IN WEEKS', Q.asia + 0.2, t1, { kind: 'gold', size: 32 });
   }
   // ---------------------------------------------------------------- 1607: Henry Hudson (map 02) — attempt 1
   if (t > Q.y1607 - 0.4 && t < Q.dream + 0.3) {
@@ -133,7 +133,7 @@ export function draw(K, t) {
     K.date('Date_1827', Q.y1827, t1);
     K.attempt(2, Q.y1827 + 0.3, t1);
     K.portrait('William_Edward_Parry', Q.y1827 + 0.2, t1, { y: 140 });
-    K.P('Spitsbergen', 'SPITSBERGEN', Q.spitz, t1, { side: 'left' });
+    K.P('Spitsbergen', 'SPITSBERGEN', Q.spitz, t1, { up: 34 });
     const [hx, hy] = K.S(K.routePt('Parry_Boat_Sledges', 0)); K.I('s_HMS_Hecla', hx + 10 * U, hy + 50 * U, 150, Q.spitz + 0.2, t1, { bob: 3 });
     K.flag('f_United_Kingdom_1801', hx + 110 * U, hy - 110 * U, 40, Q.spitz + 0.4, t1);
   }

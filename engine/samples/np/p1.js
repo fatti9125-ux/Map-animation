@@ -41,7 +41,7 @@ export function setup(K) {
       { map: '01', t0: Q.back + 0.7, t1: Q.point - 0.2, start: [960, 540, 1500], fi: 0.6, moves: [K.mv(Q.hundreds, 960, 560, 1300, 1.4)] },
       { map: null, t0: Q.point - 0.2, t1: Q.crushed - 0.4, start: [960, 540, 1920], fi: 0.3, fo: 0.4, fill: '#030a14' }, // the globe
       { map: '01', t0: Q.crushed - 0.4, t1: Q.first - 0.1, start: [960, 540, 760], fi: 0.4, push: 0.012, moves: [K.mv(Q.strange, 960, 540, 420, 1.3)] },
-      { map: '06', t0: Q.first - 0.1, t1: Q.moon - 0.1, start: [958, 700, 900], fi: 0.45, moves: [K.mv(Q.first + 1.6, 958, 660, 820, 3.5), K.mv(Q.april, 960, 640, 900, 1.4)] },
+      { map: '06', t0: Q.first - 0.1, t1: Q.moon - 0.1, start: [958, 700, 900], fi: 0.45, moves: [{ ...K.mv(Q.first + 1.0, 958, 660, 820, 3.5), close: true }, K.mv(Q.april, 960, 640, 900, 1.4)] },
       { map: null, t0: Q.moon - 0.1, t1: Q.order - 0.2, start: [960, 540, 1920], fi: 0.4, fill: '#04080e' }, // moon + questions (full-frame pictures)
       { map: '01', t0: Q.order - 0.2, t1: Q.understand + 2.2, start: [960, 560, 1920], fi: 0.5, moves: [K.mv(Q.understand, 960, 540, 380, 2.0)] },
       { map: '07', t0: Q.understand + 2.2, t1: Q.nearest - 0.2, start: [960, 540, 1500], fi: 0.5, quiet: true, push: 0.008 },
@@ -106,7 +106,7 @@ export function draw(K, t) {
     K.Q(JS, pole, Q.came + 0.2, Q.back + 0.6, { color: '#ffd23a', dash: [16, 12], bend: -0.25, dur: 1.2, width: 8 });
     if (t > Q.never) { const [px, py] = K.S(pole), [ax, ay] = [lerp(sx, px, 0.55), lerp(sy, py, 0.55)]; K.stamp('NEVER REACHED', ax + 60 * U, ay, Q.never, Q.back + 0.6, { size: 40 }); }
     K.O('Lost_Party_Marker', Q.home, Q.back + 0.6, { at: [sx + 560 * U, sy - 60 * U], w: 90 });
-    K.hand('most never see home again', sx + 330 * U, sy + 110 * U, Q.home + 0.2, Q.back + 0.6, { size: 38 });
+    K.hand('most never see home again', sx + 520 * U, sy + 330 * U, Q.home + 0.2, Q.back + 0.6, { size: 38 });
   }
   // ---------------------------------------------------------------- dozens of expeditions (map 01)
   if (t > Q.back + 0.2 && t < Q.point + 0.3) {
@@ -143,7 +143,7 @@ export function draw(K, t) {
   // ---------------------------------------------------------------- 1968: snowmobiles over the ice (map 06)
   if (t > Q.first - 0.4 && t < Q.moon + 0.3) {
     const t1 = Q.moon - 0.1, u = clamp((t - Q.first - 1.4) / (Q.snow + 0.8 - Q.first - 1.4));
-    K.P([960, 486], 'NORTH POLE', Q.first + 0.3, t1, { red: true, side: 'left', up: 40 });
+    K.P([960, 486], 'NORTH POLE', Q.first + 0.3, t1, { red: true, up: -70 });
     K.P('Ellesmere Island', 'ELLESMERE ISLAND', Q.first + 0.6, t1, { side: 'left' });
     K.RT('Plaisted_Snowmobile_Route', Q.first + 1.4, t1, { u, width: 10 });
     const [sx, sy] = K.S(K.routePt('Plaisted_Snowmobile_Route', u));

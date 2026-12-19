@@ -8,7 +8,7 @@ import { clamp, lerp, ease, env, popIn, loadImages, cameraPath, vignette, icon, 
 
 export const DURATION = 997.2;
 // master-map camera: old framings are widened by WIDEN, never tighter than MIN_DEG (degrees across the frame)
-const WIDEN = 3.0, MIN_DEG = 78, MAX_DEG = 115;
+const WIDEN = 3.0, MIN_DEG = 78, MAX_DEG = 115, CLOSE_DEG = 36; // close: a crash-zoom beat on a small place
 const PART_FILES = ['p1', 'p2', 'p3'];
 export const C = { gold: '#f0c273', cream: '#fcf0da', ink: '#14212b', navy: 'rgba(16,34,52,0.94)', red: '#ff7a68', blue: '#9fd8ee', ice: '#e8f6ff', sea: '#06233f' };
 const D = '../data/northpole';
@@ -51,10 +51,10 @@ export async function create(canvas, W, H, opts = {}) {
   // every geo stage is drawn on the master map W (one fixed orientation); its elements stay in the pack map's own pixels (s.src)
   const PJ = proj;
   const sOf = (m) => Math.hypot(PJ[m][0], PJ[m][1]);
-  const toW = (s, c) => { if (s.wcam) return c; const [x, y] = K.conv([c[0], c[1]], s.src, 'W'), d0 = c[2] / sOf(s.src), d = clamp(d0 * WIDEN, MIN_DEG, Math.max(d0, MAX_DEG)); return [x, y, d * sOf('W')]; };
+  const toW = (s, c, close = false) => { if (s.wcam) return c; const [x, y] = K.conv([c[0], c[1]], s.src, 'W'), d0 = c[2] / sOf(s.src), d = close ? CLOSE_DEG : clamp(d0 * WIDEN, MIN_DEG, Math.max(d0, MAX_DEG)); return [x, y, d * sOf('W')]; };
   STAGES.forEach((s) => { if (PJ.W && s.map && PJ[s.map] && !/^(W|08|09)$/.test(s.map)) { s.src = s.map; s.map = 'W'; s.rot = null; }
-    if (s.map === 'W') { s.src = s.src || 'W'; s.start = toW(s, s.start); s.push = s.push ?? 0.003;
-      (s.moves || []).forEach((m) => { m.to = toW(s, m.to); if (!m.cut) m.t1 = m.t0 + clamp((m.t1 - m.t0) * 0.55, 0.5, 1.4); }); } });
+    if (s.map === 'W') { s.src = s.src || 'W'; s.start = toW(s, s.start, s.close); s.push = s.push ?? 0.003;
+      (s.moves || []).forEach((m) => { m.to = toW(s, m.to, m.close); if (!m.cut) m.t1 = m.t0 + clamp((m.t1 - m.t0) * 0.55, 0.5, 1.4); }); } });
   STAGES.forEach((s) => { const path = cameraPath(s.start, (s.moves || []).sort((a, b) => a.t0 - b.t0).map((m) => ({ ...m, t0: m.t0 - s.t0, t1: m.t1 - s.t0 })), s.push ?? 0.006); s.cam = (t) => path(t - s.t0); s.fi = s.fi ?? 0.5; s.fo = s.fo ?? 0.5; });
   const MAPS = new Set(STAGES.map((s) => s.map).filter(Boolean));
 
