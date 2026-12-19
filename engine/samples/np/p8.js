@@ -77,7 +77,7 @@ export function draw(K, t) {
   if (t > Q.two - 0.4 && t < Q.y1948 + 0.3) {
     const t1 = Q.y1948 - 0.1, PU = 0.31;
     const u = t < Q.early ? lerp(0, 0.2, clamp((t - Q.lifts) / (Q.early - Q.lifts))) : t < Q.passes + 0.6 ? lerp(0.2, PU, clamp((t - Q.early) / (Q.passes + 0.6 - Q.early))) : lerp(PU, 1, ease(clamp((t - Q.alaska) / 1.6)));
-    K.date('Date_11_MAY_1926', Q.two, Q.early);
+    K.date('Date_11_MAY_1926', Q.two, Q.leader);
     K.P('Svalbard', 'SVALBARD', Q.two + 0.2, Q.alaska, { up: 46 });
     K.P(POLE, 'NORTH POLE', Q.two + 0.4, t1, { red: true, up: -120 });
     K.T(W / 2, H - 90 * U, 'AN AIRSHIP · THE NORGE', Q.two + 0.6, Q.men16, { kind: 'white', size: 28, flag: NO });
@@ -116,7 +116,7 @@ export function draw(K, t) {
     const t1 = Q.y58 - 0.1, u = clamp((t - Q.soviet) / 2.0), [px, py] = K.S(POLE);
     K.date('Date_23_APRIL_1948', Q.y1948, t1);
     K.T(W / 2, H - 90 * U, 'SOVIET PLANES LAND ON THE ICE', Q.y1948 + 0.5, Q.step, { kind: 'white', size: 28, flag: SU });
-    K.P(POLE, 'NORTH POLE', Q.y1948 + 0.3, t1, { red: true, side: 'left', up: -46 });
+    K.P(POLE, 'NORTH POLE', Q.y1948 + 0.3, t1, { red: true, side: 'left', up: -110 });
     K.RT('Soviet_Air_Landing_1948', Q.soviet - 0.3, t1, { u, width: 8 });
     const [sx, sy] = K.S(K.routePt('Soviet_Air_Landing_1948', u));
     K.I('s_Soviet_Ski_Plane_1948', sx + 30 * U, sy + 20 * U, 90, Q.y1948 + 0.4, t1, { bob: u < 1 ? 3 : 0 });
@@ -151,6 +151,7 @@ export function draw(K, t) {
     const items = [['s_Norge_Airship', 'BY AIRSHIP', Q.airship, 0.2, 120, NO], ['s_Soviet_Ski_Plane_1948', 'BY PLANE', Q.plane, 0.5, 170, SU], ['s_USS_Nautilus', 'BY SUBMARINE', Q.sub, 0.8, 110, US]];
     items.forEach(([img, lab, tt, fx, h, fl]) => { K.I(img, W * fx, 520 * U, h, tt - 0.3, t1, { slide: 120, bob: 3, alpha: 1 - aD * 0.45 }); K.T(W * fx, 620 * U, lab, tt, t1, { kind: 'white', size: 28, flag: fl }); });
     K.T(W / 2, 64 * U, 'ONE THING STILL NOT DONE', Q.one + 0.1, t1, { kind: 'red', size: 32 });
+    K.hand('without any doubt?', W / 2, 720 * U, Q.one + 1.4, t1, { size: 44, color: '#ffe6a8' });
     K.big('ACROSS THE ICE · ON THE SURFACE', 800, Q.crossing, t1, { size: 54, color: '#ffd23a' });
     K.hand('all the way to the pole', W / 2, 900 * U, Q.surface + 0.3, t1, { size: 44, color: '#ffe6a8' });
   }

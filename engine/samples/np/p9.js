@@ -13,7 +13,7 @@ export const IMG = ['bg_Arctic_Pressure_Ridges.jpg', 'bg_Moon_Horizon_1969.jpg',
   'c_Ralph_Plaisted_Card.jpg', 'c_Walter_Pederson_Card.jpg', 'c_Gerald_Pitzl_Card.jpg', 'c_Jean_Luc_Bombardier_Card.jpg', 'c_Wally_Herbert_Card.jpg', 'c_Robert_Peary_Card.jpg',
   'c_Henry_Hudson_Card.jpg', 'c_William_Edward_Parry_Card.jpg', 'c_Charles_Francis_Hall_Card.jpg', 'c_George_Nares_Card.jpg', 'c_Adolphus_Greely_Card.jpg',
   'c_George_W_De_Long_Card.jpg', 'c_Fridtjof_Nansen_Card.jpg', 'c_Salomon_Andree_Card.jpg', 'c_Umberto_Cagni_Card.jpg',
-  'f_United_States_50_Stars_1960_Onward.png', 'f_Canada_1965_Onward.png', 'f_United_Kingdom_1801.png', 'f_American_Flag_Drop.png'];
+  'f_United_States_50_Stars_1960_Onward.png', 'f_Generic_Record_Pennant.png', 'f_Canada_1965_Onward.png', 'f_United_Kingdom_1801.png', 'f_American_Flag_Drop.png'];
 
 const US = 'f_United_States_50_Stars_1960_Onward', CA = 'f_Canada_1965_Onward', UK = 'f_United_Kingdom_1801';
 let Q = {};
@@ -50,7 +50,7 @@ export function setup(K) {
       W_(Q.hudson - 0.4, T1, [960, 440, 1400], [mv(Q.point, 960, 410, 820, 2.0), mv(Q.middle, 960, 400, 520, 2.0)]),
     ],
     barShow: [[Q.reach - 0.4, Q.y69 - 0.2], [Q.every - 0.3, Q.point + 1.0]],
-    barSteps: [[Q.reach + 0.3, 90, '1968 · ON THE ICE', '#8952b7', 'PLAISTED']],
+    barSteps: [[Q.reach + 0.3, 90, '1968 · ON ICE', '#8952b7', 'PLAISTED']],
     sfx: [[Q.y68, 'ding'], [Q.plaisted, 'slide'], [Q.canada, 'pop'], [Q.team, 'patter'], [Q.snow, 'rise'], [Q.ride, 'draw'], [Q.ridges, 'data/northpole/sfx/Ice_Crack.wav', 0.6],
       [Q.cracks, 'pop'], [Q.water + 0.3, 'data/northpole/sfx/Water_Splash.wav', 0.5], [Q.apr19, 'ding'], [Q.reach + 0.3, 'rise'], [Q.proof, 'stamp'], [Q.next, 'ding'],
       [Q.af, 'data/northpole/sfx/Map_Whoosh.wav', 0.7], [Q.confirms + 0.4, 'pop'], [Q.firsts, 'rise'], [Q.y69, 'ding'], [Q.wally, 'slide'], [Q.foot, 'patter'], [Q.peery, 'draw'],
@@ -68,7 +68,7 @@ export function draw(K, t) {
   // ---------------------------------------------------------------- 1968: Plaisted's snowmobiles, from northern Canada to the pole; the Air Force confirms
   if (t < Q.y69 + 0.3) {
     const t1 = Q.y69 - 0.1, u = clamp((t - Q.ride) / (Q.reach + 0.2 - Q.ride)), [px, py] = K.S(POLE);
-    K.date('Date_1968', Q.y68, Q.apr19);
+    K.date('Date_1968', Q.y68, Q.stopped - 0.3);
     K.T(44 * U, 64 * U, meta.cards.Final_Attempt || 'FINAL ATTEMPT', Q.y68 + 0.3, Q.ride, { kind: 'blue', size: 28, align: 'left' });
     K.portrait('Ralph_Plaisted', Q.plaisted - 0.3, t1, { y: 140, w: 210 });
     K.T(W / 2, H - 90 * U, 'AN AMERICAN INSURANCE SALESMAN · RALPH PLAISTED', Q.salesman, Q.canada, { kind: 'white', size: 26, flag: US });
@@ -97,7 +97,7 @@ export function draw(K, t) {
     // the next day: a US Air Force plane confirms the position
     K.date('Date_20_APRIL_1968', Q.next, t1);
     const ua = clamp((t - Q.af) / 4.0);
-    K.I('s_USAF_Confirmation_Plane', lerp(-260 * U, W + 260 * U, ua), lerp(330 * U, 230 * U, ua), 110, Q.af, Q.af + 4.0, { pop: false, fi: 0.1, fo: 0.1 });
+    K.I('s_USAF_Confirmation_Plane', lerp(-260 * U, W + 260 * U, ua), lerp(470 * U, 330 * U, ua), 110, Q.af, Q.af + 4.0, { pop: false, fi: 0.1, fo: 0.1 });
     K.O('Aircraft_Confirmation_Ring', Q.confirms + 0.4, t1, { at: [px, py], w: 200 });
     K.card('Air_Force_Confirmation', W / 2, H - 90 * U, Q.confirms + 0.2, Q.firsts, { kind: 'gold', size: 30, flag: US });
     K.T(W / 2, H - 90 * U, 'THE FIRST SURFACE JOURNEY NOBODY DISPUTES', Q.firsts + 0.2, t1, { kind: 'gold', size: 30 });
@@ -185,9 +185,12 @@ export function draw(K, t) {
     const cw = 148, gap = 20, x0 = W / 2 / U - (who.length * cw + (who.length - 1) * gap) / 2;
     who.forEach(([n, k, r], i) => { K.RT(r, Q[k] - 0.1, Q.middle, { dur: 0.9, width: 6, alpha: 0.9 });
       K.portrait(n, Q[k] - 0.15, tP, { x: x0 + i * (cw + gap), y: 1080 - 40 - cw * 1300 / 1100, w: cw }); });
+    who.forEach(([, , r], i) => { const [ex, ey] = K.S(K.routePt(r, 1)); K.G('f_Generic_Record_Pennant', ex, ey - 22 * U, 34, Q.every + 0.3 + i * 0.25, Q.middle, {}); });
     K.P(POLE, 'NORTH POLE', Q.hudson, t1, { red: true, side: 'left', up: -46 });
     K.T(W / 2, 64 * U, 'NONE OF THEM PROVED IT', Q.none, Q.every, { kind: 'red', size: 32 });
     K.T(W / 2, 64 * U, 'EVERY ONE MOVED THE FLAG FURTHER NORTH', Q.every + 0.1, Q.point, { kind: 'gold', size: 32 });
+    K.T(W * 0.22, 300 * U, 'EACH ONE · A NEW FARTHEST NORTH', Q.every + 1.6, Q.point, { kind: 'gold', size: 26 });
+    K.ring(px, py, 70 * U, Q.every + 2.6, Q.point + 0.2, { color: '#ffd23a' });
     // the point: still out there, still moving
     K.O('Pole_Glow', Q.point, t1, { at: [px, py], w: 110, glow: '#ff6060' });
     K.pulse(px, py, 150 * U, Q.point + 0.3, t1, { color: '#ffd23a' });

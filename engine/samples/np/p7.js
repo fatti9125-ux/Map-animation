@@ -120,7 +120,7 @@ export function draw(K, t) {
     K.T(W / 2, 64 * U, 'THE U.S. CONGRESS THANKS HIM', Q.congress + 0.1, Q.problem, { kind: 'gold', size: 30, flag: PEARY });
     K.T(W / 2, H - 90 * U, 'A NATIONAL HERO', Q.hero, Q.problem, { kind: 'gold', size: 32 });
     K.hand('but there’s a problem…', W * 0.5, H - 110 * U, Q.problem + 0.1, Q.p1, { size: 48, color: '#ffd23a' });
-    K.stamp('SEVERAL, ACTUALLY', W * 0.7, H * 0.38, Q.several, Q.p1, { size: 40 });
+    K.stamp('SEVERAL, ACTUALLY', W * 0.74, H * 0.72, Q.several, Q.p1, { size: 40 });
     // problem 1: the only navigator turned back before the last stretch
     K.T(W / 2, 64 * U, '01 · THE ONLY NAVIGATOR IS SENT BACK', Q.p1 + 0.1, t1, { kind: 'red', size: 30 });
     const uT = lerp(0.2, 0.62, clamp((t - Q.p1) / (Q.sent - Q.p1))), [tx, ty] = K.S(K.routePt('Peary_Claim_1909', uT));
@@ -158,6 +158,8 @@ export function draw(K, t) {
         const g = ease(clamp((t - tt) / 0.8)); if (t < tt - 0.05) return; const h = k * 110 * U * g;
         ctx.save(); ctx.globalAlpha = aC; ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 16 * U; K.rr(x - bw / 2, base - h, bw, h, 10 * U); ctx.fillStyle = col; ctx.fill(); ctx.restore();
         K.T(x, base + 40 * U, lab, tt, t3, { kind: 'white', size: 24 }); K.T(x, base - h - 40 * U, `${k}×`, tt + 0.3, t3, { kind: k === 4 ? 'red' : 'gold', size: 30 }); }); }
+    K.hand('after the navigator turns back…', W * 0.64, 420 * U, Q.navback, Q.doubles, { size: 44, color: '#ffe6a8' });
+    K.T(W * 0.64, 500 * U, 'NO NAVIGATOR · NO CHECK', Q.navback + 1.7, Q.doubles + 0.4, { kind: 'red', size: 26 });
     K.T(W / 2, H - 90 * U, meta.cards.Claimed_Speeds || 'BEFORE 1× → FINAL PUSH 2× → RETURN 4×', Q.navback, Q.broken, { kind: 'gold', size: 28 });
     K.O('Pressure_Ridge', Q.broken, t3, { at: [W * 0.87, 560 * U], w: 260, nobox: true });
     K.O('Open_Water_Lead', Q.ridges + 0.6, t3, { at: [W * 0.87, 720 * U], w: 230 });
