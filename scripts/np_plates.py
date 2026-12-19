@@ -5,7 +5,7 @@ Usage: python3 -I scripts/np_plates.py <data_dir> [01 02 ...]
   <data_dir>/np_proj.json     per map: [a.re, a.im, b.re, b.im]; pixel(1920 frame) = a*w + b,
                               w = (90-lat) * (sin lon + i cos lon)
   <data_dir>/gibs/bm_*.jpg    Blue Marble shaded relief + bathymetry, EPSG:4326, 0.01 deg, lat 0..90
-  <data_dir>/masks/XX_land.png, XX_ice.png   8K masks rasterized from the pack's SVGs
+  <data_dir>/masks/XX_land.png, XX_ice.png   masks rasterized from the pack's SVGs (8K), or reprojected (W, np_master.py)
 Writes <data_dir>/img/np_XX_sat.jpg (7680x4320) and np_XX_sat_small.jpg (1920x1080).
 
 Colour comes from Blue Marble (public domain). Sea ice is painted over the ocean inside the pack's ice
@@ -19,7 +19,7 @@ Image.MAX_IMAGE_PIXELS = None
 D = sys.argv[1]
 MAPS = sys.argv[2:] or ['01', '02', '03', '04', '05', '06', '07']
 PROJ = json.load(open(os.path.join(D, 'np_proj.json')))
-W8, H8 = 7680, 4320
+Image.MAX_IMAGE_PIXELS = None
 RES = 0.01
 
 # ---- Blue Marble mosaic: rows lat 90 -> 20, cols lon -180 -> 180 ----
@@ -64,17 +64,19 @@ def main():
     os.makedirs(os.path.join(D, 'img'), exist_ok=True)
     for k in MAPS:
         a = complex(PROJ[k][0], PROJ[k][1]); b = complex(PROJ[k][2], PROJ[k][3])
-        px_per_deg = abs(a) * 4  # 8K pixels per degree
         land = Image.open(os.path.join(D, 'masks', f'{k}_land.png')).convert('L')
+        CRACK = 0.28 if k == 'W' else 0.8   # the master map is seen wide: keep the big floe cracks faint
+        W8, H8 = land.size; F = W8 / 1920; STEP = 360 if W8 > 7680 else 432
+        px_per_deg = abs(a) * F  # plate pixels per degree
         ice = Image.open(os.path.join(D, 'masks', f'{k}_ice.png')).convert('L')
         landA = np.asarray(land, np.float32) / 255
         coast = (np.asarray(land.filter(ImageFilter.MaxFilter(5)), np.float32) - np.asarray(land.filter(ImageFilter.MinFilter(5)), np.float32)) / 255
         iceS = np.asarray(ice.filter(ImageFilter.GaussianBlur(10)), np.float32) / 255
         iceB = np.asarray(ice.filter(ImageFilter.GaussianBlur(60)), np.float32) / 255
         out = np.zeros((H8, W8, 3), np.uint8)
-        xs = (np.arange(W8, dtype=np.float64) + 0.5) / 4
-        for y0 in range(0, H8, 432):
-            ys = (np.arange(y0, min(H8, y0 + 432), dtype=np.float64) + 0.5) / 4
+        xs = (np.arange(W8, dtype=np.float64) + 0.5) / F
+        for y0 in range(0, H8, STEP):
+            ys = (np.arange(y0, min(H8, y0 + STEP), dtype=np.float64) + 0.5) / F
             P = xs[None, :] + 1j * ys[:, None]
             w = (P - b) / a
             r = np.abs(w); lon = np.degrees(np.arctan2(w.real, w.imag))
@@ -116,8 +118,8 @@ def main():
             wdeg = 1.4 / px_per_deg
             wpx = wx + (look(NF, wx / 0.35, wy / 0.35) - 0.5) * 0.12; wpy = wy + (look(NF, wx / 0.35 + 0.5, wy / 0.35 + 0.3) - 0.5) * 0.12
             e1, id1 = floes(0.55, 1234567, wpx, wpy); e2, id2 = floes(2.2, 7654321, wpx * 0.9 + wx * 0.1, wpy * 0.9 + wy * 0.1)
-            vis1 = np.clip((0.55 * px_per_deg / 4 - 14) / 30, 0, 1)    # small floes only when they are big enough on screen
-            ld = np.maximum(np.clip(1 - e1 / wdeg, 0, 1) * 0.55 * vis1, np.clip(1 - e2 / (wdeg * 1.6), 0, 1) * 0.8)
+            vis1 = np.clip((0.55 * px_per_deg / F - 14) / 30, 0, 1)    # small floes only when they are big enough on screen
+            ld = np.maximum(np.clip(1 - e1 / wdeg, 0, 1) * 0.55 * vis1, np.clip(1 - e2 / (wdeg * 1.6), 0, 1) * CRACK)
             tint = ((id1 % 97) / 97.0 - 0.5) * 10 * vis1 + ((id2 % 89) / 89.0 - 0.5) * 8
             base = base + tint[..., None]
             leadc = np.array([96, 128, 150], np.float32)

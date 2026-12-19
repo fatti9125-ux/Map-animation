@@ -155,7 +155,7 @@ export function draw(K, t) {
   // ---------------------------------------------------------------- the treadmill (map 05)
   if (t > Q.brutal - 0.4) {
     const t1 = Q.y1871 + 0.2, uR = clamp((t - Q.brutal - 0.2) / 9.5);
-    K.P('Spitsbergen', 'SPITSBERGEN', Q.brutal, Q.reaches, { side: 'left' });
+    K.P('Spitsbergen', 'SPITSBERGEN', Q.brutal, Q.south, { side: 'left' });
     K.RT('Parry_Boat_Sledges', Q.brutal + 0.2, t1, { u: uR, width: 9 });
     const [px, py] = K.S(K.routePt('Parry_Boat_Sledges', uR));
     // the floe under them slides south while they walk north

@@ -7,6 +7,8 @@
 import { clamp, lerp, ease, env, popIn, loadImages, cameraPath, vignette, icon, army, BOX, flagEl } from '../src/atlas.js';
 
 export const DURATION = 997.2;
+// master-map camera: old framings are widened by WIDEN, never tighter than MIN_DEG (degrees across the frame)
+const WIDEN = 3.0, MIN_DEG = 78, MAX_DEG = 115;
 const PART_FILES = ['p1', 'p2', 'p3'];
 export const C = { gold: '#f0c273', cream: '#fcf0da', ink: '#14212b', navy: 'rgba(16,34,52,0.94)', red: '#ff7a68', blue: '#9fd8ee', ice: '#e8f6ff', sea: '#06233f' };
 const D = '../data/northpole';
@@ -32,11 +34,27 @@ export async function create(canvas, W, H, opts = {}) {
     memo.set(key, r); return r; };
   K.cueEnd = (phrase, after = 0) => { const t0 = K.cue(phrase, after), n = phrase.split(/\s+/).filter((x) => norm(x)).length; const i = words.findIndex((w) => Math.abs(w[0] - t0) < 1e-6); return i >= 0 ? words[Math.min(words.length - 1, i + n - 1)][1] : t0; };
 
+  // ------------------------------------------------------------------ projection between maps: pixel = a*w + b (complex), w = (90-lat)(sin lon + i cos lon)
+  const P = {}; Object.entries(proj).forEach(([k, v]) => { P[k] = { ar: v[0], ai: v[1], br: v[2], bi: v[3] }; });
+  const fwd = (m, wr, wi) => { const p = P[m]; return [p.ar * wr - p.ai * wi + p.br, p.ar * wi + p.ai * wr + p.bi]; };
+  const inv = (m, x, y) => { const p = P[m], dr = x - p.br, di = y - p.bi, n = p.ar * p.ar + p.ai * p.ai; return [(dr * p.ar + di * p.ai) / n, (di * p.ar - dr * p.ai) / n]; };
+  K.conv = (pt, from, to) => (from === to || !P[from] || !P[to] ? pt : fwd(to, ...inv(from, pt[0], pt[1])));
+  K.llMap = (m, lat, lon) => { const r = 90 - lat, a = lon * Math.PI / 180; return fwd(m, r * Math.sin(a), r * Math.cos(a)); };
+  K.mapLL = (m, x, y) => { const [wr, wi] = inv(m, x, y); return [90 - Math.hypot(wr, wi), Math.atan2(wr, wi) * 180 / Math.PI]; };
+  K.pxPerDeg = (m) => Math.hypot(P[m].ar, P[m].ai);
+
   // ------------------------------------------------------------------ stages (one map + camera each) from the parts' setup
   K.mv = (t, cx, cy, w, dur = 1.2) => ({ t0: t, t1: t + dur, to: [cx, cy, w] });
   K.cut = (t, cx, cy, w) => ({ t0: t, t1: t + 0.02, to: [cx, cy, w], cut: true });
   const SET = ACT.map((p) => { if (!p.setup) return {}; try { return p.setup(K) || {}; } catch (e) { p.ERR = `setup ${p.T0}: ${e.message}`; return {}; } });
   const STAGES = SET.flatMap((s) => s.stages || []).sort((a, b) => a.t0 - b.t0).filter((s) => s.t1 > OFF - 2 && s.t0 < END + 2);
+  // every geo stage is drawn on the master map W (one fixed orientation); its elements stay in the pack map's own pixels (s.src)
+  const PJ = proj;
+  const sOf = (m) => Math.hypot(PJ[m][0], PJ[m][1]);
+  const toW = (s, c) => { if (s.wcam) return c; const [x, y] = K.conv([c[0], c[1]], s.src, 'W'), d0 = c[2] / sOf(s.src), d = clamp(d0 * WIDEN, MIN_DEG, Math.max(d0, MAX_DEG)); return [x, y, d * sOf('W')]; };
+  STAGES.forEach((s) => { if (PJ.W && s.map && PJ[s.map] && !/^(W|08|09)$/.test(s.map)) { s.src = s.map; s.map = 'W'; s.rot = null; }
+    if (s.map === 'W') { s.src = s.src || 'W'; s.start = toW(s, s.start); s.push = s.push ?? 0.003;
+      (s.moves || []).forEach((m) => { m.to = toW(s, m.to); if (!m.cut) m.t1 = m.t0 + clamp((m.t1 - m.t0) * 0.55, 0.5, 1.4); }); } });
   STAGES.forEach((s) => { const path = cameraPath(s.start, (s.moves || []).sort((a, b) => a.t0 - b.t0).map((m) => ({ ...m, t0: m.t0 - s.t0, t1: m.t1 - s.t0 })), s.push ?? 0.006); s.cam = (t) => path(t - s.t0); s.fi = s.fi ?? 0.5; s.fo = s.fo ?? 0.5; });
   const MAPS = new Set(STAGES.map((s) => s.map).filter(Boolean));
 
@@ -50,14 +68,6 @@ export async function create(canvas, W, H, opts = {}) {
   K.im = im;
   const plateOf = (m) => im[/^0[89]$/.test(m) ? `np_${m}.jpg` : `np_${m}_sat.jpg`];
 
-  // ------------------------------------------------------------------ projection between maps: pixel = a*w + b (complex), w = (90-lat)(sin lon + i cos lon)
-  const P = {}; Object.entries(proj).forEach(([k, v]) => { P[k] = { ar: v[0], ai: v[1], br: v[2], bi: v[3] }; });
-  const fwd = (m, wr, wi) => { const p = P[m]; return [p.ar * wr - p.ai * wi + p.br, p.ar * wi + p.ai * wr + p.bi]; };
-  const inv = (m, x, y) => { const p = P[m], dr = x - p.br, di = y - p.bi, n = p.ar * p.ar + p.ai * p.ai; return [(dr * p.ar + di * p.ai) / n, (di * p.ar - dr * p.ai) / n]; };
-  K.conv = (pt, from, to) => (from === to || !P[from] || !P[to] ? pt : fwd(to, ...inv(from, pt[0], pt[1])));
-  K.llMap = (m, lat, lon) => { const r = 90 - lat, a = lon * Math.PI / 180; return fwd(m, r * Math.sin(a), r * Math.cos(a)); };
-  K.mapLL = (m, x, y) => { const [wr, wi] = inv(m, x, y); return [90 - Math.hypot(wr, wi), Math.atan2(wr, wi) * 180 / Math.PI]; };
-  K.pxPerDeg = (m) => Math.hypot(P[m].ar, P[m].ai);
 
   // ------------------------------------------------------------------ camera of the active stage → screen
   let ST = null, CAM = [960, 540, 1920], ROT = 0, SK = 1;
@@ -68,12 +78,13 @@ export async function create(canvas, W, H, opts = {}) {
   const toScreen = (c, x, y) => { const k = W / c[2], dx = (x - c[0]) * k, dy = (y - c[1]) * k, r = c[3] || 0;
     return [W / 2 + dx * Math.cos(r) - dy * Math.sin(r) + (K.shake?.[0] || 0), H / 2 + dx * Math.sin(r) + dy * Math.cos(r) + (K.shake?.[1] || 0)]; };
   /** map point (pixels of the active stage's basemap; or of map `from`) → screen */
-  K.S = (pt, from = null, dy = 0) => { const p = from && ST ? K.conv(pt, from, ST.map) : pt; const [x, y] = toScreen([...CAM, ROT], p[0], p[1]); return [x, y + dy * U]; };
-  K.LL = (lat, lon, dy = 0) => K.S(K.llMap(ST.map, lat, lon), null, dy);
-  K.scale = () => SK; // screen px per map px (map elements that grow with zoom)
+  const SRC = () => (ST ? ST.src || ST.map : null);
+  K.S = (pt, from = null, dy = 0) => { const f = from || SRC(); const p = f && ST && f !== ST.map ? K.conv(pt, f, ST.map) : pt; const [x, y] = toScreen([...CAM, ROT], p[0], p[1]); return [x, y + dy * U]; };
+  K.LL = (lat, lon, dy = 0) => K.S(K.llMap(ST.map, lat, lon), ST.map, dy);
+  K.scale = () => (ST && ST.src && P[ST.src] && P[ST.map] ? SK * K.pxPerDeg(ST.map) / K.pxPerDeg(ST.src) : SK); // screen px per (source) map px
   /** pack pin position by name (from any map's pin set), in the active stage */
-  K.pin = (name) => { const N = name.toUpperCase(); if (meta.pins[ST.map]?.[N]) return meta.pins[ST.map][N];
-    for (const [m, set] of Object.entries(meta.pins)) if (set[N]) return K.conv(set[N], m, ST.map); console.warn('no pin', name); return [960, 540]; };
+  K.pin = (name) => { const N = name.toUpperCase(), sm = SRC(); if (meta.pins[sm]?.[N]) return meta.pins[sm][N];
+    for (const [m, set] of Object.entries(meta.pins)) if (set[N]) return K.conv(set[N], m, sm); console.warn('no pin', name); return [960, 540]; };
 
   function drawStage(s, a) {
     if (a <= 0) return;
@@ -204,7 +215,7 @@ export async function create(canvas, W, H, opts = {}) {
       ctx.lineTo(x1 - Math.cos(an) * Lh * 0.05, y1 - Math.sin(an) * Lh * 0.05); ctx.lineTo(x1 + Math.cos(an - 2.5) * Lh, y1 + Math.sin(an - 2.5) * Lh); ctx.closePath(); ctx.fill(); ctx.stroke(); }
     ctx.restore();
   };
-  const rpts = (name) => { const r = meta.routes[name]; return r ? r.pts.map((pl) => pl.map((p) => K.conv(p, r.map, ST.map))) : []; };
+  const rpts = (name) => { const r = meta.routes[name]; return r ? r.pts.map((pl) => pl.map((p) => K.conv(p, r.map, SRC()))) : []; };
   /** a pack route, drawn on over o.dur seconds (u from o.u overrides) */
   K.RT = (name, t0, t1, o = {}) => { const r = meta.routes[name]; if (!r) { console.warn('no route', name); return; } const a = ea(t0, t1, 0.15, 0.5) * (o.alpha ?? 1); if (a <= 0) return;
     const u = o.u ?? (K.t - t0) / (o.dur || 1.4);

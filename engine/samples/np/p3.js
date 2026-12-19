@@ -61,20 +61,20 @@ export function draw(K, t) {
     K.attempt(3, Q.y1871 + 0.3, t1);
     K.T(W * 0.62, H * 0.86, 'THE AMERICANS JOIN THE RACE', Q.y1871 + 0.5, Q.channel, { kind: 'white', size: 28, flag: 'f_United_States_37_Stars_1871_And_1875' });
     K.portrait('Charles_Francis_Hall', Q.hall, t1, { y: 140 });
-    K.P('Greenland', 'GREENLAND', Q.between, t1, { side: 'left' });
+    K.P('Greenland', 'GREENLAND', Q.between, t1, {});
     K.P('Ellesmere Island', 'CANADA', Q.between + 0.4, t1, { side: 'left' });
     K.P('Nares Strait', 'NARROW CHANNEL', Q.channel + 0.3, Q.further, {});
     K.RT('Hall_Polaris', Q.channel + 0.2, t1, { u: uR, width: 9 });
     const [sx, sy] = K.ride('s_USS_Polaris', 'Hall_Polaris', uR, 130, Q.polaris, t1, { dy: 24 });
-    K.flag('f_United_States_37_Stars_1871_And_1875', sx + 90 * U, sy - 120 * U, 36, Q.polaris + 0.3, t1);
+    K.flag('f_United_States_37_Stars_1871_And_1875', sx - 100 * U, sy - 110 * U, 36, Q.polaris + 0.3, t1);
     K.card('Polaris', sx, sy + 70 * U, Q.polaris + 0.2, Q.further, { kind: 'white', size: 24 });
     K.T(W * 0.72, H * 0.86, 'FURTHER NORTH THAN ANY SHIP', Q.further, t1, { kind: 'gold', size: 30 });
     K.card('Hall_Ship_Record', sx + 30 * U, sy + 80 * U, Q.rec, t1, { kind: 'gold', size: 28 });
     K.ring(sx, sy - 40 * U, 90 * U, Q.rec, t1, { color: '#ffd23a' });
     // the pole seems within reach (it lies just off the top of this map)
-    const [tx] = K.S([960, -220]);
-    K.Q([sx, sy - 70 * U], [lerp(sx, tx, 0.5), 30 * U], Q.reach, t1, { screen: true, color: '#ffd23a', dash: [14, 10], dur: 0.9, bend: 0.1 });
-    K.T(lerp(sx, tx, 0.5) + 140 * U, 70 * U, 'NORTH POLE ↑', Q.reach + 0.6, t1, { kind: 'red', size: 26 });
+    const [tx, ty] = K.S([960, -220]);
+    K.Q([sx, sy - 70 * U], [tx, ty + 24 * U], Q.reach, t1, { screen: true, color: '#ffd23a', dash: [14, 10], dur: 0.9, bend: 0.1 });
+    K.P([960, -220], 'NORTH POLE', Q.reach + 0.3, t1, { red: true });
   }
   // ---------------------------------------------------------------- Hall falls sick, dies; arsenic in 1968
   if (t > Q.sick - 0.4 && t < Q.apart + 0.3) {
@@ -147,7 +147,7 @@ export function draw(K, t) {
     K.ride('s_HMS_Discovery', 'Nares_Alert_and_Discovery', Math.max(0, uR - 0.06), 110, Q.push + 0.4, t1, { dy: 50, dx: 40 });
     K.flag('f_Royal_Navy_White_Ensign', W - 160 * U, 200 * U, 50, Q.push + 0.4, t1);
     // where the open polar sea should begin …
-    const [ox, oy] = K.S([975, 200]), k = K.scale(), R = 128 * k, aG = env(t, Q.should, Q.waste + 0.6, 0.5, 0.3);
+    const [ox, oy] = K.S([975, 200]), k = K.scale(), R = Math.max(128 * k, 150 * U), aG = env(t, Q.should, Q.waste + 0.6, 0.5, 0.3);
     if (aG > 0) { ctx.save(); ctx.globalAlpha = aG * 0.6; ctx.fillStyle = '#2f8fb0'; ctx.beginPath(); ctx.arc(ox, oy, R, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
     K.ring(ox, oy, R, Q.should, t1, { color: '#8fe3ff', dash: [14, 10], lw: 5 });
     K.T(ox, oy, 'OPEN POLAR SEA?', Q.should + 0.3, Q.waste, { kind: 'blue', size: 28 });
