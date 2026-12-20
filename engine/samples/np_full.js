@@ -17,7 +17,7 @@ export async function create(canvas, W, H, opts = {}) {
   const ctx = canvas.getContext('2d');
   const U = opts.U ?? H / 1080;
   const OFF = opts.off || 0, END = opts.end || DURATION;
-  const PARTS = await Promise.all(PART_FILES.map((n) => import(`./np/${n}.js`).catch((e) => ({ T0: 0, T1: 99999, IMG: [], ERR: `${n}: ${e.message}`, draw: () => ({}) }))));
+  const PARTS = await Promise.all((opts.parts || PART_FILES).map((n) => import(`./np/${n}.js`).catch((e) => ({ T0: 0, T1: 99999, IMG: [], ERR: `${n}: ${e.message}`, draw: () => ({}) }))));
   const ACT = PARTS.filter((p) => p.T1 > OFF - 2 && p.T0 < END + 2);
   const meta = await (await fetch(`${D}/np.json`)).json();
   const proj = await (await fetch(`${D}/np_proj.json`)).json();

@@ -7,7 +7,7 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 const [ROOT_, sample, A, B, STEP_, MAX_] = process.argv.slice(2);
 const STEP = +(STEP_ || 0.5), MAX = +(MAX_ || 3);
 const ROOT = path.resolve(ROOT_); const { chromium } = createRequire(path.join(ROOT, 'scripts/render.mjs'))('playwright');
-const W = 480, H = 270;
+const W = +(process.env.PW || 480), H = +(process.env.PH || 270);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.wav': 'audio/wav' };
 const server = http.createServer((req, res) => { const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
   if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
