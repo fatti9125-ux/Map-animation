@@ -124,7 +124,7 @@ export function draw(K, t) {
     name(meta.cards.Jeannette_Wreckage || 'JEANNETTE WRECKAGE', 540, Q.found + 0.5, Q.young, { flag: US });
     K.RT('Wreckage_Transpolar_Drift', Q.other, t1, { dur: 1.8, width: 10, glow: '#7fe8ff' });
     top('THE OTHER SIDE OF THE ARCTIC', Q.other + 0.05, Q.topw - 0.2, { kind: 'blue', size: 32 });
-    K.P(POLE, 'NORTH POLE', Q.other + 0.4, t1, { red: true, up: -52, size: 26 });
+    K.P(POLE, 'NORTH POLE', Q.other + 0.4, t1, { red: true, side: 'left', up: -52, size: 26 });
     // a current across the top of the world
     if (t > Q.current) { const pl = Array.from({ length: 30 }, (_, i) => K.S(K.routePt('Wreckage_Transpolar_Drift', i / 29)));
       const a = env(t, Q.current, t1, 0.4, 0.4); for (let k = 0; k < 4; k++) { const ph = ((t - Q.current) * 0.35 + k / 4) % 1;
