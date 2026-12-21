@@ -73,7 +73,7 @@ export async function create(canvas, W, H, opts = {}) {
   let ST = null, CAM = [960, 540, 1920], ROT = 0, SK = 1;
   // keep the view inside the 1920 x 1080 basemap (unless the stage is rotated or marked free)
   const camOf = (s, t) => { const c = s.cam(t), w = Math.min(1920, c[2]), h = w * H / W;
-    if (!s.free && !s.rot && s.map) { c[0] = clamp(c[0], w / 2, 1920 - w / 2); c[1] = clamp(c[1], Math.min(540, h / 2), Math.max(540, 1080 - h / 2)); }
+    if (!s.free && !s.rot && s.map) { const pt = (opts.padTop || 0) * w / W; c[0] = clamp(c[0], w / 2, 1920 - w / 2); c[1] = clamp(c[1], Math.min(540, h / 2) - pt, Math.max(540, 1080 - h / 2)); }
     return [c[0], c[1], w, s.rot ? s.rot(t) : 0]; };
   const toScreen = (c, x, y) => { const k = W / c[2], dx = (x - c[0]) * k, dy = (y - c[1]) * k, r = c[3] || 0;
     return [W / 2 + dx * Math.cos(r) - dy * Math.sin(r) + (K.shake?.[0] || 0), H / 2 + dx * Math.sin(r) + dy * Math.cos(r) + (K.shake?.[1] || 0)]; };

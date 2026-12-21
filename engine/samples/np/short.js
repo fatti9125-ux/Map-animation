@@ -6,14 +6,14 @@ import * as FULL from '../np_full.js';
 
 const XF = 0.35; // cross-dissolve at each splice
 const GOLD = '#f2c14e';
-const FIX = { Peery: 'Peary', "Peery's": "Peary's", 'Nair\'s': 'Nares' };
+const FIX = { Peery: 'Peary', "Peery's": "Peary's", 'Nair\'s': 'Nares', Jeanette: 'Jeannette', Fridjof: 'Fridtjof', Spitzbergen: 'Spitsbergen' };
 
-export function makeShort({ name, part, title, duration }) {
+export function makeShort({ name, part, title, duration, padTop = 0 }) {
   return async function create(canvas, W, H) {
     const ctx = canvas.getContext('2d');
     const cut = await (await fetch(`../data/northpole/${name}.json`)).json();
     const S = W / 1080;
-    const ep = await FULL.create(canvas, W, H, { U: S, parts: [part] });
+    const ep = await FULL.create(canvas, W, H, { U: S, parts: [part], padTop: padTop * S });
     const P = cut.pieces; // [shortStart, epStart, epEnd]
     const pieceAt = (t) => { let i = 0; while (i + 1 < P.length && t >= P[i + 1][0]) i++; return i; };
     const epT = (t) => { const i = pieceAt(t), [s, a, b] = P[i]; return Math.min(b, a + Math.max(0, t - s)); };
@@ -57,8 +57,10 @@ export function makeShort({ name, part, title, duration }) {
     function hookTitle(t) {
       const a = clamp((t - 0.1) / 0.4);
       ctx.save(); ctx.globalAlpha = a;
-      const g = ctx.createLinearGradient(0, 0, 0, 380 * S); g.addColorStop(0, 'rgba(6,14,24,0.9)'); g.addColorStop(0.6, 'rgba(6,14,24,0.6)'); g.addColorStop(1, 'rgba(6,14,24,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, 380 * S);
+      const gh = padTop ? 300 : 380, g = ctx.createLinearGradient(0, 0, 0, gh * S);
+      if (padTop) { g.addColorStop(0, 'rgba(6,14,24,0.97)'); g.addColorStop(0.8, 'rgba(6,14,24,0.95)'); g.addColorStop(1, 'rgba(6,14,24,0)'); }
+      else { g.addColorStop(0, 'rgba(6,14,24,0.9)'); g.addColorStop(0.6, 'rgba(6,14,24,0.6)'); g.addColorStop(1, 'rgba(6,14,24,0)'); }
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, gh * S);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `italic 900 ${64 * S}px Montserrat`;
       ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 16 * S; ctx.shadowOffsetY = 4 * S;
       title.forEach((ln, i) => { ctx.fillStyle = i === title.length - 1 ? GOLD : '#fff'; ctx.fillText(ln.toUpperCase(), W / 2, (100 + i * 76) * S); });
