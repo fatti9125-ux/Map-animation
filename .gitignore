@@ -17,3 +17,4 @@ films/*/audio/*.wav
 films/*/voice/*.wav
 films/*/voice/*/
 __pycache__/
+.claude/skills/punic-map-character-documentary/references/pictures/

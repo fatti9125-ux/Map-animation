@@ -1,0 +1,25 @@
+# Review gates, render quality and repair
+
+### Actual correction workflow for Alpine Customs
+1. Before rendering: prepare model sheet of the same two Alpine cast identities (or user-approved character designs), separate front/3/4/profile, mouth/eye/brow variants, textured cloth/armor, attached thin arm/hand, body hem. Draw one elephant in full profile and 3/4 neutral, concerned side-eye, trunk down/lift, 4 grounded contact poses; one horse model to ensure correct species-specific reference for future scenes. Keep file layers separate, not merged flattened screenshots. Match general visual grammar shown in the board, not exact copyrighted source character shapes.
+2. Show side-by-side static full figure and close face at equivalent display sizes with source reference: reference 27:54 + 01:45 vs output 7.5/10; reference 42:55 vs output 17/24; reference 23:53 and 14:57 vs output 30. Compare no labels, neutral poses and extreme expressions. If similarity of art language fails, do not animate or regenerate other scenes yet.
+3. Only after model validation, repair short segment ~15–22s: elephant arrives, officer notices it with small initial gaze change followed by dramatic reaction, commander remains restrained; lock supporting feet, separate trunk/ear pose, scroll/contact, eye shapes and shot edits; keep actual dialogue and narrator audio. Then review 24–28 herd with depth/pose variety and 29–32 reaction using approved sheet. The current export has useful script beat, map and reveal/cut timing. Reuse these; do not re-render all 40 seconds just for model correction.
+4. Final QC: (a) recognizable individualized hand-drawn human silhouettes/period costume, small resting eyes and thin arms; (b) anatomy of elephant/horse, leg contact, distinct eye designs, readable natural expression; (c) no thick uniform sticker outlines, generic modern avatars, blocky toy animals or copy-paste herd; (d) background irregular natural geometry; (e) original script/VO and map geography retained, correct authored camera and reaction timing. Render minimum model + motion test first to save user credits. Do not claim existing Codex output is fixed by writing this SKILL alone.
+
+
+
+**Primary goals:** (1) real geography and varied map animation; (2) strong hand-drawn character identities and readable expressions; (3) clear acting, physically attached stick arms, dialogue and reaction timing; (4) backgrounds, graphics, framing, mascot/host and sound. This is a new skill. It does not replace the presidential or KRZ guides, and does not inherit the presidential cap on map scenes or KRZ's continuous painted canvas. Reference clips illustrate technique; make original character models, titles, symbols, map assets and sound.
+
+## Assembly and QC before more rendering
+
+1. Set the narration cue sheet and map questions before drawing expensive shots. For each: `cue/VO phrase and time | map extent/year/source/confidence OR no map | actor + expression cue | speech/rest | hand/ground/contact | frame angle and anchor | graphic | audio | QA`.
+2. Keep test small: one 6–12 s accurate map with a real pin and correctly registered scale change, one 8–12 s speaker/listener performance with a pose change and stick-arm gesture, and one mascot aside only if approved. Check both a phone-size pass and locked-camera pass. Put actor assets at final silhouette weight before deciding scene rhythm. Do not spend credits on a longer episode until these work.
+3. Check complete film: every key line has intended location/action or illustrative pause; labels and period date agree; shots maintain gaze/ground contacts; lips only move for the acting line; camera doesn't hide faces or squeeze hands; type is consistent; real geography is crisp; map color key doesn't change meaning; mix is intelligible. Preview decoded media at speed and step key actions; preserve editable master and references. Output specified runtime/resolution, no render/publish unless asked.
+
+## Gate before a long film
+1. Compare original model board to own models at same displayed size. Approve distinctly different principal faces and one animal only if called for. 2. Verify actual geography with borders/date and attached pins. 3. Render one short map and one speaker/listener test, check every key pose and compare frame sequences. 4. Only extend once style and timing are accepted. 5. Before delivery open output and inspect actual frames, not just a render log.
+
+Use tooling to find structural errors; visual/auditory judgment remains mandatory. The starter check script validates metadata, cues and asset files; it does not prove matching artwork, lip timing or geographic accuracy. No blanket “exact reference match” without visual proof.
+
+### Visual comparison board
+Open [character-animal-comparison.jpg](pictures/character-animal-comparison.jpg). Left-side Alpine output is the rejected style, right-side reference panels demonstrate the desired visual grammar. These are for comparison only, not reusable production art. For full-size comparison use the user's original supplied clip and previously delivered board.

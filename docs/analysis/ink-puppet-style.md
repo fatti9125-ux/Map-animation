@@ -1,5 +1,8 @@
 # Ink-puppet look — analysis (Dec 2026)
 
+> **Superseded on 23 Dec 2026** by `docs/analysis/punic-map-character-skill.md`: the user replaced the ink-puppet look
+> with the punic-map-character-documentary skill. Kept as a record.
+
 Source: the user's `ink-puppet-documentary.skill` (installed at `.claude/skills/ink-puppet-documentary/`).
 Decision by the user: **keep the cartoon-atlas maps; change characters and backgrounds/sets to the ink-puppet look.**
 

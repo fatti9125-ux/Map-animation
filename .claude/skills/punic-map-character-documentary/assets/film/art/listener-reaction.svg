@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 340" width="270" height="340">
+<g stroke-linecap="round" stroke-linejoin="round" stroke="#332e2a" stroke-width="2">
+<g id="arms"><path d="M77 215 Q53 228 34 205 M193 214 Q216 234 202 260" fill="none" stroke-width="3.4"/></g>
+<g id="body"><path d="M85 194 Q129 176 178 194 Q205 220 203 314 Q134 330 67 316 L70 230Z" fill="#c8c1a7"/><path d="M81 200 Q114 240 173 260 L190 306 Q134 288 104 261 L70 221Z" fill="#6d738b"/><path d="M68 316 Q140 327 203 314 L202 325 L68 325Z" fill="#d7c0a3"/></g>
+<g id="face"><path d="M68 98 Q58 54 95 38 Q143 15 187 52 Q214 73 210 126 Q217 167 184 193 Q145 221 101 193 Q69 174 67 134Z" fill="#d9b393"/><path d="M68 106 Q49 100 57 120 Q62 135 70 135Z" fill="#d9b393"/><path d="M66 100 Q55 48 96 35 Q119 28 125 43 L116 54 Q148 40 171 43 Q203 47 211 91 L205 111 L190 96 Q167 77 147 80 Q118 98 89 90 L75 108Z" fill="#4e4038"/><ellipse cx="115" cy="126" rx="13" ry="14" fill="#f6eedb"/><ellipse cx="170" cy="126" rx="12" ry="13" fill="#f6eedb"/><path d="M111 126 v2 M166 125 v2" stroke-width="4.2"/><path d="M103 104 Q114 99 128 106 M160 105 Q172 99 182 107" fill="none" stroke-width="2"/><path d="M134 167 Q148 156 157 173 Q155 185 138 182 Q131 175 134 167Z" fill="#8f5754"/><path d="M103 184 Q144 200 180 184" fill="none" stroke="#b68e74" stroke-width="1.2"/></g>
+</g></svg>

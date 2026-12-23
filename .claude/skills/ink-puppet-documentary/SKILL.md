@@ -1,14 +1,14 @@
 ---
 name: ink-puppet-documentary
-description: Make narrated history films in the "ink puppet" look - jointed paper cut-out characters and crowds standing in 3D sets with ink outlines and pen hatching, painted maps, slate name plates, a narrator plus characters who speak with moving mouths. Everything is drawn in code, so no footage, stock or image generator is needed. Covers research, script with dialogue, originality check, voices (your own recording, free computer voices or ElevenLabs), shots pinned to spoken words, sound, automatic checks and the final MP4. Use this skill whenever someone wants an animated history video, a battle, siege or "how did they do it" story, a paper cut-out, puppet or illustrated documentary, a YouTube history short or long film without footage, or says "ink puppet style", "paper puppet style" or "make a video in my teacher's style", and also when they want to change, continue or fix a film made with it.
+description: RETIRED for this channel (23 Dec 2026) - the house style is now mapline maps + punic-map-character-documentary characters. Use this skill only if the user explicitly asks for the "ink puppet" / paper cut-out look, or to inspect or re-render the old films/RubiconTest record. Make narrated history films in the "ink puppet" look - jointed paper cut-out characters and crowds standing in 3D sets with ink outlines and pen hatching, painted maps, slate name plates, a narrator plus characters who speak with moving mouths. Everything is drawn in code, so no footage, stock or image generator is needed. Covers research, script with dialogue, originality check, voices (your own recording, free computer voices or ElevenLabs), shots pinned to spoken words, sound, automatic checks and the final MP4. Use this skill whenever someone wants an animated history video, a battle, siege or "how did they do it" story, a paper cut-out, puppet or illustrated documentary, a YouTube history short or long film without footage, or says "ink puppet style", "paper puppet style" or "make a video in my teacher's style", and also when they want to change, continue or fix a film made with it.
 ---
 
 # Ink puppet documentary
 
-> **In this repo (Map-animation):** use this skill for **characters, crowds, animals and sets only**. Maps are made in
-> the **mapline** skill's cartoon-atlas look (flat navy sea, satellite land, white coasts, flat faction colours, emblem
-> tags) with this repo's engine, not with `sets/map.js`. How the two are cut into one film: mapline `SKILL.md`,
-> "How one film combines the two looks". In this container set `CHROME=/opt/pw-browsers/chromium`.
+> **In this repo (Map-animation): RETIRED on 23 Dec 2026.** The user replaced this look with the
+> `punic-map-character-documentary` skill (hand-drawn 2D characters, no paper cut-outs or 3D sets). Keep this skill only
+> for an explicit "ink puppet" request or the old `films/RubiconTest/` record. In this container set
+> `CHROME=/opt/pw-browsers/chromium`; `render.js` was patched to add `--no-sandbox` when running as root.
 
 A film here is a web page that can draw any moment of itself. `renderOut(t)` paints the picture for time `t`, and nothing else is remembered between frames. That is why a film can be scrubbed, checked by a program, changed in one place and rendered in parallel.
 

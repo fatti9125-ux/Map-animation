@@ -1,0 +1,4 @@
+# Originality and asset rights
+Keep the user's own channel identity and original story. Ink Puppet is only the packaging example. Do not copy its renderer, puppet faces, art, fonts, exact composition or audio into the new Punic style. The supplied reference clips are evidence of style and pose grammar, not art to trace. Named historical people should be individualized using rights-aware, historically credible references; mark uncertainty; keep original model geometry and costume identity across shots.
+ 
+Map baseline can use Natural Earth physical data; document its scale, license and source. Do not imply modern borders are period boundaries. Verify separately sourced date-specific geometry and rights, especially for commercial video. Use approved licensed tracks, recordings, voices and fonts. No new mascot unless approved; source sponsor material must not become a channel character.
