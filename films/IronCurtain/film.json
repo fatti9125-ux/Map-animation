@@ -1,0 +1,20 @@
+{
+ "name": "IronCurtain",
+ "title": "Why Was It Almost Impossible to Escape the Iron Curtain? (first 2 min)",
+ "project": "Map-animation",
+ "guard_root": "..",
+ "language": "en",
+ "voices": {
+  "NARRATOR": {
+   "eleven": "",
+   "computer": "Daniel",
+   "rate": 160
+  }
+ },
+ "timing": {
+  "lead": 0.6,
+  "gap": 0.4,
+  "turn": 0.4,
+  "tail": 2.2
+ }
+}

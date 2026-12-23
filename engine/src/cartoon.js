@@ -195,7 +195,7 @@ export function yearTiles(ctx, digits, era, x, y, t, t0, U, { h = 96 } = {}) {
     ctx.restore();
   }
   const ke = clamp((t - t0 - digits.length * 0.14) / 0.22);
-  if (ke > 0) {
+  if (ke > 0 && era) {
     const xe = x + digits.length * (w + gap), we = h * 0.9, he = h * 0.5;
     ctx.save(); ctx.globalAlpha = ke; ctx.fillStyle = '#f3ecd2'; ctx.fillRect(xe, y + h - he, we, he); ctx.lineWidth = 3 * U; ctx.strokeStyle = INK; ctx.strokeRect(xe, y + h - he, we, he);
     ctx.fillStyle = INK; ctx.font = `400 ${he * 0.78}px "Lilita One"`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(era, xe + we / 2, y + h - he / 2 + he * 0.05); ctx.restore();

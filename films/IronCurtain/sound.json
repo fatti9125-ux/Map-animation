@@ -1,0 +1,72 @@
+{
+ "beds": [
+  [
+   "crowd",
+   "start",
+   "#MAP The curtain",
+   -26
+  ],
+  [
+   "wind",
+   "#Lucky",
+   "#MAP The curtain",
+   -24
+  ],
+  [
+   "crowd",
+   "#Press conference",
+   "#MAP Questions",
+   -25
+  ],
+  [
+   "crowd",
+   "#Churchill",
+   "#MAP Stettin to Trieste",
+   -28
+  ],
+  [
+   "wind",
+   "#It becomes real",
+   "end",
+   -23
+  ]
+ ],
+ "hits": [
+  [
+   "thud",
+   "and he jumps> +0.55",
+   -24
+  ],
+  [
+   "crowd",
+   "He is the first",
+   -30
+  ],
+  [
+   "paper",
+   "#Press conference",
+   -30
+  ],
+  [
+   "gate",
+   "made of wire",
+   -28
+  ],
+  [
+   "thud",
+   "explosives",
+   -25
+  ],
+  [
+   "drum",
+   "to keep people in",
+   -27
+  ],
+  [
+   "whoosh",
+   "#The jump",
+   -26
+  ]
+ ],
+ "music": []
+}

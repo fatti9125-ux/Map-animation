@@ -17,3 +17,12 @@ films/*/audio/*.wav
 films/*/voice/*.wav
 films/*/voice/*/
 __pycache__/
+data/ironcurtain/
+films/*/rec/
+# Iron Curtain: the channel's own unpublished script, voice-over and its transcript stay local
+films/IronCurtain/script.txt
+films/IronCurtain/data/
+films/IronCurtain/voice/
+films/reports/Map-animation/IronCurtain/
+films/reports/Map-animation/channel_ledger.json
+films/*/node_modules

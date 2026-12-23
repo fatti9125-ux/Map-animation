@@ -1,0 +1,25 @@
+# Sources and rights — Iron Curtain, first two minutes
+
+Question: why was it almost impossible to escape the Iron Curtain? (cold open: Conrad Schumann, 15 August 1961; the twist; Churchill at Fulton, 1946)
+
+Narration: the channel's own script ("Why Was It Almost Impossible to Escape the Iron Curtain? — Script", 22 Dec 2026) and its own voice-over recording, used as recorded. Every number below comes from that script's fact sheet.
+
+## Facts used
+- "Two days ago, this street was open": Berlin's sector border was closed with barbed wire from 13 August 1961; Schumann jumped on 15 August 1961 (Berlin Wall Memorial / Chronik der Mauer).
+- Conrad Schumann, a 19-year-old East German Bereitschaftspolizei soldier, jumped the wire at Bernauer Straße / Ruppiner Straße on 15 August 1961 — the first East German border guard to escape over the wire. Photographer Peter Leibing's photo became one of the most famous of the century.
+- "Over the next twenty-eight years ... hundreds of people will die": Berlin Wall at least 140 confirmed deaths (estimates 136 to 200+); inner German border unofficial estimates up to 1,100.
+- The Berlin Wall stood 1961-1989 ("28 years"); about 5,000 people got over it.
+- 9 November 1989: Günter Schabowski's press conference announced new travel rules taking effect "immediately"; tens of thousands crossed that night.
+- "the 5th of March 1946" (5 March 1946), less than a year after the end of the Second World War (in Europe 8 May 1945), Westminster College, Fulton, Missouri: Winston Churchill's "Sinews of Peace" speech: "From Stettin in the Baltic to Trieste in the Adriatic, an iron curtain has descended across the Continent."
+- Countries east of the line came under Soviet-backed communist governments (East Germany, Poland, Czechoslovakia, Hungary, Romania, Bulgaria).
+- The border became physical: wire, concrete, mines and SM-70 devices; inner German border fences 3.2-4 m, about 1.3 million mines by the 1980s, nearly 700 watchtowers.
+
+## Pictures (reconstructions)
+- Uniforms: East German Bereitschaftspolizei / border police in field-grey with the M56 steel helmet or peaked caps, PPSh-41 submachine gun (Schumann carries one in the 1961 photo). Simplified, not exact insignia.
+- The street: a generic Berlin tenement street with a single coil of barbed wire on wooden trestles, as in photos of 13-15 August 1961. Not a survey of Bernauer Straße.
+- The hall at Fulton and the 1989 press room are simplified; Churchill is shown in a dark suit with a bow tie (not his academic robe). The official at the press conference is not a likeness.
+- The border: a simplified inner-German-border section (signal fence, patrol road, control strip, 3.2 m mesh fence, BT-9-type watchtower).
+- Flags: GDR (1959 design, simplified emblem), UK, US (48 stars in 1946; drawn simplified).
+
+## Assets
+- All drawings, sets and sounds are made in code by this film kit (ink-puppet-documentary). Map beats come from this repo's cartoon-atlas engine: NASA GIBS Blue Marble (public domain), Natural Earth (public domain).

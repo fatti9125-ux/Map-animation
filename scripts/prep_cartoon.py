@@ -110,17 +110,39 @@ def main():
 
     tol = W * 0.0006
     layers = {'coast': to_px(land, tol, 2, minarea=(W * 0.0012) ** 2)}
+    A1 = None
     for name, spec in fac.items():
+        if 'line' in spec: continue
         pieces = []
         for part in spec['parts']:
-            g = unary_union([by[c] for c in part['c'] if c in by])
+            g = unary_union([by[c] for c in part.get('c', []) if c in by])
+            if 'a1' in part:   # admin-1 regions of one country, e.g. {"a1": "DEU", "names": [...], "minus": true}
+                if A1 is None: A1 = json.load(open(ROOT / 'data/raw/admin1.geojson'))['features']
+                sub = unary_union([shape(f['geometry']) for f in A1 if f['properties'].get('adm0_a3') == part['a1'] and f['properties'].get('name') in part['names']]).buffer(0)
+                g = unary_union([g, by[part['a1']].difference(sub) if part.get('minus') else sub.intersection(bb)])
             if 'clip' in part: g = g.intersection(box(*part['clip']))
             for c in part.get('cut', []): g = g.difference(box(*c))
             pieces.append(g)
         spec['_g'] = unary_union(pieces).buffer(0)
     for name, spec in fac.items():
+        if 'line' in spec: continue
         layers[name] = to_px(spec['_g'], tol, 2, minarea=(W * 0.002) ** 2)
-    meta = {'w': W, 'h': H, 'z': z, 'X0': X0, 'Y0': Y0, 'bounds': [lon0, lat0, lon1, lat1], 'layers': layers}
+    from shapely.ops import linemerge
+    from shapely.geometry import LineString, MultiLineString
+    lines = {}
+    for name, spec in fac.items():   # {"line": ["east", "west", "neutral"]}: the border between the first faction and the others
+        if 'line' not in spec: continue
+        a0 = fac[spec['line'][0]]['_g'].boundary
+        other = unary_union([fac[n]['_g'] for n in spec['line'][1:]]).buffer(0.06)
+        seg = linemerge(a0.intersection(other))
+        segs = [seg] if isinstance(seg, LineString) else list(getattr(seg, 'geoms', []))
+        out_l = []
+        for L in segs:
+            if L.length < 0.3: continue
+            L = L.simplify(0.02)
+            out_l.append([[round(P(x, y)[0], 1), round(P(x, y)[1], 1), round(y, 3)] for x, y in L.coords])
+        lines[name] = out_l
+    meta = {'w': W, 'h': H, 'z': z, 'X0': X0, 'Y0': Y0, 'bounds': [lon0, lat0, lon1, lat1], 'layers': layers, 'lines': lines}
     json.dump(meta, open(out / 'map.json', 'w'))
     print('plate', W, H, {k: len(v) for k, v in layers.items()})
 
