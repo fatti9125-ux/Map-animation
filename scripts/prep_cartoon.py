@@ -1,0 +1,129 @@
+"""Build a cartoon-atlas map plate + vector layers for a region.
+
+usage: python3 -I scripts/prep_cartoon.py <outdir> <lon0> <lat0> <lon1> <lat1> <zoom> <factions.json>
+
+- Downloads NASA GIBS Blue Marble shaded-relief tiles (public domain, Web Mercator) for the box.
+- Paints every sea pixel flat navy #0a082d using Natural Earth 10 m land (data/raw/admin0.geojson),
+  so the plate is: satellite land on a flat navy sea.
+- Writes <outdir>/plate.jpg and <outdir>/map.json with plate size, bounds, and smoothed polygons
+  (plate pixel coordinates) for the coastline and each faction.
+
+factions.json: {"name": {"parts": [{"c": ["FRA", ...], "clip": [lon0,lat0,lon1,lat1] (optional), "cut": [[...], ...] (optional)}]}}
+"""
+import io, json, math, pathlib, sys, urllib.request
+import concurrent.futures as cf
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+from shapely.geometry import shape, box, mapping, Polygon, MultiPolygon
+from shapely.ops import unary_union
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+URL = ("https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief/default/2004-08-01/"
+       "GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg")
+NAVY = (10, 8, 45)
+
+
+def merc(lon, lat, z):
+    n = 256 * 2 ** z
+    x = (lon + 180) / 360 * n
+    r = math.radians(lat)
+    y = (1 - math.log(math.tan(r) + 1 / math.cos(r)) / math.pi) / 2 * n
+    return x, y
+
+
+def fetch(z, x, y, cache):
+    p = cache / f'{z}_{x}_{y}.jpg'
+    if not p.exists():
+        with urllib.request.urlopen(URL.format(z=z, x=x, y=y), timeout=60) as r:
+            p.write_bytes(r.read())
+    return Image.open(p).convert('RGB')
+
+
+def chaikin(pts, n=2):
+    for _ in range(n):
+        q = []
+        for i in range(len(pts)):
+            a, b = pts[i], pts[(i + 1) % len(pts)]
+            q.append((0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]))
+            q.append((0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]))
+        pts = q
+    return pts
+
+
+def main():
+    out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
+    lon0, lat0, lon1, lat1, z = map(float, sys.argv[2:7]); z = int(z)
+    fac = json.load(open(sys.argv[7]))
+    cache = out / 'tiles'; cache.mkdir(exist_ok=True)
+    X0, Y0 = merc(lon0, lat1, z); X1, Y1 = merc(lon1, lat0, z)
+    tx0, ty0, tx1, ty1 = int(X0 // 256), int(Y0 // 256), int(X1 // 256), int(Y1 // 256)
+    jobs = [(z, x, y) for x in range(tx0, tx1 + 1) for y in range(ty0, ty1 + 1)]
+    with cf.ThreadPoolExecutor(8) as ex:
+        tiles = dict(zip(jobs, ex.map(lambda j: fetch(*j, cache), jobs)))
+    big = Image.new('RGB', ((tx1 - tx0 + 1) * 256, (ty1 - ty0 + 1) * 256))
+    for (zz, x, y), im in tiles.items():
+        big.paste(im, ((x - tx0) * 256, (y - ty0) * 256))
+    ox, oy = X0 - tx0 * 256, Y0 - ty0 * 256
+    W, H = int(X1 - X0), int(Y1 - Y0)
+    plate = big.crop((int(ox), int(oy), int(ox) + W, int(oy) + H))
+
+    def P(lon, lat):
+        x, y = merc(lon, lat, z)
+        return x - X0, y - Y0
+
+    feats = json.load(open(ROOT / 'data/raw/admin0.geojson'))['features']
+    bb = box(lon0 - 2, lat0 - 2, lon1 + 2, lat1 + 2)
+    by = {}
+    for f in feats:
+        g = shape(f['geometry'])
+        if not g.intersects(bb): continue
+        by[f['properties']['ADM0_A3']] = g.intersection(bb).buffer(0)
+    land = unary_union(list(by.values()))
+
+    def to_px(geom, tol, smooth=2, minarea=0):
+        polys = [geom] if isinstance(geom, Polygon) else list(getattr(geom, 'geoms', []))
+        res = []
+        for p in polys:
+            if p.is_empty or not isinstance(p, Polygon): continue
+            ring = [P(*c) for c in p.exterior.coords]
+            pp = Polygon(ring)
+            if pp.area < minarea: continue
+            pp = pp.simplify(tol)
+            if pp.is_empty or not isinstance(pp, Polygon): continue
+            pts = list(pp.exterior.coords)[:-1]
+            if len(pts) < 3: continue
+            res.append([[round(x, 1), round(y, 1)] for x, y in chaikin(pts, smooth)])
+        return res
+
+    # sea mask -> navy (antialiased via 2x supersample)
+    m = Image.new('L', (W * 2, H * 2), 0); d = ImageDraw.Draw(m)
+    for poly in to_px(land, 0.6, 1):
+        d.polygon([(x * 2, y * 2) for x, y in poly], fill=255)
+    m = m.resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.6))
+    a = np.asarray(plate).astype(np.float32)
+    # gentle grade: a touch more saturation/contrast on land
+    lum = a.mean(axis=2, keepdims=True)
+    a = np.clip(lum + (a - lum) * 1.15, 0, 255)
+    k = np.asarray(m).astype(np.float32)[..., None] / 255
+    a = a * k + np.array(NAVY, np.float32) * (1 - k)
+    Image.fromarray(a.astype(np.uint8)).save(out / 'plate.jpg', quality=90)
+
+    tol = W * 0.0006
+    layers = {'coast': to_px(land, tol, 2, minarea=(W * 0.0012) ** 2)}
+    for name, spec in fac.items():
+        pieces = []
+        for part in spec['parts']:
+            g = unary_union([by[c] for c in part['c'] if c in by])
+            if 'clip' in part: g = g.intersection(box(*part['clip']))
+            for c in part.get('cut', []): g = g.difference(box(*c))
+            pieces.append(g)
+        spec['_g'] = unary_union(pieces).buffer(0)
+    for name, spec in fac.items():
+        layers[name] = to_px(spec['_g'], tol, 2, minarea=(W * 0.002) ** 2)
+    meta = {'w': W, 'h': H, 'z': z, 'X0': X0, 'Y0': Y0, 'bounds': [lon0, lat0, lon1, lat1], 'layers': layers}
+    json.dump(meta, open(out / 'map.json', 'w'))
+    print('plate', W, H, {k: len(v) for k, v in layers.items()})
+
+
+if __name__ == '__main__':
+    main()

@@ -31,6 +31,8 @@
   @font-face { font-family: Oswald; font-weight: 700; src: url(node_modules/@fontsource/oswald/files/oswald-latin-ext-700-normal.woff2); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
   @font-face { font-family: Montserrat; font-style: italic; font-weight: 800; src: url(node_modules/@fontsource/montserrat/files/montserrat-latin-800-italic.woff2); }
   @font-face { font-family: Montserrat; font-style: italic; font-weight: 900; src: url(node_modules/@fontsource/montserrat/files/montserrat-latin-900-italic.woff2); }
+  @font-face { font-family: "Lilita One"; font-weight: 400; src: url(node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2); }
+  @font-face { font-family: "Patrick Hand"; font-weight: 400; src: url(node_modules/@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2); }
   html, body { margin: 0; background: #000; }
   canvas { display: block; }
 </style>
@@ -43,7 +45,7 @@
   const canvas = document.getElementById('c');
   canvas.width = W; canvas.height = H;
   const fonts = ['500 40px Roboto', '700 40px Roboto', '900 40px Roboto', '700 40px Kalam',
-    '700 40px "Playfair Display"', '900 40px "Playfair Display"', '600 40px Fredoka', '800 40px Montserrat', '900 40px Montserrat', 'italic 800 40px Montserrat', 'italic 900 40px Montserrat', '400 40px "Libre Baskerville"', '700 40px "Libre Baskerville"', '700 40px Cinzel', '900 40px Cinzel', '500 40px Oswald', '600 40px Oswald', '700 40px Oswald'];
+    '700 40px "Playfair Display"', '900 40px "Playfair Display"', '600 40px Fredoka', '800 40px Montserrat', '900 40px Montserrat', 'italic 800 40px Montserrat', 'italic 900 40px Montserrat', '400 40px "Libre Baskerville"', '700 40px "Libre Baskerville"', '700 40px Cinzel', '900 40px Cinzel', '500 40px Oswald', '600 40px Oswald', '700 40px Oswald', '400 40px "Lilita One"', '400 40px "Patrick Hand"'];
   await Promise.all(fonts.map((f) => document.fonts.load(f, 'Aa ğşıĞŞİ')));
   const mod = await import(`./samples/${q.get('sample') || 'lesotho'}.js`);
   const scene = await mod.create(canvas, W, H);
