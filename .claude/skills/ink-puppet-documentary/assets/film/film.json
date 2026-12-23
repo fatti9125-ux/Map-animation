@@ -1,0 +1,12 @@
+{
+ "name": "Sample_One_Gate",
+ "title": "One gate",
+ "project": "My Channel",
+ "guard_root": "..",
+ "language": "en",
+ "voices": {
+  "NARRATOR": { "eleven": "", "computer": "Daniel", "rate": 165 },
+  "GUARD": { "eleven": "", "computer": "Fred", "rate": 185 },
+  "RIDER": { "eleven": "", "computer": "Rishi", "rate": 170 }
+ }
+}

@@ -1,0 +1,20 @@
+# The sample film. The town and its people are invented: it shows how the style works and claims nothing about history.
+# One paragraph = one recording. Tone goes in brackets before the colon and is never spoken.
+
+NARRATOR: A town with one gate has one weak place. Everybody inside knows it. So does everybody outside.
+
+NARRATOR: Tonight a rider comes up the road alone.
+
+GUARD [calling down]: Who's there?
+
+RIDER [out of breath]: A friend! Open the gate!
+
+NARRATOR: The guard keeps his hand off the bar. He is looking past the rider, at the hill, and he is counting.
+
+NARRATOR: Forty torches. One friend does not need forty torches.
+
+NARRATOR: They have come from the harbour, on the only road there is.
+
+GUARD [shouting]: Close it up! To the wall!
+
+NARRATOR: The gate stays shut. And in the morning, the town is still a town.

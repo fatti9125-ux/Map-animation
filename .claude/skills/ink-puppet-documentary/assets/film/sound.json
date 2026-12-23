@@ -1,0 +1,18 @@
+{
+ "beds": [
+  ["wind", "start", "end", -33],
+  ["birds", "start", "#The rider", -36],
+  ["hooves", "#The rider", "#Who is it", -27],
+  ["night", "#Who is it", "end", -36],
+  ["drone", "#He counts", "end", -30],
+  ["fire", "#He counts", "#The map", -33],
+  ["crowd", "#Forty torches", "#The gate stays shut", -30]
+ ],
+ "hits": [
+  ["drum", "#He counts", -25],
+  ["drum", "#Forty torches", -23],
+  ["horn", "To the wall> +0.1", -23],
+  ["thud", "#The gate stays shut", -22]
+ ],
+ "music": []
+}
