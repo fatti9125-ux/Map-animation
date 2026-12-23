@@ -1,3 +1,0 @@
-# Template validation
-Validated SKILL.md frontmatter and skill folder with the skill validator, copied sample and blank projects into fresh directories, passed manifest/asset/cue checks, checked JavaScript syntax, and exercised renderOut at five sample times through a mock canvas to verify deterministic draw calls, scene selection and reaction pose selection.
-The live browser screenshot/playback test could not run in the producing environment because its browser executable was unavailable. Open index.html on the target machine to visually verify the sample. No final film, lip-sync audio, or reference-quality art is claimed by this technical proof.

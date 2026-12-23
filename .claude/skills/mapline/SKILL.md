@@ -1,13 +1,13 @@
 ---
 name: mapline
-description: Make map-storytelling explainer videos (16:9 episodes and 9:16 shorts) with this repo's canvas engine. The house style (23 Dec 2026) is the cartoon atlas for maps (flat navy sea, satellite land, flat faction colours with white borders, emblem tags) plus the punic-map-character-documentary look for people, animals and sets (compact hand-drawn 2D characters with individual faces, thin attached stick arms, real animal anatomy, built 2D settings). Use when the user asks for a map animation, a geography/history explainer short, a new sample/episode, or changes to the map style, characters, camera, captions, GFX or SFX.
+description: Make map-storytelling explainer videos (16:9 episodes and 9:16 shorts) with this repo's canvas engine. The house style (Dec 2026) is the cartoon atlas for maps (flat navy sea, satellite land, flat faction colours with white borders, emblem tags) combined with the ink-puppet-documentary look for characters and sets (jointed paper puppets in 3D ink-and-hatching sets). Use when the user asks for a map animation, a geography/history explainer short, a new sample/episode, or changes to the map style, characters, camera, captions, GFX or SFX.
 ---
 
 # mapline — map-explainer video skill
 
 The engine lives in this repo: `engine/src/core.js` (camera, tiles, fills, text, transitions), `engine/src/characters.js` (peg-dolls, googly eyes, glove arms, props), `engine/samples/*.js` (one file per video), `scripts/` (data, render, audio). The reference study is in `docs/STYLE_GUIDE.md`, `docs/CHARACTER_STYLE.md` and `docs/analysis/`. Read the relevant doc before changing style; **the numbers below were measured frame by frame and override intuition.**
 
-## HOUSE STYLE (23 Dec 2026): cartoon-atlas maps + Punic hand-drawn 2D characters and sets — read this first, it overrides older look rules
+## HOUSE STYLE (Dec 2026): cartoon-atlas maps + ink-puppet characters and sets — read this first, it overrides older look rules
 
 The user changed the map animation style to match their supplied *Second Punic War Part 3* reference. Full measurements
 are in `docs/analysis/punic-cartoon-atlas-16x9.md`. The user's own guides are in `reference/punic_master.md` (character and
@@ -69,65 +69,64 @@ jokes.** Every person, emblem, set and title is an original drawing. No channel 
     - Big white black-outlined titles ("BATTLE OF …", one-word theme cards).
     - Keep it non-operational: broad moves and outcomes only.
 
-### Characters, animals and sets: the PUNIC 2D look (user's skill, 23 Dec 2026 — replaces the ink-puppet look)
+### Characters and sets: the INK PUPPET look (user's choice, Dec 2026 — replaces the round-head cast and 2D sets)
 
-**The map keeps the cartoon atlas above** (it already matches the new skill's `references/maps.md`: dark navy sea, textured
-land, white coasts, restrained fills, white labels; order *coast → neutral extent → active fill → pin/label → one motion →
-hold*; map visits are **not** capped). Everything that is not a map follows the **`punic-map-character-documentary`
-skill** (`.claude/skills/punic-map-character-documentary/`, analysis in `docs/analysis/punic-map-character-skill.md`).
-Read its `SKILL.md`, `references/characters.md`, `animals.md`, `sets.md`, `shots.md` and `review.md` before drawing a cast.
-**The ink-puppet look (paper cut-outs, 3D theatre sets, pen hatching, jointed realistic arms, slate tags) is retired**;
-`films/RubiconTest/` stays only as a record. Draw everything with this repo's canvas engine (`engine/src/cartoon.js`).
+**The map keeps the cartoon atlas above.** Everything that is *not* a map (people, animals, places, close-ups) is
+made with the **`ink-puppet-documentary` skill** (`.claude/skills/ink-puppet-documentary/`, analysis in
+`docs/analysis/ink-puppet-style.md`). Read its `SKILL.md`, `references/style.md`, `characters.md`, `sets.md` and
+`shots.md` before building a set scene. The round-head `cartoon2` cast and the flat 2D sets in `engine/src/cartoon.js`
+are **superseded** for new work (keep them only for tiny map tokens).
 
-- **People = compact hand-drawn actors.** Big head (≈ half the standing figure at ordinary range), compact body, the
-  costume often ends in one planted hem (no long legs unless the action shows them).
-  - **Ordinary people:** small black dot eyes, sparse marks, little or no nose, short uneven brows, varied hair patches.
-  - **Leaders:** their own head contour (long/angular vs round), narrow white lids under tense brows, a specific jaw,
-    beard or hairline. Two leads must be told apart with the labels off. Original designs only, never the source's
-    characters (no eye-patch/plumed-helmet or bald lead copies).
-  - **Arms:** thin dark curved stick lines starting *inside* the costume at the true shoulder, slight taper, small grip
-    mark; the hand really touches a held prop (near fingers over it, far under it). No ball joints, no mittens.
-  - **Lines:** hand-drawn, slightly uneven, **thin**: ≈ 1.5–2.5 px for a 140 px wide head at 480p scale (scale to the shown
-    size), lighter inner marks, arm one weight lighter. **No thick uniform black sticker outline**, no glossy gradients,
-    no blush on every face, no stock hair highlights. Shade locally: armor segments, cloth folds, a cheek plane.
-  - **Costume:** real period shapes (segmented cuirass, overlapping shoulder cloth, trim, narrow skirt tabs) in
-    restrained colour; side colour = the side's map colour.
-  - **Crowds:** 4–8 varied faces/ages/garments, depth rows, never animated in unison.
-- **Acting:** few clear poses — neutral hold → anticipation/gaze → one accent → reaction → settle. Brows/eyes lead the
-  head. The listener mostly holds; a silent stare can be the payoff. **Mouths move only for an on-screen speaker on real
-  audio** (closed / M-B-P / open / E / O / teeth shapes), never to off-screen narration. Exaggerated reactions are
-  *separate, character-specific drawings* (big whites only for a deliberate extreme), held, then back to neutral.
-- **Animals = anatomy, not human faces on shapes.** Horse: long muzzle and neck, chest, angular knees/hocks, placed
-  hooves, irregular mane, offset white eyes high on the head; the rider sits on the saddle. Elephant: irregular broad
-  skull, big ragged ears over the cheek, long hanging tapered trunk, two curved tusks near/far, heavy curved legs with
-  round feet and pale toenails, small hooded eyes. Only animals the story needs; herds vary size, pose and spacing.
-- **Sets:** build the place first (ground, horizon, perspective, foreground/mid/back), then actors. Classes:
-  forum/courtyard, chamber/room, landscape/town/camp, plus the in-world **map board on an easel**. Two or three
-  high-value details (roof line, pillars, wall trim, shrubs, irregular terrain), lower contrast near heads, fully
-  coloured. No repeated clip-art rows, no sterile plate, **no parchment wash, no continuous scroll**.
-- **Shots:** cut map ↔ scene on the word; hold the camera for acting; a tighter framing after a held expression is a
-  cut, not a zoom. Wide establishing → 3/4 two-shot → expression insert → back to the map.
-- **Lettering in scenes:** short speech text above the speaker with a small speaker tick (only where a joke needs it,
-  not every sentence; no balloon), place/date tags in our hand-lettered display font. Never cover a face, hand,
-  coastline or pin. White-background gag cutaways are rare inserts, not scenery.
-- **Sound:** narrator, dialogue, music, ambience and SFX as separate stems; small accents only where the picture calls
-  for them (a pin tick, a contact, one mark for a graphic), no whoosh on every keyframe. Proof mix ≈ −16 LUFS,
-  ≤ −1 dBTP unless the user gives a spec. Use the user's VO; never swap a voice without permission.
-- **Gate before a long film (the skill's own rule):** show one map still + a two-character neutral/reaction model sheet
-  (+ one animal if the story has one) at phone size, then a 6–12 s map test and an 8–12 s speaker/listener test. Scale
-  up only after the user approves the look.
+- **Look:** flat jointed paper puppets seen from the side, standing in **real 3D sets with real light and long shadows**
+  (three.js). Dark-brown ink on every edge, **pen hatching** in shadows, brush texture on every surface, muted printed
+  colours (earth, stone, straw, slate blue, one strong red). No smooth gradients, glow or photos.
+- **People:** built from parts in `cast.js` (`gear` head/helmet, `col` tunic, `cloak`, `cuirass`, `itemF`/`itemB`
+  weapons, `horse`). Round joints, real arms and legs, hands that hold props, moving mouths for speakers.
+  - Period kit: for Rome / Celts use `galea`, `cent`, `ghelm`, `scutum`, `gladius`, `pilum`, `signum`, `aquila`,
+    `gshield`, `carnyx`; check each century before choosing.
+  - **One colour family per side, the same as the side's map colour** (map brick-red side = red tunics/shields,
+    map blue side = blue/steel). A viewer must tell the side from a 60 px figure.
+  - The lead has an outline nobody else has (cloak, bare head among helmets, crown). Original designs only.
+  - Armies are lists of 3–6 people repeated by `crowd()`; poses `Hold, Stand, Fight, March, Run, Cheer, Mourn, Fallen …`.
+  - Deaths with restraint: still figures, distance, mourners. No blood.
+- **Sets:** `town`, `castle`, `river` (bridge), `field`, `room` (tent / hall / study). Build a new `sets/<name>.js` when
+  the place matters, with **real measurements** noted in `sources.md`. Moods `noon, late, dusk, dawn, night, grey` tell
+  the time; keep one mood per stretch of story.
+- **Camera in sets:** moves in depth, 1–4 m a shot, eased, one direction; fov 28–36 for faces, 38–46 for scenes; eye
+  1.7 m by people, 3–5 m for a group, 9 m+ for an army; never straight down. Foreground / middle / distance in every
+  picture; faces never covered.
+- **Speech:** characters are **voiced** (`NAME [tone]: line` in the script) and their mouths follow the recording;
+  only the speaker moves hands. 1–3 short lines a minute, marked "adapted" or "imagined". No lettered speech balloons
+  in set shots.
+- **Reaction close-up:** a close camera (fov 28–32) on the listener with a pose change (`head`, `torso`, `armF`), not a
+  separate cartoon drawing.
+- **Lettering in sets:** one at a time — slate plank `tag()` for a name/date/number, `who()` for a speaker's name,
+  gold `circle()` / `measure()` / `route()`; the small parchment ribbon `label()` only for a place in the set (never a
+  parchment card or page; see the user's no-paper-card rule).
+- **Flags at every faction mention:** in sets use `banner(colour, …)` in the side's colour / emblem; on the map the
+  emblem tiles.
+- **Its own rules stay:** `t`-only frames (`hash(i)`, never `Math.random`), camera before people, people face where they
+  go, moving = moving pose, shots pinned to words (`at()`/`since()`), speaker in the picture, honest captions.
+- **Its approval gate is the user's:** `render.js` and ElevenLabs refuse until the script is approved with
+  `guard.py approve --by "<name>"`. Only run that after the user says in chat that they approve the exact script.
+  Never approve for them or work around the gate.
+- **In this container:** Chromium is at `/opt/pw-browsers/chromium` (`CHROME=/opt/pw-browsers/chromium`); software GL
+  renders ~0.6 s a frame, so `check.js` on 45 s takes ~3 min. `espeak-ng` is not installable here, so stand-in voices are
+  silent unless the user gives a VO or recordings.
 
-### What `engine/src/cartoon.js` must change to meet this look (from the 23 Dec audit of `out/cartoon_test.mp4`)
-The first cartoon test is already close (round compact heads, dot eyes, hem bodies, stick arms, map-board cut). Fix:
-1. **Outlines:** thick uniform black → thin warm-dark, width scaled to the shown head size, with slight variation; lighter
-   inner marks.
-2. **Heads:** one round template for all → per-character contours (long/angular leader, round soldier, older face with
-   gray temples), individual brows, hairlines and noses only where needed.
-3. **Horse:** stick legs and toy body → the anatomy above (knees/hocks, hooves, chest, neck, irregular mane).
-4. **Costume shading:** flat fills → localized shade on armor segments and folds; real cuirass/tabs/shoulder cloth.
-5. **Shock close-up:** keep it as a separate extreme drawing but make it character-specific (helmet/face identity kept),
-   not the same eyes scaled up.
-6. **Sets:** flat clip-art trees/hills → irregular terrain, overlapping shoulders of hills, varied shrubs.
+### How one film combines the two looks
+1. **One script, one voice timeline.** Write `script.txt` in the ink-puppet film folder (narration + a few voiced
+   lines), run its `voice.py` / `timeline.py`. `data/timeline.json` holds the word times for *both* looks.
+2. **Shot table:** every beat is either `MAP` (cartoon atlas, this repo's engine) or `SET` (ink puppet). Map visits every
+   ~15 s for ~7 s; set scenes carry the people. A battle can be a map battle board *and* an ink-puppet clash in turn.
+3. **SET shots** live in the film folder's `shots.js`. For a MAP beat put a placeholder shot there
+   (`shot('MAP Rubicon', at('…'), …)` that draws a plain frame), so its timing stays pinned to the words.
+4. **MAP shots** are an `engine/samples/<ep>_map.js` scene whose cues come from the same `timeline.json` (load it like
+   the VO JSON and use `at()`); render each map beat with `render.mjs`.
+5. **Assemble:** cut the map renders over the placeholder ranges with ffmpeg (hard cuts on the word), then mix the
+   film's `mix.py` audio under it. Check the joins with stills at every cut.
+6. Run both checkers: ink-puppet `node tools/check.js` (+ look at every sheet) and this repo's `pace_check.mjs` for the map
+   beats (nothing still > 3 s).
 
 ### Type on the MAP (fonts installed with `npm i @fontsource/<name>` + `@font-face` in `engine/index.html`)
 - **Titles and year tiles:** Lilita One. White, **thick black outline**, slight tilt. A red splash goes behind a massacre title.
@@ -146,10 +145,10 @@ The first cartoon test is already close (round compact heads, dot eyes, hem bodi
 - Shorts are complete stories.
 
 ### First build step for a new episode in this style
-Follow the gate above: model sheet (two leads neutral + reaction, one animal if needed) and a map still first, then a
-~30 s test (one map visit pin → tag → fill change → hold, one two-character scene with a gesture and a reaction insert,
-one battle beat on the board). Show stills to the user and get approval before scaling up.
-`engine/samples/cartoon_test.js` is the reference for the map part and the starting point for the characters.
+Before a full episode, make a **~30 s test**: one cartoon-atlas map visit (pin → tag → fill change → hold), one
+ink-puppet two-character scene in a set with a gesture and a close reaction shot, and one battle beat (map board or
+puppet clash). Show stills / the preview to the user and get approval before scaling up.
+`engine/samples/cartoon_test.js` is the approved-direction reference for the map part only.
 
 ## Voice-over-driven episodes (long-form, e.g. `engine/samples/vozrozhdeniya.js`)
 
@@ -419,7 +418,7 @@ tan-land 'teal' look were both rejected ("so many channels already use the black
   - into an infographic: rise or push
   - back to the map: light zoom-blur
 
-## User preferences for character scenes (older; **superseded by the Punic 2D section above** for new work)
+## User preferences for character scenes (older; **superseded by the ink-puppet section above** for new work)
 
 - **Keep the illustrated peg2 look**: 2.5D vector sets plus peg2 characters, as in `out/anthrax_island_full_16x9.mp4`.
   - The photo-plate + peg v3 experiment (`buildKitV3`, `data/plates`) was rejected ("made it worse"). Don't use it unless asked.
@@ -432,7 +431,7 @@ tan-land 'teal' look were both rejected ("so many channels already use the black
   - Props go in the hand via `propInHand` (`GRIP` table): the prop is drawn first, then the arm and hand on top, so the hand grips the handle.
   - Keep held props inside the frame.
 
-## Characters (older peg-doll notes; superseded by the Punic 2D section above for new work)
+## Characters (older peg-doll notes; superseded by the ink-puppet section above for new work)
 
 - **Peg-dolls: use v2** (the user's preferred look; see the section above for arm rules). **v2:** (`peg2` / `workerSVG` / `frenchEngineerSVG` / `usEngineerSVG` + `stickArms`; see `docs/CHARACTER_STYLE.md` §4). It has the U-collar round head, low-set dot eyes and thin black **stick arms**. The older version is described below:
   - Shape: one continuous silhouette — a dome head flowing into a slightly flared body, no neck, no legs.
