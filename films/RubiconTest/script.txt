@@ -1,0 +1,14 @@
+# The Rubicon (style test). Caesar at the river that marked the edge of Italy, January 49 BC.
+# Dialogue: Caesar's line follows Suetonius, Divus Julius 32, and Plutarch, Caesar 32. The officer's lines are imagined.
+
+NARRATOR: January, forty-nine BC. Caesar stops at a small river, with one legion behind him.
+
+OFFICER [nervous]: So... we stay in Gaul, right?
+
+CAESAR [calm, quiet]: The die is cast.
+
+OFFICER [shocked]: We're crossing?!
+
+[pause 0.6]
+
+NARRATOR: And they crossed.

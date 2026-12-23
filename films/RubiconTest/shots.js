@@ -1,0 +1,18 @@
+// THE FILM, shot by shot. Each shot starts on a spoken word (at) and runs until the next one starts.
+// Order inside a shot: stage (set + light) -> camera -> people -> air -> draw -> lettering.   t = film time, u = seconds into the shot, k = 0..1 through it
+// The river set: left bank x < -10 (Caesar's side, Gaul), deck x -10..10 at z 0, right bank x > 10 (Italy).
+(() => {
+const { T, PI, clamp, lerp, ss, io, hash } = E, { pose } = PUP, { at, after, since, stage, draw, camera, crowd, actor, hide, talk, speaking, st, scatter, rows, ring, shift, trail, burst, smokeFrom, missiles, arrow, torches, tag, label, who, measure, circle, route, split, insert, veil, shake, shot } = FX;
+const ease = k => ss(-.15, 1.15, k);   // a camera move that is already going when the shot begins
+const set = mood => { const S = stage('river', mood); S.ban[0].position.set(-21.5, S.ground(-21.5, -6.5), -6.5); return S; };   // Caesar's red standard among his men; the far bank keeps the blue one (the Senate's side)
+const CX = -12.9, CZ = .2, OX = -14.6, OZ = .7;   // where Caesar and his officer stand, at the end of the bridge
+// the legion waits on the left bank in loose ranks, everybody looking at the river
+const legion = i => { const c = i % 6, r = Math.floor(i / 6); return [-17.5 - r * 2.1 + (hash(i) - .5) * .7, -5.2 + c * 2 + (hash(i * 3) - .5) * .6, [1, 0], 1.03 + (hash(i * 7) - .5) * .06]; };
+
+shot('The legion', 0, (t, u, k) => { set('late'); camera([-34, 5.2, 19, -14, 1.4, -1], [-30, 4.6, 17.5, -13, 1.4, -1], 42, ease(k)); crowd('legionStand', 30, legion, t * 2); actor('caesar', st(), CX, CZ, { f: [1, 0] }); actor('officer', st(), OX, OZ, { f: [1, 0] }); draw(); tag('JANUARY, 49 BC', 110, 850, since('January') - .1, at('Caesar stops') - .3); });
+shot('The river', at('Caesar stops', -.2), (t, u, k) => { set('late'); camera([-16.4, 2.5, 2.6, 2, .2, -1.8], [-15.6, 2.4, 2.1, 3, .2, -1.8], 40, ease(k)); actor('caesar', st({ head: .06 }), CX, CZ, { f: [1, 0] }); actor('officer', st(), OX, OZ, { f: [1, 0] }); crowd('legionStand', 30, legion, t * 2); draw(); tag('THE RUBICON', 110, 850, since('small river') - .1); });
+shot('Stay in Gaul', at('So we stay', -.3), (t, u, k) => { set('late'); camera([-13.2, 1.75, 6.4, -13.8, 1.45, .4], [-13.4, 1.75, 5.9, -13.8, 1.45, .4], 36, k); actor('officer', talk('officer', { torso: .04 }), OX, OZ, { f: 1 }); actor('caesar', st(), CX, CZ, { f: 1 }); draw(); who('THE OFFICER', u - .2); });
+shot('The die is cast', at('The die is cast', -.3), (t, u, k) => { set('late'); camera([-10.4, 1.72, 3.9, -12.9, 1.55, .2], [-10.7, 1.72, 3.6, -12.9, 1.55, .2], 30, k); actor('caesar', talk('caesar', { head: -.04 }), CX, CZ, { f: [1, 0] });   // close-up: the officer stands just out of the picture draw(); who('CAESAR', u - .2); });
+shot('Crossing', at('We\'re crossing', -.3), (t, u, k) => { set('late'); const jolt = ss(0, .25, since('We\'re crossing')); camera([-12.0, 1.78, 3.4, -14.6, 1.6, .7], [-12.2, 1.78, 3.1, -14.6, 1.6, .7], 30, k); actor('officer', talk('officer', { torso: lerp(0, -.14, jolt), head: lerp(0, -.16, jolt), armB: lerp(-.3, -1.5, jolt), foreB: -.6 }), OX, OZ, { f: 1 }); actor('caesar', st(), CX, CZ, { f: [1, 0] }); draw(); });
+shot('Across', at('And they crossed', -.7), (t, u, k) => { const S = set('late'); camera([7.5, 2.6, 9.5, -5, 1.2, 0], [5.5, 2.4, 8.6, -5.5, 1.2, 0], 38, ease(k)); const lead = -9.5 + u * 1.35; actor('caesar', pose.walk(t * 7), lead, 0, { f: 1 }); actor('officer', pose.walk(t * 7 + 1.3), lead - 1.6, .7, { f: 1 }); crowd('legionMarch', 26, i => [lead - 3.4 - Math.floor(i / 2) * 1.45, i % 2 ? .65 : -.65, 1, 1.03], t * 7); trail(S.dust, 14, i => [lead - 4 - hash(i) * 12, .15, (hash(i * 3) - .5) * 1.6], { s: .5 }); draw(); });
+})();

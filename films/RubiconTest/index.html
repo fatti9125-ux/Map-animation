@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Film</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh; margin: auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>window.ERRS = []; addEventListener('error', e => { if (e.message) ERRS.push(`${e.message} (${(e.filename || '').split('/').slice(-2).join('/')}, line ${e.lineno})`); });</script>
+<script src="data/timeline.js"></script>
+<script src="map_data.js"></script>
+<script src="engine/three_bundle.js"></script>
+<script src="engine/engine.js"></script>
+<script src="engine/puppets.js"></script>
+<script src="engine/kit.js"></script>
+<!-- sets: add your own here -->
+<script src="sets/town.js"></script>
+<script src="sets/castle.js"></script>
+<script src="sets/field.js"></script>
+<script src="sets/river.js"></script>
+<script src="sets/room.js"></script>
+<script src="sets/map.js"></script>
+<script src="cast.js"></script>
+<script src="engine/cast_core.js"></script>
+<script src="engine/core.js"></script>
+<!-- the film: a long one can be cut into several files, shots_1.js, shots_2.js ... -->
+<script src="shots.js"></script>
+<script src="engine/player.js"></script>
+<script>FX.start();</script>
+</body>
+</html>

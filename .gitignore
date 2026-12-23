@@ -9,3 +9,11 @@ data/const/
 data/northpole/
 data/cartoon/*/tiles/
 data/cartoon/*/plate.jpg
+films/*/node_modules/
+films/*/check/
+films/*/render/
+films/*/snaps/
+films/*/audio/*.wav
+films/*/voice/*.wav
+films/*/voice/*/
+__pycache__/

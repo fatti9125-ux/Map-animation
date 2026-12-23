@@ -1,0 +1,32 @@
+{
+ "4317f2f484": {
+  "file": "NARRATOR_4317f2f484.wav",
+  "source": "recorded",
+  "who": "NARRATOR",
+  "text": "January, forty-nine BC. Caesar stops at a small river, with one legion behind him."
+ },
+ "1040a89d7c": {
+  "file": "OFFICER_1040a89d7c.wav",
+  "source": "recorded",
+  "who": "OFFICER",
+  "text": "So... we stay in Gaul, right?"
+ },
+ "57790b1a22": {
+  "file": "CAESAR_57790b1a22.wav",
+  "source": "recorded",
+  "who": "CAESAR",
+  "text": "The die is cast."
+ },
+ "fe7773ca7a": {
+  "file": "OFFICER_fe7773ca7a.wav",
+  "source": "recorded",
+  "who": "OFFICER",
+  "text": "We're crossing?!"
+ },
+ "45d6400c92": {
+  "file": "NARRATOR_45d6400c92.wav",
+  "source": "recorded",
+  "who": "NARRATOR",
+  "text": "And they crossed."
+ }
+}

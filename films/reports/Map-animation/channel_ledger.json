@@ -1,0 +1,15 @@
+{
+  "channel_id": "Map-animation",
+  "channel_name": "Map-animation",
+  "boilerplate": [],
+  "videos": [
+    {
+      "video_id": "RubiconTest",
+      "title": "The Rubicon (style test)",
+      "status": "not audited",
+      "contribution": null,
+      "script_path": "RubiconTest/script.txt"
+    }
+  ],
+  "updated": "2026-12-23T16:08:22"
+}

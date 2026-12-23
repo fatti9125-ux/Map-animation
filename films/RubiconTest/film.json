@@ -1,0 +1,30 @@
+{
+ "name": "RubiconTest",
+ "title": "The Rubicon (style test)",
+ "project": "Map-animation",
+ "guard_root": "..",
+ "language": "en",
+ "voices": {
+  "NARRATOR": {
+   "eleven": "",
+   "computer": "Daniel",
+   "rate": 160
+  },
+  "CAESAR": {
+   "eleven": "",
+   "computer": "Fred",
+   "rate": 140
+  },
+  "OFFICER": {
+   "eleven": "",
+   "computer": "Rishi",
+   "rate": 175
+  }
+ },
+ "timing": {
+  "lead": 1.2,
+  "gap": 0.4,
+  "turn": 0.4,
+  "tail": 3.0
+ }
+}

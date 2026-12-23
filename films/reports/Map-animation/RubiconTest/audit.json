@@ -1,0 +1,52 @@
+{
+  "tool": "youtube-originality-guard",
+  "disclaimer": "Internal editorial triage only. Not YouTube's or Google's classifier, not a policy label, not a monetization guarantee.",
+  "created": "2026-12-23T16:08:22",
+  "project": "Map-animation",
+  "name": "RubiconTest",
+  "script": "RubiconTest/script.txt",
+  "script_sha256": "a91b6a9caeb98dbe829a53399cf6df650c59d3285629095c37ef6803b5c08724",
+  "revision": 0,
+  "revision_of": null,
+  "paragraphs": 5,
+  "history": {
+    "coverage": "none",
+    "ledger": "reports/Map-animation/channel_ledger.json",
+    "neighbours": []
+  },
+  "sources_checked": [
+    "RubiconTest/sources.md"
+  ],
+  "claims": [
+    {
+      "paragraph": 1,
+      "claim": "January, forty-nine BC.",
+      "supported_by_sources": true
+    }
+  ],
+  "issues": [],
+  "info": [
+    "Cross-video comparison incomplete: no channel archive scripts found for this project. Single-video audit only."
+  ],
+  "checks_performed": [
+    "internal duplication (lexical retrieval aid)",
+    "cross-video repetition within this project",
+    "stock phrases / generic filler",
+    "vague sourcing",
+    "precise claims vs project source notes",
+    "meaning-level review"
+  ],
+  "checks_not_performed": [
+    "picture and sound (run tools/check.js, look at the contact sheet and listen)"
+  ],
+  "suggested_verdict": "PASS",
+  "review": {
+    "status": "done",
+    "by": "claude",
+    "at": "2026-12-23T16:08:22"
+  },
+  "verdict": "PASS",
+  "contribution": "A style test, not a channel video: it stages the Rubicon crossing as one decision between Caesar and an officer, between a map visit and a battle board.",
+  "approval": null,
+  "summary": "Read all five paragraphs against sources.md. Date, the small border river, one legion and Caesar's line are cited (Suetonius DJ 31-32, Plutarch Caesar 32, Caesar BC 1.7). The officer's lines are marked imagined in the script header and sources. No paraphrase of another video; the dialogue framing is our own. Comparison with earlier videos incomplete: no other film of this project exists yet."
+}
