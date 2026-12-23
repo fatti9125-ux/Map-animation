@@ -1,3 +1,5 @@
+> **Dec 2026:** the house style is now the cartoon atlas — see `docs/analysis/punic-cartoon-atlas-16x9.md` and the top section of `.claude/skills/mapline/SKILL.md`. This guide still applies where those don't cover something.
+
 # Character Style — deep dive
 
 Second pass over the 8 reference reels, looking only at characters, from full-resolution frames of every character moment (Nauru skit, Dingo Fence, Brazil/Tordesillas, UK, New Orleans, Caspian). This is the rulebook our own **original** cast follows; nothing here copies a specific reference character.

@@ -1,11 +1,153 @@
 ---
 name: mapline
-description: Make map-storytelling explainer videos (vertical 9:16 shorts or 16:9) in the "satellite map + googly-eyed countries + peg-doll characters" genre with this repo's canvas engine. Use when the user asks for a map animation, a geography/history explainer short, a new sample/episode, or changes to the map style, characters, camera, captions, GFX or SFX.
+description: Make map-storytelling explainer videos (16:9 episodes and 9:16 shorts) with this repo's canvas engine. The house style (Dec 2026) is the cartoon atlas — flat navy sea, satellite land, flat faction colours with white borders, emblem tags, illustrated sets and round-headed dot-eyed characters with stick arms. Use when the user asks for a map animation, a geography/history explainer short, a new sample/episode, or changes to the map style, characters, camera, captions, GFX or SFX.
 ---
 
 # mapline — map-explainer video skill
 
 The engine lives in this repo: `engine/src/core.js` (camera, tiles, fills, text, transitions), `engine/src/characters.js` (peg-dolls, googly eyes, glove arms, props), `engine/samples/*.js` (one file per video), `scripts/` (data, render, audio). The reference study is in `docs/STYLE_GUIDE.md`, `docs/CHARACTER_STYLE.md` and `docs/analysis/`. Read the relevant doc before changing style; **the numbers below were measured frame by frame and override intuition.**
+
+## HOUSE STYLE (Dec 2026): the cartoon atlas — read this first, it overrides older look rules
+
+The user changed the map animation style to match their supplied *Second Punic War Part 3* reference. Full measurements
+are in `docs/analysis/punic-cartoon-atlas-16x9.md`. The user's own guides are in `reference/punic_master.md` (character and
+animal model bible, A/B corrections) and `reference/punic_study.md` (scene atlas of the 326 clips, storyboard functions,
+performance and QC). Read the analysis doc before building a new episode.
+
+**Copy construction, proportions, colour roles and timing — never the source's characters, emblems, logos, fonts or
+jokes.** Every person, emblem, set and title is an original drawing. No channel branding, no mascot unless the user supplies one.
+
+### Edit rhythm (measured, sponsor parts excluded)
+- **Screen time split:** illustrated sets with characters **57 %**, political map **27 %**, ochre battle board **12 %**,
+  white cutaway **3 %**.
+- **Shots:** median **5.6 s** (sets 5 s, maps 7.5 s, boards 10 s). Dialogue scenes may hold 20–50 s *if* poses, speakers and
+  props keep changing.
+- **Map visits:** return to the map every ~15 s for a ~7 s visit. Each visit answers one new spatial question.
+- **Map camera:** **still 70 % of the time.** A move is 0.5–1 s and ~0.4 zoom levels. Crash zooms (2+ levels in ~0.7 s,
+  with zoom blur) and whip-pans (horizontal blur) are rare reveals, ~1 per 6 min.
+  - On a still map, *graphics* carry the motion: a fill spreads, a tag pops, an arrow, a counter flips.
+  - The 3-second rule still holds: something new arrives at least every 3 s.
+- **Cuts:** map ↔ scene is a hard cut on the word. The map also comes back inside scenes, on an easel or in a character's hand.
+
+### Map look (`setMapStyle('cartoon')` — to build in `atlas.js` before the first episode)
+- **Sea:** one flat navy **`#0a082d`**. Paint it through the plate water masks (`sat_plates.py … water`). No bathymetry and
+  no shelf gradient, only a faint corner vignette.
+- **Land:** the satellite plate's natural colours, wherever no faction owns the land.
+- **Coastline:** **every coastline gets a white line**, neutral land too.
+  - Smooth and simplify it: Chaikin ×2, simplify to ~0.15 % of the frame, round joins. It should look hand-drawn, not GIS-sharp.
+  - World-scaled width, `w = 4.5 px@1080 · (zoom/zoomWide)^0.7`. Measured: whole Mediterranean ≈ 4.5 px, one country ≈ 7–10 px,
+    a city close-up ≈ 25 px.
+  - Add a faint dark halo outside the line.
+  - Small unowned islands are drawn as white rings.
+- **Faction fills:** flat, alpha ≈ 0.95, with 10–15 % terrain multiply for texture. Borders are the same white line.
+  - Every faction keeps one colour for the whole episode.
+  - Palette roles: main power A brick `#b63a28`, main power B royal blue `#3c60cb`, B-occupied land inside A periwinkle
+    `#7d94be`, third power plum `#745276`, small ally teal `#5fb2a8`, city-state mustard `#cbb620`, minor tribes pale olive
+    `#cbd08d`, distant empire slate `#5e6a8e`, Egypt-type green `#5ccf5c`.
+  - **Changes happen on a held map:** a fill wipes or grows from the conqueror's side; rebels are round blobs of the other
+    colour with a tiny caps aside "(REBELLING CITIES)".
+- **Elements, each with its own job:**
+  - **City pin:** white disc, thin dark ring, short diagonal white leader, and the name in white hand lettering (mixed case,
+    dark outline). Cap height ≈ 4.5 % H in close shots and ≈ 1.7 % H on the widest view.
+  - **Commander / army tag** (this is our "flag at every mention"): an original **emblem tile** (the faction's standard on its
+    colour, or white for the other side) + the name in condensed white caps with a dark outline. Tags stack when armies meet.
+  - **Battle label:** "BATTLE OF X" in condensed caps with the year under it, next to the two sides' emblem tiles.
+  - **Year counter:** cream flip tiles, one per digit, heavy black numerals, a small "BC/AD", top-left. Flip digit by digit.
+  - **Stat block:** big condensed caps in empty sea ("UP TO 200,000 TROOPS") + small sub-lines and bullets.
+  - **Legend:** emblem tile + "=" + caps meaning, bottom-left.
+  - **Callout:** a big hand-lettered word with a chunky red block arrow ("SICILY!"); curved caps along a coast for a group of states.
+  - **Terrain symbols:** pale blue-white cone mountains in a cluster (a mountain range).
+  - **Tokens** sit on land, 4–10 % H: tent clusters (camp), galleys (fleet), coins (money), a small full-colour character
+    standing on his own kingdom (a king), and a rare gag such as an explosion fireball or a thumbs-up.
+- **Other map looks:**
+  - **Regional relief:** green hill-shaded land, blue water, light-blue rivers, white roads, emblem badges for cities.
+  - **Local plan:** flat light-green land, blue water, tan hills, white roads, a walled city in plan view, ship and army
+    tokens, red arrows.
+  - **Battle board:** khaki field `#ded2a2`, blue river, faint hills.
+    - Units are flat rectangles (one side solid red, the other white with an X); cavalry and elephants are tiny icons.
+    - Count brackets ("~30,000"), red block arrows, zoom-bubbles showing the real troops.
+    - Big white black-outlined titles ("BATTLE OF …", one-word theme cards).
+    - Keep it non-operational: broad moves and outcomes only.
+
+### Characters (build an original cast in `characters.js` as `cartoon2`; peg2 is the closest starting point)
+- **Body:**
+  - A **big round head directly on a pillar body**, no neck. The head is **45–50 % of the standing height** (not counting a
+    helmet or plume).
+  - The body is a slightly flared cylinder with a **flat hem**. No legs: armour ends in a short skin band, robes end at the hem.
+  - Children are the same build, shorter. Each person stands on its own ground line with a contact shadow.
+- **Arms:** thin dark lines (≈ 4–5 px at 1080p), curved, starting *inside* the body edge at the shoulder, rounded tips, no
+  hands. A prop is touched at its edge (the near tip over the prop). The arms must never float free of the body.
+- **Ordinary faces:**
+  - A pale peach disc with soft lower shading and a thin varied outline (≈ 3 px at 1080p).
+  - **Two tiny black dot eyes** close together, a little below the middle, and short separate brows.
+  - No nose. No mouth, except a small dark oval for speech or a shout.
+  - Mood comes from the brows: slanting in = angry, inner ends up = worried.
+- **Hair:** masses, not strands. Grey or dark side patches for balding men, a black cap of hair for women and children, hoods.
+- **Named leads:**
+  - A more detailed face on the same body: nose, ears, jaw, narrow eyes under heavy brows, a beard mass, wrinkles for age.
+  - One big identity cue each (bald dome, beard, crest colour, crown), so leads are told apart with labels off.
+  - Base each lead on a real portrait or coin when one exists, and say when a likeness is a guess.
+- **Extreme reaction drawings:** separate artwork for 0.5–2 s close-ups. Shock = huge veined white eyes, wide mouth with
+  teeth and a pink tongue. Grief = big watery eyes, blue tears, a quivering mouth, blush. The helmet, beard or patch stays on,
+  then cut back to the simple model. Never just scale up the neutral head.
+- **Costume by role:**
+  - civilian: white toga with broad diagonal coloured folds;
+  - worker: plain tan tunic with a rope belt;
+  - soldier: dome helmet whose cheek guards frame a small face window, crest or feathers in the side's colour, tunic, belt,
+    sword (officers add a cloak);
+  - commander: muscled breastplate, cloak, striped skirt, gold trim;
+  - king: purple robe, medallion, crown.
+  - **Crowds:** repeat the costume class but vary hair, brows, tilt and height; only a few move at once.
+- **Animals:**
+  - **Horse:** lanky chestnut with real leg joints and small hooves, an irregular mane, a pale chest blaze, **big offset
+    googly eyes** high on the head (the deadpan joke).
+  - **Elephant:** grey with wrinkle lines, a big irregular ear, a low-hanging trunk, two tusks, small hooded eyes, pale
+    toenails, a saddle cloth and tower.
+  - On a battle board both become tiny icons.
+- **Acting:**
+  - Poses are held, with sharp changes and one gesture per line. The listener is still, mouth closed, eyes on the speaker.
+  - **Speech:** white rounded hand lettering with a dark outline above the speaker, a short tick toward the mouth, no
+    balloon, changing in short phrases.
+  - **Gags:** a pop-in caps label with a red arrow, a light bulb, a head leaning in from the frame edge, a one-frame giant word.
+
+### Sets (57 % of the film)
+- Illustrated, lightly textured 2D. Not photos, not parchment.
+  - Shallow-perspective ground, a clear standing area, the horizon high.
+  - Detail at the frame edges, never behind faces.
+- **Kit to build in `sets.js`:**
+  - city square (tiled roofs, temples)
+  - senate hall (curved benches, columns, red carpet and banners)
+  - armoury
+  - army camp (stockade, tents, barrels)
+  - dormitory with bunk beds
+  - colonnade / balcony
+  - cell with table
+  - open plain (sky gradient, sun or moon)
+  - coast cliff
+- **Night:** lower values, keep warm firelight and costume colour. Fire = animated flame sprites + red ground glow.
+- **White cutaway:** pure white (not an off-white paper card) for comparisons, quotes, analogies, a lone stare. ≤ 3 % of runtime.
+- **Black card:** a character fades up from black for a dark beat.
+
+### Type (fonts installed with `npm i @fontsource/<name>` + `@font-face` in `engine/index.html`)
+- **Titles and year tiles:** Lilita One. White, **thick black outline**, slight tilt. A red splash goes behind a massacre title.
+- **Place names and speech:** Patrick Hand or Fredoka 600. White with a dark outline.
+- **Tags, stats, legends:** Oswald 600 caps, white with a dark outline.
+- No subtitles in long-form. In 9:16 shorts, keep word captions in the caption lane.
+
+### Still in force from earlier feedback
+- Flags (here: emblem tiles) at every faction mention.
+- Armies shown when mentioned.
+- No text/text or element/element overlaps (run `audit_layout.mjs`).
+- Nothing static for more than 3 s (run `pace_check.mjs`).
+- Full colour everywhere (no greyed people or flags).
+- No act/part heading cards.
+- Use each pack element for its own job.
+- Shorts are complete stories.
+
+### First build step for a new episode in this style
+Before a full episode, render a **~30 s test**: one map visit (pin → tag → fill change → hold), one two-character dialogue
+in a set with a gesture and a reaction close-up, and one battle-board beat. Show stills to the user and get approval before
+scaling up.
 
 ## Voice-over-driven episodes (long-form, e.g. `engine/samples/vozrozhdeniya.js`)
 
@@ -126,8 +268,9 @@ Read `docs/analysis/usa-independence-longform-16x9.md` first.
 
 ## Atlas long-form episodes (history, 10–20 min; `engine/src/atlas.js`, e.g. `engine/samples/ottoman_full.js`)
 
-**Default look for new episodes: the satellite atlas — `setMapStyle('sat')`** (the user's choice, matched to the
-"How Did America Become Independent" reference). The old grey-relief / near-black-sea look and the teal-sea /
+**Superseded (Dec 2026):** new episodes use the **cartoon atlas** at the top of this file. The satellite atlas below
+(`setMapStyle('sat')`, Blue Marble bathymetry sea) is the *previous* default (matched to the "How Did America Become
+Independent" reference); use it only when the user asks for it or when finishing an episode already made in it. The old grey-relief / near-black-sea look and the teal-sea /
 tan-land 'teal' look were both rejected ("so many channels already use the black and orange map").
 
 - **Map:** NASA Blue Marble shaded relief + bathymetry (public domain, no credit needed): deep-blue ocean

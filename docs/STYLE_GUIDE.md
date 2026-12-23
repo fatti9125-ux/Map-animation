@@ -1,3 +1,5 @@
+> **Dec 2026:** the house style is now the cartoon atlas — see `docs/analysis/punic-cartoon-atlas-16x9.md` and the top section of `.claude/skills/mapline/SKILL.md`. This guide still applies where those don't cover something.
+
 # Map-Explainer Reel Style Guide
 
 A synthesis of a frame-by-frame study of 8 reference reels in the "map storytelling" genre (vertical 720×1280, 30 fps, 62–114 s each). The per-video breakdowns (narration with caption timings, shot lists, colours, transitions, pacing, audio) live in [`docs/analysis/`](analysis/):
