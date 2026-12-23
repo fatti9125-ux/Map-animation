@@ -128,6 +128,20 @@ are **superseded** for new work (keep them only for tiny map tokens).
 6. Run both checkers: ink-puppet `node tools/check.js` (+ look at every sheet) and this repo's `pace_check.mjs` for the map
    beats (nothing still > 3 s).
 
+**Lessons from the Rubicon hybrid test (`out/rubicon_ink_test.mp4`, 23 Dec 2026):**
+- **Ink renders fade at both ends** (in over 0–0.5 s, out from DUR−1.6 to DUR−0.3 s). When an ink section is cut between
+  map beats, trim it to `0.5 → DUR−1.6 s` so the joins are hard cuts, or give the ink film a longer `tail` in `film.json`.
+- **Audio rates differ:** the map engine writes 96 kHz, ink `mix.py` 48 kHz. Resample both to 48 kHz stereo
+  (`aformat=sample_rates=48000:channel_layouts=stereo`), add 30 ms fades at each join, lower the ink mix ~3 dB
+  (it is mastered to −14 LUFS), then `loudnorm=I=-15:TP=-1.5` on the whole film.
+- **Video:** `fps=30, scale=1920:1080, format=yuv420p` on every part before `concat`, then x264 CRF 18.
+- **Speed here:** ink `render.js` ≈ 2.1 frames/s (2 workers, software GL), so ~18 s of set scene takes ~4.5 min;
+  map beats render ≈ 1 frame/s per worker. Plan long films chapter by chapter.
+- **Root container:** `render.js` needs `--no-sandbox` as root (patched in the skill copy and in `films/RubiconTest`).
+- **Map beats must keep moving inside the ink film too:** pin → tag → fill → crash zoom, each ≤ 3 s apart; the map
+  is where the year tiles, emblem tags and arrows live (ink sets carry banners and the slate `tag()` instead).
+- Check stills at 0.1 s before and after every join (map → set, set → board) before sending.
+
 ### Type on the MAP (fonts installed with `npm i @fontsource/<name>` + `@font-face` in `engine/index.html`)
 - **Titles and year tiles:** Lilita One. White, **thick black outline**, slight tilt. A red splash goes behind a massacre title.
 - **Place names:** Patrick Hand (or Fredoka 600). White with a dark outline. (Speech is voiced in set shots.)

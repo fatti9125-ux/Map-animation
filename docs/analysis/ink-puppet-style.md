@@ -44,3 +44,11 @@ A complete film kit, separate from this repo's 2D canvas engine:
 ## Combining the two looks
 See mapline `SKILL.md` → "How one film combines the two looks": one script and word timeline, MAP beats rendered by
 this repo's engine, SET beats by the ink-puppet film, cut together on the words with ffmpeg, one mix.
+
+## Re-check (23 Dec 2026, second upload)
+The user re-sent `ink-puppet-documentary.skill` after a wrong upload (a `punic-map-character-documentary` skill, now
+removed). The re-sent package is byte-identical to the installed copy apart from this repo's notes and the
+`--no-sandbox` launcher fix, so the analysis above stands. Decision confirmed: **ink-puppet for characters, crowds,
+animals and sets; this repo's cartoon-atlas map animation for every map beat** (pins, emblem tags, fills, crash zooms,
+year tiles, battle board). Practical joining rules learned from `out/rubicon_ink_test.mp4` are in mapline `SKILL.md`,
+"How one film combines the two looks" → "Lessons from the Rubicon hybrid test".
