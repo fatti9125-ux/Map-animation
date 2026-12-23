@@ -6,10 +6,15 @@
     {
       "video_id": "RubiconTest",
       "title": "The Rubicon (style test)",
-      "status": "not audited",
-      "contribution": null,
-      "script_path": "RubiconTest/script.txt"
+      "status": "approved",
+      "contribution": "A style test, not a channel video: it stages the Rubicon crossing as one decision between Caesar and an officer, between a map visit and a battle board.",
+      "script_path": "RubiconTest/script.txt",
+      "audit_path": "reports/Map-animation/RubiconTest/audit.json",
+      "viewer_takeaway": null,
+      "source_references": [
+        "RubiconTest/sources.md"
+      ]
     }
   ],
-  "updated": "2026-12-23T16:08:22"
+  "updated": "2026-12-23T16:22:46"
 }

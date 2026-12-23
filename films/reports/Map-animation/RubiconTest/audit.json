@@ -47,6 +47,9 @@
   },
   "verdict": "PASS",
   "contribution": "A style test, not a channel video: it stages the Rubicon crossing as one decision between Caesar and an officer, between a map visit and a battle board.",
-  "approval": null,
+  "approval": {
+    "by": "channel owner (approved in chat)",
+    "at": "2026-12-23T16:22:46"
+  },
   "summary": "Read all five paragraphs against sources.md. Date, the small border river, one legion and Caesar's line are cited (Suetonius DJ 31-32, Plutarch Caesar 32, Caesar BC 1.7). The officer's lines are marked imagined in the script header and sources. No paraphrase of another video; the dialogue framing is our own. Comparison with earlier videos incomplete: no other film of this project exists yet."
 }

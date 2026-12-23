@@ -5,7 +5,7 @@ _Internal editorial triage only. Not YouTube's or Google's classifier, not a pol
 - **Verdict:** PASS
 - **Script:** `RubiconTest/script.txt` (revision 0, sha256 a91b6a9caeb9)
 - **History coverage:** none  ·  **Sources checked:** RubiconTest/sources.md
-- **Approval:** not approved
+- **Approval:** channel owner (approved in chat), 2026-12-23T16:22:46
 
 ## What this video adds
 A style test, not a channel video: it stages the Rubicon crossing as one decision between Caesar and an officer, between a map visit and a battle board.
