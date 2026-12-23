@@ -113,10 +113,10 @@ export function drawMap(ctx, M, cam, W, H, U, { sWide, fills = [] }) {
 /** motion blur for crash zooms / whip pans: re-draw the frame scaled a few times at low alpha */
 export function zoomBlur(ctx, canvas, W, H, amount) {
   if (amount < 0.02) return;
-  const n = 4;
+  const n = 6, a = Math.min(1.2, amount);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   for (let i = 1; i <= n; i++) {
-    const k = 1 + amount * 0.035 * i; ctx.globalAlpha = 0.22;
+    const k = 1 + a * 0.006 * i; ctx.globalAlpha = 0.5 / (i + 1);
     ctx.drawImage(canvas, W / 2 - (W * k) / 2, H / 2 - (H * k) / 2, W * k, H * k);
   }
   ctx.restore();
@@ -233,7 +233,7 @@ export function mountains(ctx, pts, t, t0, U, { h = 60 } = {}) {
 // spec: { skin, kind: 'toga'|'tunic'|'general'|'worker', col (tunic/cloak), helmet: {col, crest}, hair: {col, style}, lead: 'caesar'|null }
 // pose: { l, r: arm targets as [dx, dy] in head-diameter units from the shoulder, or presets; brows: 'neutral'|'angry'|'worried'|'up';
 //         mouth: null|'o'|'open'|'smile'|'line'; look: [-1..1], blink: 0..1, tilt }
-const ARM = { rest: [0.2, 0.55], out: [0.62, 0.06], up: [0.42, -0.5], point: [0.7, -0.08], wave: [0.35, -0.62], hip: [0.32, 0.3], cheer: [0.3, -0.7], front: [0.05, 0.42] };
+const ARM = { rest: [0.2, 0.55], out: [0.62, 0.06], up: [0.42, -0.5], point: [0.7, -0.08], wave: [0.35, -0.62], hip: [0.32, 0.3], cheer: [0.62, -0.5], front: [0.05, 0.42] };
 
 export function person(ctx, x, yb, h, spec, pose = {}, { flip = false, alpha = 1 } = {}) {
   const D = h * 0.47;

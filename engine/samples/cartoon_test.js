@@ -14,7 +14,7 @@ export async function create(canvas, W, H) {
   const P = (lon, lat) => M.ll(lon, lat);
   const sWide = 0.6 * S0;
   const C = { wide: P(10.5, 42.6), north: P(11.8, 43.7), mid: P(12.6, 42.7) };
-  const KEYS = [[0, ...C.wide, sWide], [3.0, ...C.wide, sWide], [3.75, ...C.north, 1.75 * S0], [6.5, ...C.north, 1.75 * S0], [7.4, ...C.mid, 1.2 * S0], [9.1, ...C.mid, 1.22 * S0]];
+  const KEYS = [[0, ...C.wide, sWide], [3.0, ...C.wide, sWide * 1.045], [3.75, ...C.north, 1.75 * S0], [6.5, ...C.north, 1.75 * S0], [7.4, ...C.mid, 1.2 * S0], [9.1, ...C.mid, 1.22 * S0]];
   const camp = buildCamp(W, H, U), board = buildBoard(W, H, U);
 
   // Italy south of the Rubicon (clip for Caesar's spread): mainland + Sicily, not Sardinia/Corsica/Africa
@@ -86,6 +86,11 @@ export async function create(canvas, W, H) {
   const SOLD = (i) => ({ kind: 'tunic', col: i % 2 ? '#a8271f' : '#b8342a', skin: ['#f4d6be', '#e8c3a2', '#f1cfb0'][i % 3], helmet: { col: ['#b9a25e', '#a99456', '#c2ab66'][i % 3], crest: i === 1 ? '#c8281f' : null } });
 
   function campPart(t) {
+    // camera framing: slow pushes, a closer shot on Caesar for the line
+    const shots = [[9, 12.0, 0.5, 0.6, 1.0, 1.04], [12.0, 14.5, 0.43, 0.58, 1.32, 1.38], [16.0, 17.8, 0.45, 0.6, 1.0, 1.05], [17.8, 20.6, 0.55, 0.62, 1.06, 1.0]];
+    const sh = shots.find((q) => t >= q[0] && t < q[1]) || shots[0];
+    const u = (t - sh[0]) / (sh[1] - sh[0]), z = sh[4] + (sh[5] - sh[4]) * u;
+    ctx.save(); ctx.translate(W * sh[2], H * sh[3]); ctx.scale(z, z); ctx.translate(-W * sh[2], -H * sh[3]);
     ctx.drawImage(camp, 0, 0);
     const lt = t - 9;
     // background soldiers by the tents
@@ -108,6 +113,7 @@ export async function create(canvas, W, H) {
     speech(ctx, ['So... we stay', 'in Gaul, right?'], W * 0.63, H * 0.3, t, 9.4, 11.7, U, { size: 46 });
     speech(ctx, ['The die is cast.'], W * 0.4, H * 0.33, t, 12.0, 14.45, U, { size: 50 });
     speech(ctx, ['...to Rome, then!'], W * 0.63, H * 0.34, t, 17.8, 19.9, U, { size: 44 });
+    ctx.restore();
     if (t > 16.4 && t < 19.2) {
       const a = fade(t, 16.4, 19.2, 0.15, 0.2);
       ctx.save(); ctx.globalAlpha = a;
