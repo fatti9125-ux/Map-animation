@@ -1,6 +1,7 @@
 // WHO IS IN THE FILM. Data only: colours, clothes, what they hold. See the skill's references/characters.md for every option.
 // Give each side its own colour family, so the viewer knows who is who without being told.
 (() => {
+window.PUPPET_STYLE = 'round';   // round-head cartoon cast (see engine/puppets.js toon()); remove for the ink-puppet people
 const SKIN = ['#e8b98e', '#d9a47a', '#eec6a0', '#c98f66', '#8f5f40', '#6d4630'], bare = c => ({ fore: c, leg: c, shin: c, skin: c }), STEEL = '#8f95a3', mail = { sleeve: STEEL, leg: STEEL };
 const people = {
   // ---- the sample film's own cast

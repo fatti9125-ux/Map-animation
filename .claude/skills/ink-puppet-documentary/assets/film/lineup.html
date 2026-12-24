@@ -1,0 +1,13 @@
+<!doctype html><html><body style="margin:0;background:#c9b48a">
+<canvas id="c" width="2400" height="1100"></canvas>
+<script src="engine/three_bundle.js"></script><script src="engine/engine.js"></script><script src="engine/puppets.js"></script><script src="cast.js"></script><script src="engine/cast_core.js"></script>
+<script>
+// cast line-up for checking the character style: node tools/lineup.js (or open this page)
+const g = document.getElementById('c').getContext('2d'), keys = (new URLSearchParams(location.search).get('k') || '').split(',').filter(Boolean);
+g.fillStyle = '#d8c7a0'; g.fillRect(0, 0, 2400, 1100); g.fillStyle = '#b8a47a'; g.fillRect(0, 980, 2400, 120);
+if (!keys.length) keys.push(...Object.keys(CAST.people).filter(k => !CAST.people[k].horse).slice(-18));
+keys.forEach((k, i) => { const P = CAST.actor(k), row = i < 9 ? 0 : 1, x = 130 + (i % 9) * 260, y = row ? 1060 : 520;
+  const ps = PUP.pose.stand(0, i % 3 === 1 ? { armF: -1.2, foreF: -.6 } : {}); PUP.draw2D(g, P, ps, x, y, .7);
+  g.fillStyle = '#222'; g.font = '22px sans-serif'; g.textAlign = 'center'; g.fillText(k, x, y + 30 - (row ? 0 : -0)); });
+window.DONE = 1;
+</script></body></html>

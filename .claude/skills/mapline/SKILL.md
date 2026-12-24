@@ -7,7 +7,7 @@ description: Make map-storytelling explainer videos (16:9 episodes and 9:16 shor
 
 The engine lives in this repo: `engine/src/core.js` (camera, tiles, fills, text, transitions), `engine/src/characters.js` (peg-dolls, googly eyes, glove arms, props), `engine/samples/*.js` (one file per video), `scripts/` (data, render, audio). The reference study is in `docs/STYLE_GUIDE.md`, `docs/CHARACTER_STYLE.md` and `docs/analysis/`. Read the relevant doc before changing style; **the numbers below were measured frame by frame and override intuition.**
 
-## HOUSE STYLE (Dec 2026): cartoon-atlas maps + ink-puppet characters and sets — read this first, it overrides older look rules
+## HOUSE STYLE (Dec 2026): cartoon-atlas maps + ink-puppet 3D sets + round-head cartoon characters — read this first, it overrides older look rules
 
 The user changed the map animation style to match their supplied *Second Punic War Part 3* reference. Full measurements
 are in `docs/analysis/punic-cartoon-atlas-16x9.md`. The user's own guides are in `reference/punic_master.md` (character and
@@ -69,7 +69,36 @@ jokes.** Every person, emblem, set and title is an original drawing. No channel 
     - Big white black-outlined titles ("BATTLE OF …", one-word theme cards).
     - Keep it non-operational: broad moves and outcomes only.
 
-### Characters and sets: the INK PUPPET look (user's choice, Dec 2026 — replaces the round-head cast and 2D sets)
+### Characters: the ROUND-HEAD cast (user's choice, 24 Dec 2026 — replaces the ink-puppet *people*; maps and sets stay)
+
+The user approved the cartoon-atlas maps and the ink-puppet 3D sets ("map style is good, and the bgs of characters scenes
+are good too, only problem is characters") and asked for the *Second Punic War Part 3* character style. It is built in
+the ink-puppet engine as `PUP.toon()` (`engine/puppets.js`), switched on for a whole film by
+`window.PUPPET_STYLE = 'round'` at the top of `cast.js` (the skill's film template has it on). Same joint names as the
+ink puppets, so every pose, crowd action, prop, mouth and shot keeps working; the cast tables in `cast.js` are unchanged.
+
+Construction (measured on clips 0015–0016, 0028, 0041, 0279, 0319 of the study pack):
+- **Head:** one big circle, about **half the standing height** (r 150 puppet px on a 630 px figure, hip at 310).
+  Skin `#ecd2b4`-ish, flat fill, soft dark edge at the back/bottom, thin ink rim. No neck: the head overlaps the body top.
+- **Face:** two **tiny black bead eyes** (vertical ovals ~1/20 of the head) set **off-centre toward the facing side**,
+  short separate **dash brows** (`brow: 'angry' | 'worried' | 'up'`), **no nose**, no mouth at rest; a small dark oval
+  mouth only while speaking (the engine opens it). Identity comes from hair, hat, beard/moustache, costume colour.
+- **Hair:** caps and patches painted *on* the dome: `crop`, `modern` (falls behind), `receding` (side/back patch only),
+  `bald`, `linen`; headscarf `kerchief`. Headgear over the dome: `stahl` (steel helmet), `peak` (peaked cap with badge),
+  `fedora`. Add new ones in `toonHead()` as dome-shaped paths, never a realistic profile.
+- **Body:** a **flat-hemmed cylinder** about 0.85× the head width and about one head tall, in the costume colour with a
+  gentle side shade; costume marks are flat shapes: `buttons`, `belt`, `tie`, `bow`, `lapel`, `long` (dress folds),
+  `trim`. **Stub legs** (short, costume colour) with small dark shoes below the hem.
+- **Arms:** **thin dark curved stick arms** from the body's shoulders with a round end (with a faint light edge so they
+  read on dark suits). Props sit in the round hand at 72 % of the ink-puppet size.
+- **Acting:** the reference economy — hold still, change one thing (head tilt, one arm up, brows) on the word; only the
+  speaker gestures. No bouncing heads.
+- **Original designs only:** copy the construction, never the source's specific characters (e.g. its eye-patch
+  commander, its narrator mascot), emblems, fonts or jokes. Real people get their own cue (Churchill: receding white
+  side hair, dark suit, blue spotted bow tie).
+- Check the cast with `films/<film>/lineup.html` (a flat line-up of every person) before `check.js`.
+
+### Sets: the INK PUPPET look (user's choice, Dec 2026 — replaces the flat 2D sets; its people are replaced by the round-head cast above)
 
 **The map keeps the cartoon atlas above.** Everything that is *not* a map (people, animals, places, close-ups) is
 made with the **`ink-puppet-documentary` skill** (`.claude/skills/ink-puppet-documentary/`, analysis in
@@ -80,7 +109,7 @@ are **superseded** for new work (keep them only for tiny map tokens).
 - **Look:** flat jointed paper puppets seen from the side, standing in **real 3D sets with real light and long shadows**
   (three.js). Dark-brown ink on every edge, **pen hatching** in shadows, brush texture on every surface, muted printed
   colours (earth, stone, straw, slate blue, one strong red). No smooth gradients, glow or photos.
-- **People:** built from parts in `cast.js` (`gear` head/helmet, `col` tunic, `cloak`, `cuirass`, `itemF`/`itemB`
+- **People (data):** built from parts in `cast.js` and drawn as the round-head cast above (`gear` head/helmet, `col` tunic, `cloak`, `cuirass`, `itemF`/`itemB`
   weapons, `horse`). Round joints, real arms and legs, hands that hold props, moving mouths for speakers.
   - Period kit: for Rome / Celts use `galea`, `cent`, `ghelm`, `scutum`, `gladius`, `pilum`, `signum`, `aquila`,
     `gshield`, `carnyx`; check each century before choosing.

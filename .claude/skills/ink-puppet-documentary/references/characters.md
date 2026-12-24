@@ -1,6 +1,15 @@
 # Characters: `cast.js`
 
-Pictures: `references/pictures/people.jpg` (everyone who is ready), `clothes_and_things.jpg` (every head, weapon and object with its name), `poses.jpg`, `crowds.jpg`. Look at them before you choose.
+> **House characters (24 Dec 2026):** the film template draws people as the **round-head cartoon cast** —
+> big round head (~half the height), tiny bead eyes toward the facing side, dash brows, no nose, hair as caps on the
+> dome, flat-hemmed cylinder body, thin dark stick arms, stub legs (`PUP.toon()` in `engine/puppets.js`, switched on by
+> `window.PUPPET_STYLE = 'round'` in `cast.js`). Every option below still works (same joints, poses, props, crowds);
+> `gear` hair/hat names supported by the round heads: `crop, modern, receding, bald, linen, kerchief, stahl, peak,
+> fedora` (others fall back to `crop`). Delete the `PUPPET_STYLE` line for the ink-puppet people. Check a cast with
+> `lineup.html` (copied from the template) before `tools/check.js`.
+
+
+Pictures: `references/pictures/round_cast.jpg` (the round-head house cast), `references/pictures/people.jpg` (everyone who is ready), `clothes_and_things.jpg` (every head, weapon and object with its name), `poses.jpg`, `crowds.jpg`. Look at them before you choose.
 
 ## A person
 

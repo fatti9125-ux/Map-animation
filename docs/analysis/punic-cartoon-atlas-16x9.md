@@ -100,6 +100,10 @@ moves in short decisive jumps, not slow drifts. This fits our 3-second rule: the
 
 ## 3. Character style
 
+> **Built (24 Dec 2026):** this construction is now the house character style inside the ink-puppet 3D sets —
+> `PUP.toon()` in the film engine, `window.PUPPET_STYLE = 'round'` in `cast.js`. See the mapline skill's
+> "Characters: the ROUND-HEAD cast" section. First used in `out/ironcurtain_2min.mp4` (v2).
+
 ### 3.1 Body
 - One shape: a **big round head sitting directly on a pillar body**, with no neck.
   - The head is ≈ **45–50 % of the standing height** (helmets and plumes not counted).
