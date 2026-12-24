@@ -43,7 +43,7 @@ const actor = (who, ps, x, z, o = {}) => { const S = cur, id = who + (o.tag || '
   const next = seen && seen[seenI++], q = next && next[0] === id ? next[1][0] : null, y = o.y ?? S.Y(x, z); let face = turnTo(o.f, x, z); if (q && ps.go && !o.keep) { const vx = q[0] - x, vz = q[1] - z, v = Math.hypot(vx, vz) / DT; if (v > .3 && v < 40) face = heading(x, z, vx, vz) || face; }
   if (window.AUDIT) { const A = { who: id, moves: !!ps.go, fine: o.fine || o.y !== undefined, v: [], px: [], face: [] }; note(A, x, y, z, q, face); window.AUDIT.push(A); }
   if (o.aim !== undefined) ps = { ...ps, itemF: o.aim - (ps.torso || 0) - (ps.armF || 0) - (ps.foreF || 0) }; const fall = clamp(o.fall ?? ps.lie ?? 0, -1, 1);
-  r.visible = true; r.pose(ps); if (r.J.mouth) { const m = mouth(who); r.J.mouth.visible = m > .06; r.J.mouth.scale.set(1 - .18 * m, .25 + .95 * m, 1); } const s = o.s ?? 1.05; r.scale.set(s, s, s); r.at(x, y + .16 * Math.abs(fall), z, face, fc(x, z)); r.rotation.z = fall * face * PI / 2; return r; };
+  r.visible = true; r.pose(ps); if (r.J.mouth) { const m = mouth(who); r.J.mouth.visible = m > .06; r.J.mouth.scale.set(1 - .18 * m, .25 + .95 * m, 1); } const s = o.s ?? 1.05; r.scale.set(s, s, s); r.at(x, y + (r.round ? .36 : .16) * Math.abs(fall), z, face, fc(x, z)); r.rotation.z = fall * face * PI / 2; return r; };
 const BLANK = { J: {}, position: V3 };
 const hide = (r, ...parts) => { for (const k of parts) if (r.J[k]) r.J[k].visible = false; return r; };   // e.g. hide(actor(...), 'itemF') once the letter is handed over
 

@@ -1,12 +1,11 @@
 # Characters: `cast.js`
 
-> **House characters (24 Dec 2026):** the film template draws people as the **round-head cartoon cast** —
-> big round head (~half the height), tiny bead eyes toward the facing side, dash brows, no nose, hair as caps on the
-> dome, flat-hemmed cylinder body, thin dark stick arms, stub legs (`PUP.toon()` in `engine/puppets.js`, switched on by
-> `window.PUPPET_STYLE = 'round'` in `cast.js`). Every option below still works (same joints, poses, props, crowds);
-> `gear` hair/hat names supported by the round heads: `crop, modern, receding, bald, linen, kerchief, stahl, peak,
-> fedora` (others fall back to `crop`). Delete the `PUPPET_STYLE` line for the ink-puppet people. Check a cast with
-> `lineup.html` (copied from the template) before `tools/check.js`.
+> **House characters (24 Dec 2026, anatomy v2):** the template draws the **round-head cast** from `engine/roundcast.js`,
+> switched on by `window.PUPPET_STYLE = 'round'` in `cast.js` (delete the line for the ink-puppet people). All options below still work,
+> plus `lead: 1` or `lead: { dw, top, cheek, jaw, chin, cw }` (own head contour, ear, nose, narrow eyes), `brow: 'angry' | 'worried'`,
+> `old: 1`, `glasses: 1`, `drape: '#…'` (toga edge), `hem: 200…260`, `strip` (skirt strips). Animals: `PUP.horse`, `PUP.elephant({ cloth, trim, tower: 1, crew })`,
+> `PUP.pig`, with `pose.horseStand / trot / gallop`, `elephantStand / elephantWalk`, `pigWalk`. Anatomy rules: mapline skill, "Characters: the ROUND-HEAD cast".
+> Check sheets before `tools/check.js`: `lineup.html`, `lineup.html?m=animals&k=rider`, `lineup.html?m=poses&k=name`.
 
 
 Pictures: `references/pictures/round_cast.jpg` (the round-head house cast), `references/pictures/people.jpg` (everyone who is ready), `clothes_and_things.jpg` (every head, weapon and object with its name), `poses.jpg`, `crowds.jpg`. Look at them before you choose.
@@ -69,7 +68,7 @@ const speaks = { GUARD: 'guard', RIDER: 'h:rider' };
 
 ## Animals
 
-`PUP.pig({ col })` with `pose.pigWalk` and `PUP.horse({ col })` with `pose.horseStand` build a single animal: `const p = PUP.rig(PUP.pig()); S.add(p); p.pose(pose.pigWalk(t * 8)); p.at(x, y, z, 1)`. Make it once (`S.myPig = S.myPig || …`), set `p.visible = true` in the shot, and switch it off in every other shot that uses the set.
+`PUP.pig({ col })` with `pose.pigWalk`, `PUP.horse({ col })` with `pose.horseStand` and `PUP.elephant({ cloth })` with `pose.elephantStand` / `elephantWalk` build a single animal: `const p = PUP.rig(PUP.pig()); S.add(p); p.pose(pose.pigWalk(t * 8)); p.at(x, y, z, 1)`. Make it once (`S.myPig = S.myPig || …`), set `p.visible = true` in the shot, and switch it off in every other shot that uses the set.
 
 ## A new object or helmet
 

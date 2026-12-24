@@ -91,8 +91,10 @@ const limb = (w0, w1, L, col, seed, o = {}) => g => { wash(g, poly([[-w0, -8], [
 const hand = (y, skin, seed) => g => wash(g, poly([[-13, y - 6], [-18, y + 14, -10, y + 30], [2, y + 44, 14, y + 32], [26, y + 22, 24, y + 8], [18, y - 2, 13, y - 6]]), skin, seed, { b: [-20, y - 8, 28, y + 44], n: 12, sh: 6, lw: 7 });
 const shoe = (y, col, seed) => g => wash(g, poly([[-17, y - 6], [-24, y + 20, -20, y + 30], [20, y + 34, 66, y + 30], [66, y + 14, 34, y + 8], [18, y + 2, 16, y - 6]]), col, seed, { b: [-24, y - 8, 68, y + 34], n: 14, sh: 8, lw: 8 });
 const seq = (...f) => g => f.forEach(k => k(g));
+const isRound = o => (o.style || window.PUPPET_STYLE) === 'round' && window.PUP && PUP.toon;   // the round-head cast lives in roundcast.js
+const adapt = (P, a) => P.round ? PUP.adapt(P, a) : a;
 function human(o = {}, seed = 1) {
-  if (!o._raw && (o.style || window.PUPPET_STYLE) === 'round') return toon(o, seed);
+  if (!o._raw && isRound(o)) return PUP.toon(o, seed);
   const sk = o.skin || '#e8b98e', sl = o.sleeve || shade(o.col, -.08), leg = o.leg || '#5a4632', sh = o.shoe || '#3a2620', D = c => shade(c, -.3), m = { mail: o.mailT }, fa = o.fore || sl, shn = o.shin || leg, ck = { ck: o.legCk };
   const P = {
     armB: { par: 'torso', at: [-6, -188], b: [-40, -46, 40, 116], z: -3, d: limb(26, 20, 92, D(sl), seed + 11, m) },
@@ -145,89 +147,9 @@ function human(o = {}, seed = 1) {
   return P;
 }
 
-// ---- round-head cartoon cast (house character style from Dec 2026): a big round head (about half the height), tiny bead eyes,
-// short dash brows, no nose, hair as caps and patches on the dome, a flat-hemmed cylinder body, thin dark stick arms, stub legs.
-// Same joint names as human(), so every pose, crowd and prop works. Hip pivot at y = 0, ground at y = +310 (HIP).
-function flat(g, path, col, o = {}) {
-  g.save(); g.beginPath(); path(g); g.fillStyle = col; g.fill(); g.save(); g.clip();
-  const b = o.b || [-160, -320, 160, 320], gr = g.createLinearGradient(b[0], 0, b[2], 0);
-  gr.addColorStop(0, 'rgba(30,18,40,.26)'); gr.addColorStop(.42, 'rgba(30,18,40,0)'); gr.addColorStop(.8, 'rgba(255,248,230,.08)'); gr.addColorStop(1, 'rgba(30,18,40,.1)');
-  g.fillStyle = gr; g.fillRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
-  if (o.in) o.in(g); g.restore();
-  g.beginPath(); path(g); g.strokeStyle = INK; g.lineWidth = o.lw ?? 6.5; g.lineJoin = g.lineCap = 'round'; g.stroke(); g.restore();
-}
-const TR = 150, TC = [0, -128];   // head radius and centre (relative to the neck joint)
-function toonHead(o, seed) { return g => {
-  const skin = o.skin || '#ecd2b4', [cx, cy] = TC, gear = o.gear || 'crop', hairC = o.hair || '#4a3424';
-  const disc = q => q.arc(cx, cy, TR, 0, 7);
-  const cap = (pts, col, over) => { g.save(); g.beginPath(); disc(g); g.clip(); g.beginPath(); poly(pts)(g); g.fillStyle = col; g.fill(); g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.ellipse(cx + 20, cy - 110, 70, 26, -.2, 0, 7); g.fill(); g.restore(); };
-  // long hair falls behind the head (drawn first)
-  if (gear === 'modern') flat(g, poly([[-150, -150], [-176, -40, -150, 40], [-120, 70], [-30, 30], [-20, -200]]), hairC, { lw: 6 });
-  if (gear === 'kerchief') flat(g, poly([[-150, -100], [-200, 20, -150, 56], [-90, 52], [-40, -40], [-60, -230]]), o.scarf || '#a8583a', { lw: 6 });
-  flat(g, disc, skin, { b: [cx - TR, cy - TR, cx + TR, cy + TR], in: q => { const rg = q.createRadialGradient(cx + 40, cy - 40, 30, cx, cy, TR); rg.addColorStop(0, 'rgba(255,250,240,.16)'); rg.addColorStop(.75, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(70,30,20,.2)'); q.fillStyle = rg; q.fillRect(cx - TR, cy - TR, 2 * TR, 2 * TR); } });
-  // hair on the dome (front hairline sits above the eyes, the face side stays bare)
-  const H = {
-    crop: () => cap([[-170, 50], [-108, 44], [-100, -30, -50, -66], [10, -86, 70, -74], [120, -66, 150, -96], [170, -320], [-170, -320]].map(([x, y, a, b]) => a === undefined ? [x + cx, y + cy + 0] : [x + cx, y + cy, a + cx, b + cy]), hairC),
-    receding: () => { cap([[-170, 60], [-104, 52], [-84, 0, -96, -50], [-104, -96, -70, -128], [-110, -170], [-170, -100]].map(([x, y, a, b]) => a === undefined ? [x + cx, y + cy] : [x + cx, y + cy, a + cx, b + cy]), hairC); },
-    modern: () => cap([[-170, 70], [-106, 64], [-96, -20, -40, -64], [20, -90, 80, -70], [130, -56, 156, -92], [170, -320], [-170, -320]].map(([x, y, a, b]) => a === undefined ? [x + cx, y + cy] : [x + cx, y + cy, a + cx, b + cy]), hairC),
-    linen: () => cap([[-170, -40], [-90, -60, -40, -100], [40, -130, 120, -110], [170, -120], [170, -320], [-170, -320]].map(([x, y, a, b]) => a === undefined ? [x + cx, y + cy] : [x + cx, y + cy, a + cx, b + cy]), '#e6dcc2'),
-    bald: () => {} };
-  (H[gear] || (/stahl|peak|fedora/.test(gear) ? H[o.hairG || 'crop'] : H.crop))();
-  if (gear === 'kerchief') { const sc = o.scarf || '#a8583a'; cap([[-170, 120], [-120, 110], [-100, 10, -40, -50], [30, -76, 110, -56], [150, -46, 170, -60], [170, -320], [-170, -320]].map(([x, y, a, b]) => a === undefined ? [x + cx, y + cy] : [x + cx, y + cy, a + cx, b + cy]), sc); g.strokeStyle = shade(sc, -.35); g.lineWidth = 6; g.beginPath(); g.moveTo(cx - 50, cy - 52); g.quadraticCurveTo(cx + 40, cy - 80, cx + 146, cy - 50); g.stroke(); }
-  // face: two bead eyes off-centre toward the facing side, short dash brows (mood), optional moustache and beard
-  const L = o.look || 0, ex = [cx + 34 + L, cx + 84 + L], ey = cy + 6;
-  if (o.beard) { g.save(); g.beginPath(); disc(g); g.clip(); flat(g, poly([[cx - 40, cy + 30], [cx + 20, cy + 50, cx + 120, cy + 34], [cx + 160, cy + 40], [cx + 160, cy + 200], [cx - 60, cy + 200]]), o.beard, { lw: 0 }); g.restore(); }
-  g.fillStyle = INK; for (const x of ex) { g.beginPath(); g.ellipse(x, ey, 7, 10.5, 0, 0, 7); g.fill(); }
-  const br = { angry: [8, -6], worried: [-8, 6], up: [-4, -4] }[o.brow] || [0, 0];
-  g.strokeStyle = INK; g.lineCap = 'round';
-  ex.forEach((x, i) => { const inner = i === 0 ? 1 : -1; g.lineWidth = 7; g.beginPath(); g.moveTo(x - 13, ey - 32 + (inner < 0 ? br[0] : br[1])); g.lineTo(x + 13, ey - 32 + (inner < 0 ? br[1] : br[0])); g.stroke(); });
-  if (o.mous) flat(g, poly([[cx + 40, cy + 48], [cx + 62, cy + 36, cx + 96, cy + 46], [cx + 104, cy + 58], [cx + 70, cy + 54, cx + 40, cy + 60]]), o.mous, { lw: 4, b: [cx + 30, cy + 30, cx + 110, cy + 64] });
-  // headgear over the dome
-  const hat = {
-    stahl: () => { const m = o.metal || '#5e6650'; flat(g, q => { q.moveTo(cx - TR - 18, cy - 4); q.quadraticCurveTo(cx - TR - 4, cy - 40, cx - TR + 6, cy - 50); q.bezierCurveTo(cx - 120, cy - 196, cx + 120, cy - 196, cx + TR - 4, cy - 52); q.lineTo(cx + TR + 8, cy - 40); q.quadraticCurveTo(cx, cy - 64, cx - TR + 20, cy - 34); q.lineTo(cx - TR - 4, cy + 4); q.closePath(); }, m, { b: [cx - TR - 20, cy - 190, cx + TR + 10, cy + 6], in: q => { q.strokeStyle = 'rgba(255,255,255,.18)'; q.lineWidth = 10; q.beginPath(); q.arc(cx + 10, cy - 30, 120, -2.3, -1.2); q.stroke(); } }); },
-    peak: () => { const c = o.hat || '#59604c'; flat(g, poly([[cx - 136, cy - 62], [cx - 150, cy - 140, cx - 40, cy - 172], [cx + 80, cy - 176, cx + 150, cy - 130], [cx + 132, cy - 70]]), c, { b: [cx - 150, cy - 180, cx + 150, cy - 60] }); g.fillStyle = o.band || '#2f3a2c'; g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.moveTo(cx - 136, cy - 92); g.lineTo(cx + 140, cy - 100); g.lineTo(cx + 134, cy - 68); g.lineTo(cx - 136, cy - 62); g.closePath(); g.fill(); g.stroke(); flat(g, poly([[cx + 112, cy - 74], [cx + 190, cy - 66, cx + 206, cy - 48], [cx + 150, cy - 52, cx + 104, cy - 58]]), '#1e1e22', { lw: 5 }); g.fillStyle = '#e0b84a'; g.beginPath(); g.arc(cx + 70, cy - 120, 13, 0, 7); g.fill(); g.stroke(); },
-    fedora: () => { const c = o.hat || '#4d4238'; flat(g, poly([[cx - 190, cy - 76], [cx - 100, cy - 104, cx, cy - 104], [cx + 110, cy - 104, cx + 196, cy - 80], [cx + 150, cy - 58, cx, cy - 66], [cx - 150, cy - 58, cx - 190, cy - 76]]), c, { lw: 6 }); flat(g, poly([[cx - 104, cy - 94], [cx - 110, cy - 200, cx - 20, cy - 206], [cx + 30, cy - 186, cx + 54, cy - 204], [cx + 110, cy - 196, cx + 104, cy - 94]]), c, { b: [cx - 112, cy - 210, cx + 112, cy - 90], in: q => { q.fillStyle = shade(c, -.4); q.fillRect(cx - 120, cy - 124, 240, 26); } }); } };
-  if (hat[gear]) hat[gear]();
-}; }
-function toonTorso(o) { const hem = o.long ? 284 : 256, col = o.col || '#6a6a6a'; return g => {
-  const body = poly([[-118, -6], [-120, -54, -60, -58], [60, -58, 120, -54], [122, -6], [126, hem], [0, hem + 8, -126, hem]]);
-  flat(g, body, col, { b: [-128, -60, 128, hem + 10], in: q => {
-    const fx = 22;   // the front line (figure faces +x)
-    if (o.belt && o.belt !== col) { q.fillStyle = o.belt; q.fillRect(-130, 96, 260, 24); q.fillStyle = '#c9a24a'; q.strokeStyle = INK; q.lineWidth = 4; q.fillRect(fx - 10, 94, 22, 28); q.strokeRect(fx - 10, 94, 22, 28); }
-    if (o.tie || o.bow || o.lapel) { q.fillStyle = o.shirtC || '#efe9dc'; q.beginPath(); q.moveTo(fx - 40, -56); q.lineTo(fx, 40); q.lineTo(fx + 40, -56); q.closePath(); q.fill(); q.strokeStyle = shade(col, -.45); q.lineWidth = 6; q.beginPath(); q.moveTo(fx - 46, -56); q.lineTo(fx, 60); q.lineTo(fx + 46, -56); q.stroke(); }
-    if (o.tie) { q.fillStyle = o.tie; q.strokeStyle = INK; q.lineWidth = 4; q.beginPath(); q.moveTo(fx - 9, -50); q.lineTo(fx + 9, -50); q.lineTo(fx + 12, 30); q.lineTo(fx, 44); q.lineTo(fx - 12, 30); q.closePath(); q.fill(); q.stroke(); }
-    if (o.bow) { q.fillStyle = o.bow; q.strokeStyle = INK; q.lineWidth = 4; for (const sx of [-1, 1]) { q.beginPath(); q.moveTo(fx, -44); q.lineTo(fx + sx * 30, -60); q.lineTo(fx + sx * 30, -28); q.closePath(); q.fill(); q.stroke(); } q.fillStyle = '#e8e0c8'; for (const [dx, dy] of [[-18, -48], [18, -40], [-14, -36], [20, -52]]) { q.beginPath(); q.arc(fx + dx, dy, 3.4, 0, 7); q.fill(); } }
-    if (o.buttons) { q.fillStyle = shade(col, -.5); for (let y = o.tie || o.bow ? 70 : -20; y < hem - 30; y += 46) { q.beginPath(); q.arc(fx, y, 6.5, 0, 7); q.fill(); } }
-    if (o.long) { q.strokeStyle = shade(col, -.3); q.lineWidth = 5; for (const x of [-40, 30]) { q.beginPath(); q.moveTo(x, 130); q.quadraticCurveTo(x + 6, 200, x - 4, hem); q.stroke(); } }
-    if (o.trim) { q.fillStyle = o.trim; q.fillRect(-130, hem - 22, 260, 22); }
-  } });
-}; }
-const stick = (L, hand) => g => { g.save(); g.lineCap = 'round'; const path = () => { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(5, L * .5, 0, L); };   // a faint light edge keeps the arm readable on dark clothes
-  path(); g.strokeStyle = 'rgba(255,244,226,.55)'; g.lineWidth = 17; g.stroke(); if (hand) { g.fillStyle = 'rgba(255,244,226,.55)'; g.beginPath(); g.arc(0, L, 13, 0, 7); g.fill(); }
-  path(); g.strokeStyle = INK; g.lineWidth = 11; g.stroke(); if (hand) { g.fillStyle = INK; g.beginPath(); g.arc(0, L, 10, 0, 7); g.fill(); } g.restore(); };
-const stub = (L, col, foot) => g => { flat(g, poly([[-17, -6], [17, -6], [16, L + 2], [-16, L + 2]]), col, { lw: 5.5, b: [-18, -8, 18, L + 4] }); if (foot) flat(g, poly([[-18, L - 4], [-20, L + 12, -12, L + 14], [30, L + 14], [34, L + 2, 22, L - 4]]), foot, { lw: 5, b: [-22, L - 6, 36, L + 16] }); };
-function toon(o = {}, seed = 1) {
-  const leg = o.leg || o.col || '#4a4a52', sh = o.shoe || '#2a2224', D = c => shade(c, -.22);
-  const sizeIt = (it, k = .72) => it && ({ ...it, b: it.b.map(v => v * k), d: g => { g.save(); g.scale(k, k); it.d(g); g.restore(); } });
-  const P = {
-    armB: { par: 'torso', at: [-96, -26], b: [-20, -20, 24, 112], z: -3, d: stick(92) },
-    foreB: { par: 'armB', at: [0, 90], b: [-22, -20, 22, 118], z: -3.2, d: stick(100, 1) },
-    legB: { par: 'torso', at: [-34, 200], b: [-22, -10, 22, 64], z: -2, d: stub(56, D(leg)) },
-    shinB: { par: 'legB', at: [0, 56], b: [-24, -10, 40, 64], z: -2.2, d: stub(40, D(leg), D(sh)) },
-    legF: { par: 'torso', at: [32, 200], b: [-22, -10, 22, 64], z: -1, d: stub(56, leg) },
-    shinF: { par: 'legF', at: [0, 56], b: [-24, -10, 40, 64], z: -1.2, d: stub(40, leg, sh) },
-    head: { par: 'torso', at: [6, -40], b: [-220, -340, 220, 40], z: 1, d: toonHead(o, seed + 20) },
-    ...(o.mouth ? { mouth: { par: 'head', at: [TC[0] + 60, TC[1] + 56], b: [-18, -16, 18, 18], z: 1.4, d: g => { g.fillStyle = INK; g.beginPath(); g.ellipse(0, 0, 14, 14, 0, 0, 7); g.fill(); g.fillStyle = '#9a3434'; g.beginPath(); g.ellipse(1, 4, 8.5, 8, 0, 0, 7); g.fill(); } } } : {}),
-    torso: { par: null, at: [0, 0], b: [-132, -64, 132, (o.long ? 284 : 256) + 14], z: 0, d: toonTorso(o) },
-    armF: { par: 'torso', at: [92, -26], b: [-20, -20, 24, 112], z: 2, d: stick(92) },
-    foreF: { par: 'armF', at: [0, 90], b: [-22, -20, 22, 118], z: 2.2, d: stick(100, 1) } };
-  const full = human({ ...o, mouth: 0, _raw: 1 }, seed);    // borrow the prop library
-  if (o.itemF) P.itemF = { ...full.itemF, ...sizeIt(full.itemF) };
-  if (o.itemB) P.itemB = { ...full.itemB, ...sizeIt(full.itemB) };
-  return P;
-}
 // ---- pig (pivot: body centre, facing right)
 function pig(o = {}, seed = 1) {
+  if (isRound(o)) return PUP.toonPig(o, seed);
   const c = o.col || '#d99a84', D = c2 => shade(c2, -.28), bris = (g, r, b) => { g.strokeStyle = shade(c, -.45); g.lineWidth = 2.6; g.globalAlpha = .5; for (let i = 0; i < 150; i++) { const x = lerp(b[0], b[2], r()), y = lerp(b[1], b[3], r()); g.beginPath(); g.moveTo(x, y); g.lineTo(x - 11, y + 5); g.stroke(); } g.globalAlpha = 1; };
   const lg = (col, s) => g => { wash(g, poly([[-30, -20], [0, -38, 32, -20], [28, 40, 15, 84], [-15, 84], [-24, 40, -30, -20]]), col, s, { b: [-34, -40, 36, 90], n: 24, sh: 12 }); wash(g, poly([[-17, 80], [-22, 112], [2, 116], [6, 100], [10, 116], [26, 112], [17, 80]]), '#4a332c', s + 1, { b: [-22, 80, 26, 116], n: 8, sh: 5, lw: 7 }); };
   return {
@@ -245,6 +167,7 @@ function pig(o = {}, seed = 1) {
 }
 // ---- horse (pivot: barrel centre)
 function horse(o = {}, seed = 1) {
+  if (isRound(o)) return PUP.toonHorse(o, seed);
   const c = o.col || '#7a4a2c', D = c2 => shade(c2, -.32), hoof = '#2b1f1c', mane = o.mane || '#2c1c18';
   const up = (col, s, hind) => g => wash(g, poly(hind ? [[-54, -40], [0, -70, 56, -34], [44, 60, 24, 150], [-22, 150], [-40, 60, -54, -40]] : [[-40, -40], [0, -60, 42, -36], [34, 60, 22, 156], [-20, 156], [-30, 60, -40, -40]]), col, s, { b: [-56, -70, 58, 160], n: 40, sh: 16 });
   const lo = (col, s) => g => { wash(g, poly([[-20, -14], [0, -24, 22, -14], [16, 70, 15, 142], [-15, 142], [-16, 70, -20, -14]]), col, s, { b: [-22, -24, 24, 146], n: 24, sh: 10 }); wash(g, poly([[-17, 138], [-28, 178], [32, 178], [17, 138]]), hoof, s + 1, { b: [-28, 138, 32, 178], n: 8, sh: 5 }); };
@@ -264,6 +187,7 @@ function horse(o = {}, seed = 1) {
 }
 // ---- rider: a human skeleton seated on the horse skeleton, one puppet
 function rider(ho = {}, hu = {}, seed = 1) {
+  if (isRound(hu)) return PUP.toonRider(ho, hu, seed);
   const P = horse({ bridle: 1, ...ho }, seed), Q = human(hu, seed + 300), z = { torso: .5, head: .62, armB: -.35, foreB: -.36, legB: -1, shinB: -1.1, legF: 1.32, shinF: 1.3, armF: 1.86, foreF: 1.9, itemF: 1.88, itemB: hu.itemB && /shield|scutum/.test(hu.itemB) ? -.4 : -.38 };
   for (const n in Q) { const m = n === 'head' ? 'rhead' : n; P[m] = { ...Q[n], par: n === 'torso' ? 'body' : Q[n].par === 'head' ? 'rhead' : Q[n].par, z: z[n] ?? .7 }; if (n === 'torso') P[m].at = [-6, -168]; }
   return P;
@@ -276,12 +200,12 @@ function rig(P, scale = 1) {
     const M = new T.Mesh(geo, m); M.layers.set(1); M.castShadow = true; M.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: .5, side: T.DoubleSide }); mats.push(m); const j = new T.Group(); j.add(M); M.position.z = p.z * .012; J[n] = j; }
   for (const n in P) { const p = P[n]; (p.par ? J[p.par] : root).add(J[n]); J[n].position.set(p.at[0] / S, -p.at[1] / S, 0); }
   root.scale.setScalar(scale); root.J = J; root.base = P.body ? 'body' : 'torso';
-  root.pose = a => { for (const n in J) if (a[n] !== undefined && typeof a[n] === 'number') J[n].rotation.z = -a[n]; const b = J[root.base]; b.position.y = (a.y || 0); b.position.x = a.x || 0; return root; };
+  root.round = P.round; root.pose = a => { a = adapt(P, a); for (const n in J) if (a[n] !== undefined && typeof a[n] === 'number') J[n].rotation.z = -a[n]; const b = J[root.base]; b.position.y = (a.y || 0); b.position.x = a.x || 0; return root; };
   root.tint = c => { mats.forEach(m => m.color.set(c)); return root; };
   root.at = (x, y, z, flip = 1, ry = 0) => { root.position.set(x, y, z); root.scale.set(flip * Math.abs(root.scale.y), Math.abs(root.scale.y), Math.abs(root.scale.y)); root.rotation.y = ry; return root; };
   return root;
 }
-function draw2D(g, P, a, x, y, s, pre) { // g: ctx, draws the posed puppet with its base joint at x,y; s px per puppet px
+function draw2D(g, P, a, x, y, s, pre) { a = adapt(P, a); // g: ctx, draws the posed puppet with its base joint at x,y; s px per puppet px
   const list = Object.keys(P).sort((p, q) => P[p].z - P[q].z);
   const M = {}; const mat = n => { if (M[n]) return M[n]; const p = P[n], b = !p.par; const A = b ? (pre || new DOMMatrix()).translate(x, y - (a.y || 0) * S * s).scale(s) : mat(p.par).translate(p.at[0], p.at[1]); return M[n] = A.rotate((a[n] || 0) * 180 / PI); };
   for (const n of list) { g.save(); g.setTransform(mat(n)); P[n].d(g); g.restore(); }
@@ -311,18 +235,18 @@ Object.assign(pose, {
   shoot: (p, o = {}) => { const k = Math.max(0, Math.sin(p)); return { y: HIP - .02, torso: -.05, head: .02, armB: -1.62, foreB: -.02, itemB: 1.64, armF: lerp(-1.55, -1.05, k), foreF: lerp(-.25, -2.0, k), legF: -.35, shinF: .2, legB: .38, shinB: .08, ...o }; },
   // plead: both hands held out and up. cheer: arms in the air. bow head: grief or respect
   plead: (t = 0, o = {}) => pose.stand(t, { torso: .1, head: -.12, armF: -1.7 + .1 * Math.sin(t * 2), foreF: -.3, armB: -1.6 + .1 * Math.sin(t * 2 + 1), foreB: -.3, ...o }),
-  cheer: (t = 0, o = {}) => pose.stand(t, { armF: -2.7 + .3 * Math.sin(t), foreF: -.3, armB: -2.6 + .3 * Math.sin(t + 1), foreB: -.3, ...o }),
+  cheer: (t = 0, o = {}) => pose.stand(t, { up: 1, armF: -2.7 + .3 * Math.sin(t), foreF: -.3, armB: -2.6 + .3 * Math.sin(t + 1), foreB: -.3, ...o }),
   mourn: (t = 0, o = {}) => pose.stand(t, { torso: .1, head: .3, armF: -.4, foreF: -1.1, armB: -.4, foreB: -1.1, ...o }),
   // lying: on the ground, on the back (back = 1) or face down. Crowds of the fallen use it, and FX.actor lays a single person down. No wounds are shown
   lying: (p, back) => { const w = Math.sin(p), v = Math.sin(p * 2 + 1); return back ? pose.stand(0, { lie: 1, torso: 0, head: -.12 + .14 * v, armF: -.45 - .3 * w, foreF: -1.2 + .5 * v, armB: -2.5 + .5 * w, foreB: -.3, legF: -.28 - .22 * w, shinF: .55 + .35 * w, legB: .06, shinB: .02 }) : pose.stand(0, { lie: -1, torso: 0, head: .1 * v, armF: -2.75 + .2 * w, foreF: -.25 + .3 * v, armB: -.08, foreB: -.05, legF: .02, shinF: .04, legB: .1 + .08 * w, shinB: .12 }); },
-  kneel: (t = 0, o = {}) => ({ y: .45, torso: .15 + .03 * Math.sin(t * 2), head: .1, legF: -1.45, shinF: 1.5, legB: .1, shinB: 1.45, armF: -1.2, foreF: -.5, armB: -1.1, foreB: -.6, ...o }) });
+  kneel: (t = 0, o = {}) => ({ kn: 1, y: .45, torso: .15 + .03 * Math.sin(t * 2), head: .1, legF: -1.45, shinF: 1.5, legB: .1, shinB: 1.45, armF: -1.2, foreF: -.5, armB: -1.1, foreB: -.6, ...o }) });
 // ---- crowds: baked walk/stand atlas on instanced cards, one draw call
 const ATLAS = {};   // same atlas shared by every crowd with the same key
 // the box a puppet fills over a whole pose cycle, in puppet px, feet at y = 0 (so an atlas cell can be cut to fit any costume or prop)
-function bounds(defs, ps, F = 8) { let b = [1e9, 1e9, -1e9, -1e9]; for (const P of defs) for (let i = 0; i < F; i++) { const a = ps(i / F * 2 * PI, i % 2), M = {}, mat = n => M[n] || (M[n] = (P[n].par ? mat(P[n].par).translate(P[n].at[0], P[n].at[1]) : new DOMMatrix().translate(0, -(a.y || 0) * S)).rotate((a[n] || 0) * 180 / PI)); for (const n in P) { const q = P[n].b, m = mat(n); for (const [x, y] of [[q[0], q[1]], [q[2], q[1]], [q[0], q[3]], [q[2], q[3]]]) { const p = m.transformPoint({ x, y }); b = [Math.min(b[0], p.x), Math.min(b[1], p.y), Math.max(b[2], p.x), Math.max(b[3], p.y)]; } } } return b; }
+function bounds(defs, ps, F = 8) { let b = [1e9, 1e9, -1e9, -1e9]; for (const P of defs) for (let i = 0; i < F; i++) { const a = adapt(P, ps(i / F * 2 * PI, i % 2)), M = {}, mat = n => M[n] || (M[n] = (P[n].par ? mat(P[n].par).translate(P[n].at[0], P[n].at[1]) : new DOMMatrix().translate(0, -(a.y || 0) * S)).rotate((a[n] || 0) * 180 / PI)); for (const n in P) { const q = P[n].b, m = mat(n); for (const [x, y] of [[q[0], q[1]], [q[2], q[1]], [q[0], q[3]], [q[2], q[3]]]) { const p = m.transformPoint({ x, y }); b = [Math.min(b[0], p.x), Math.min(b[1], p.y), Math.max(b[2], p.x), Math.max(b[3], p.y)]; } } } return b; }
 function crowd(defs, n, o = {}) {
   if (!o.cw) { const b = bounds(defs, o.pose || pose.walk, o.frames || 8), res = Math.min(.3, 1010 / (b[2] - b[0])); o = { ...o, dx: (b[0] + b[2]) / 2, cw: Math.ceil((b[2] - b[0]) * res) + 6, ch: Math.ceil(-b[1] * res) + 12, tall: (Math.ceil(-b[1] * res) + 12) / res, fit: 1 }; }
-  const F = o.frames || 8, cw = o.cw || 150, ch = o.ch || 260, s = ch / (o.tall || 1120), c = o.key && ATLAS[o.key] ? null : cv(cw * F, ch * defs.length, g => { defs.forEach((P, j) => { for (let i = 0; i < F; i++) { g.save(); g.beginPath(); g.rect(i * cw, j * ch, cw, ch); g.clip(); const back = i % 2, lay = o.lie && new DOMMatrix().translate(i * cw + cw * (back ? .54 : .46), j * ch + ch - (back ? 74 : 60) * s - 6).rotate(back ? -90 : 90); const ps = (o.pose || pose.walk)(i / F * 2 * PI, back); if (lay) draw2D(g, P, { ...ps, y: 0 }, 0, 0, s, lay); else draw2D(g, P, ps, (i + .5) * cw - (o.dx || 0) * s, j * ch + ch - 6, s); g.restore(); } }); });
+  const F = o.frames || 8, cw = o.cw || 150, ch = o.ch || 260, s = ch / (o.tall || 1120), c = o.key && ATLAS[o.key] ? null : cv(cw * F, ch * defs.length, g => { defs.forEach((P, j) => { for (let i = 0; i < F; i++) { g.save(); g.beginPath(); g.rect(i * cw, j * ch, cw, ch); g.clip(); const back = i % 2, lay = o.lie && new DOMMatrix().translate(i * cw + cw * (back ? .54 : .46), j * ch + ch - (P.round ? 146 : back ? 74 : 60) * s - 6).rotate(back ? -90 : 90); const ps = (o.pose || pose.walk)(i / F * 2 * PI, back); if (lay) draw2D(g, P, { ...ps, y: 0 }, 0, 0, s, lay); else draw2D(g, P, ps, (i + .5) * cw - (o.dx || 0) * s, j * ch + ch - 6, s); g.restore(); } }); });
   const map = c ? tex(c, false) : ATLAS[o.key]; if (o.key) ATLAS[o.key] = map; const geo = new T.PlaneGeometry(cw / s / S, ch / s / S); geo.translate(o.fit ? o.dx / S : 0, ch / s / S / 2, 0); const A = new Float32Array(n * 2), m = new T.MeshBasicMaterial({ map, alphaTest: .45, alphaToCoverage: true, side: T.DoubleSide }), uf = { value: 0 };
   const patch = q => { q.customProgramCacheKey = () => 'crowd' + F + 'x' + defs.length; q.onBeforeCompile = sh => { sh.uniforms.uf = uf; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aA;uniform float uf;').replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv=vec2((uv.x+mod(floor(uf+aA.x),${F}.))/${F}.,(uv.y+${defs.length - 1}.-aA.y)/${defs.length}.);`); }; return q; };
   patch(m); const M = new T.InstancedMesh(geo, m, n); M.customDepthMaterial = patch(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: .45, side: T.DoubleSide })); M.castShadow = o.shadow !== false; M.layers.set(1); M.frustumCulled = false; const ob = new T.Object3D();
@@ -330,5 +254,5 @@ function crowd(defs, n, o = {}) {
   M.place = (fn, frame = 0) => { uf.value = frame; for (let i = 0; i < n; i++) { const p = fn(i); if (!p) { ob.position.set(0, -900, 0); ob.scale.setScalar(0); } else { ob.position.set(p[0], p[1], p[2]); ob.scale.set((p[3] ?? 1) * (p[4] || 1), p[4] || 1, 1); ob.rotation.y = p[5] || 0; } ob.updateMatrix(); M.setMatrixAt(i, ob.matrix); } M.instanceMatrix.needsUpdate = true; return M; };
   return M;
 }
-window.PUP = { toon, human, pig, horse, rider, rig, draw2D, pose, crowd, bounds, wash, poly, line, INK, HIP, S };
+window.PUP = { human, pig, horse, rider, rig, draw2D, pose, crowd, bounds, wash, poly, line, INK, HIP, S };
 })();

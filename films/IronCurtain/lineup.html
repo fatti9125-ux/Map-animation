@@ -1,13 +1,17 @@
 <!doctype html><html><body style="margin:0;background:#c9b48a">
-<canvas id="c" width="2400" height="1100"></canvas>
-<script src="engine/three_bundle.js"></script><script src="engine/engine.js"></script><script src="engine/puppets.js"></script><script src="cast.js"></script><script src="engine/cast_core.js"></script>
+<canvas id="c" width="2600" height="1500"></canvas>
+<script src="engine/three_bundle.js"></script><script src="engine/engine.js"></script><script src="engine/puppets.js"></script>
+<script src="engine/roundcast.js"></script><script src="cast.js"></script><script src="engine/cast_core.js"></script>
 <script>
-// cast line-up for checking the character style: node tools/lineup.js (or open this page)
-const g = document.getElementById('c').getContext('2d'), keys = (new URLSearchParams(location.search).get('k') || '').split(',').filter(Boolean);
-g.fillStyle = '#d8c7a0'; g.fillRect(0, 0, 2400, 1100); g.fillStyle = '#b8a47a'; g.fillRect(0, 980, 2400, 120);
-if (!keys.length) keys.push(...Object.keys(CAST.people).filter(k => !CAST.people[k].horse).slice(-18));
-keys.forEach((k, i) => { const P = CAST.actor(k), row = i < 9 ? 0 : 1, x = 130 + (i % 9) * 260, y = row ? 1060 : 520;
-  const ps = PUP.pose.stand(0, i % 3 === 1 ? { armF: -1.2, foreF: -.6 } : {}); PUP.draw2D(g, P, ps, x, y, .7);
-  g.fillStyle = '#222'; g.font = '22px sans-serif'; g.textAlign = 'center'; g.fillText(k, x, y + 30 - (row ? 0 : -0)); });
+// Cast check sheet. lineup.html = everybody in cast.js; ?k=a,b,c = these people; ?m=animals; ?m=poses&k=name
+const C = document.getElementById('c'), q = new URLSearchParams(location.search), pose = PUP.pose, all = Object.keys(CAST.people), keys = (q.get('k') || '').split(',').filter(Boolean), m = q.get('m');
+const put = (g, P, ps, x, ground, s, name) => { PUP.draw2D(g, P, ps, x, ground, s); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2a2020'; g.font = '24px sans-serif'; g.textAlign = 'center'; g.fillText(name, x, ground + 34); };
+const bg = h => { C.height = h; const g = C.getContext('2d'); g.fillStyle = '#d9caa2'; g.fillRect(0, 0, C.width, h); return g; };
+if (m === 'animals') { const g = bg(1900), H = [{ col: '#a8622f', blaze: 1 }, { col: '#4a3228', mane: '#1a1214', socks: 1 }, { col: '#d9d0c4', mane: '#8a8078' }];
+  put(g, PUP.horse(H[0], 1), pose.horseStand(0), 300, 960, .62, 'horse stand'); put(g, PUP.horse(H[1], 2), pose.trot(1.1), 900, 960, .62, 'trot'); put(g, CAST.rider(keys[0] || all[0]), pose.mount(0), 1540, 960, .62, 'rider'); put(g, PUP.rider(H[2], CAST.people[keys[1] || all[1]], 5), pose.gallop(1), 2200, 960, .62, 'gallop');
+  put(g, PUP.elephant({}, 1), pose.elephantStand(0), 440, 1840, .6, 'elephant'); put(g, PUP.elephant({ cloth: '#2f6f6a', tower: 1, crew: { col: '#c9b27a' } }, 2), pose.elephantWalk(1.1), 1290, 1840, .5, 'elephant walk, cloth and tower'); put(g, PUP.pig({}, 3), pose.pigWalk(.8), 2150, 1840, .6, 'pig'); }
+else if (m === 'poses') { const g = bg(1100), P = CAST.actor(keys[0] || all[0]), L = [['stand', pose.stand(0)], ['hold', pose.hold(0)], ['walk', pose.walk(1)], ['run', pose.run(2.2)], ['cheer', pose.cheer(0)], ['plead', pose.plead(0)], ['mourn', pose.mourn(0)], ['stab', pose.stab(1.5)], ['chop up', pose.chop(-1.5)], ['chop down', pose.chop(1.5)], ['lob', pose.lob(0)], ['dig', pose.dig(1.5)], ['carry', pose.carry(1)], ['push', pose.push(1)], ['kneel', pose.kneel(0)], ['shoot', pose.shoot(1.5)]];
+  L.forEach(([n, a], i) => put(g, P, a, 180 + (i % 8) * 320, i < 8 ? 500 : 1040, .66, n)); }
+else { const L = keys.length ? keys : all, n = 9, rows = Math.ceil(L.length / n), g = bg(rows * 570 + 20); L.forEach((k, i) => { const P = CAST.actor(k); if (i % 3 !== 1) delete P.mouth; put(g, P, pose.stand(0, i % 3 === 1 ? { armF: -1.2, foreF: -.6 } : {}), 150 + (i % n) * 285, Math.floor(i / n) * 570 + 520, .66, k); }); }
 window.DONE = 1;
 </script></body></html>

@@ -73,30 +73,35 @@ jokes.** Every person, emblem, set and title is an original drawing. No channel 
 
 The user approved the cartoon-atlas maps and the ink-puppet 3D sets ("map style is good, and the bgs of characters scenes
 are good too, only problem is characters") and asked for the *Second Punic War Part 3* character style. It is built in
-the ink-puppet engine as `PUP.toon()` (`engine/puppets.js`), switched on for a whole film by
+the ink-puppet engine as `PUP.toon()` (`engine/roundcast.js`), switched on for a whole film by
 `window.PUPPET_STYLE = 'round'` at the top of `cast.js` (the skill's film template has it on). Same joint names as the
 ink puppets, so every pose, crowd action, prop, mouth and shot keeps working; the cast tables in `cast.js` are unchanged.
 
-Construction (measured on clips 0015–0016, 0028, 0041, 0279, 0319 of the study pack):
-- **Head:** one big circle, about **half the standing height** (r 150 puppet px on a 630 px figure, hip at 310).
-  Skin `#ecd2b4`-ish, flat fill, soft dark edge at the back/bottom, thin ink rim. No neck: the head overlaps the body top.
-- **Face:** two **tiny black bead eyes** (vertical ovals ~1/20 of the head) set **off-centre toward the facing side**,
-  short separate **dash brows** (`brow: 'angry' | 'worried' | 'up'`), **no nose**, no mouth at rest; a small dark oval
-  mouth only while speaking (the engine opens it). Identity comes from hair, hat, beard/moustache, costume colour.
-- **Hair:** caps and patches painted *on* the dome: `crop`, `modern` (falls behind), `receding` (side/back patch only),
-  `bald`, `linen`; headscarf `kerchief`. Headgear over the dome: `stahl` (steel helmet), `peak` (peaked cap with badge),
-  `fedora`. Add new ones in `toonHead()` as dome-shaped paths, never a realistic profile.
-- **Body:** a **flat-hemmed cylinder** about 0.85× the head width and about one head tall, in the costume colour with a
-  gentle side shade; costume marks are flat shapes: `buttons`, `belt`, `tie`, `bow`, `lapel`, `long` (dress folds),
-  `trim`. **Stub legs** (short, costume colour) with small dark shoes below the hem.
-- **Arms:** **thin dark curved stick arms** from the body's shoulders with a round end (with a faint light edge so they
-  read on dark suits). Props sit in the round hand at 72 % of the ink-puppet size.
+Anatomy (v2, after the user's correction "proper 2 stick figure arms, look again at the characters anatomy, animals anatomy"; measured on
+clips 0008, 0015–0016, 0089, 0279, 0287, 0319):
+- **Two arms, always both visible, in front of the clothes.** Each is one thin black curved stroke (11 px on a 300 px head) from the true shoulder,
+  about 0.6 head long, bending in a curve at the elbow. **No hand blob, no dot, no glove**; the line's end is the hand and grips the edge of the prop.
+  Near arm at the back shoulder, action arm at the front shoulder. Dark suits get a hairline light edge so the arms still read. Never hide an arm behind the body.
+- **Ordinary people:** a true circle for the head, about half the figure. Bead eyes wide apart on the facing side (0.3 and 0.76 of the radius), small
+  hand-cut wedge brows sitting close to them, no nose, no ear, no resting mouth. Hair has a rough grainy edge and is painted on the dome.
+- **Leads (`lead`)** never use the round base head: own contour (dome, cheek, jaw, chin), ear, drawn nose line, narrow white eyes under heavy lids, short mouth,
+  a few age lines (`old`). Give each lead different numbers.
+- **Body: narrower than the head** (about 0.65–0.75 of its width), slightly flared, folds, **wavy hem over ONE flat base block** (skin colour for
+  bare legs; trouser colour with a centre seam and a thin shoe strip for modern dress). **No separate legs, no feet, no walk cycle: people waddle.**
+- **Costume is specific:** collar, placket, pockets, lapels, mail rings, breastplate, skirt strips, cloak and brooch. Thin outline (5.5 px), thinner lighter inside lines.
+- **Horse (`PUP.horse`):** deep chest, dipped back, arched neck, **long tapered muzzle**, two **big white eyes high on the head with small pupils looking
+  different ways** (the far one passes the outline), ragged locks for a mane, slim jointed legs with knee / hock / fetlock and grey hooves. About 1.5× a person's height.
+  A rider's flat base sits on the saddle.
+- **Elephant (`PUP.elephant`):** domed skull, two big uneven ears, **small hooded worried eyes**, the **trunk hangs down** in three moving pieces nearly to the
+  ground, two thin layered tusks, heavy legs with a knee crease and white nails, tufted tail; optional cloth and tower with a crew man.
+- **Limbs grow out of the body:** flat coat colour, no side shade on limbs, outline only down the sides, so no seam shows at shoulder or neck.
 - **Acting:** the reference economy — hold still, change one thing (head tilt, one arm up, brows) on the word; only the
   speaker gestures. No bouncing heads.
 - **Original designs only:** copy the construction, never the source's specific characters (e.g. its eye-patch
   commander, its narrator mascot), emblems, fonts or jokes. Real people get their own cue (Churchill: receding white
   side hair, dark suit, blue spotted bow tie).
-- Check the cast with `films/<film>/lineup.html` (a flat line-up of every person) before `check.js`.
+- **Model sheets first:** open `lineup.html` (everyone), `?m=poses&k=name` (16 poses) and `?m=animals&k=rider` and fix anatomy there before `check.js`.
+- Keep name tags off people: with these taller heads put `tag()` in the empty top corner (y ≈ 110–130), not across a body.
 
 ### Sets: the INK PUPPET look (user's choice, Dec 2026 — replaces the flat 2D sets; its people are replaced by the round-head cast above)
 
