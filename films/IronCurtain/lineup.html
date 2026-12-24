@@ -1,7 +1,7 @@
 <!doctype html><html><body style="margin:0;background:#c9b48a">
 <canvas id="c" width="2600" height="1500"></canvas>
 <script src="engine/three_bundle.js"></script><script src="engine/engine.js"></script><script src="engine/puppets.js"></script>
-<script src="engine/roundcast.js"></script><script src="cast.js"></script><script src="engine/cast_core.js"></script>
+<script src="engine/roundcast.js"></script><script src="engine/faces.js"></script><script src="cast.js"></script><script src="engine/cast_core.js"></script>
 <script>
 // Cast check sheet. lineup.html = everybody in cast.js; ?k=a,b,c = these people; ?m=animals; ?m=poses&k=name
 const C = document.getElementById('c'), q = new URLSearchParams(location.search), pose = PUP.pose, all = Object.keys(CAST.people), keys = (q.get('k') || '').split(',').filter(Boolean), m = q.get('m');
@@ -12,6 +12,7 @@ if (m === 'animals') { const g = bg(1900), H = [{ col: '#a8622f', blaze: 1 }, { 
   put(g, PUP.elephant({}, 1), pose.elephantStand(0), 440, 1840, .6, 'elephant'); put(g, PUP.elephant({ cloth: '#2f6f6a', tower: 1, crew: { col: '#c9b27a' } }, 2), pose.elephantWalk(1.1), 1290, 1840, .5, 'elephant walk, cloth and tower'); put(g, PUP.pig({}, 3), pose.pigWalk(.8), 2150, 1840, .6, 'pig'); }
 else if (m === 'poses') { const g = bg(1100), P = CAST.actor(keys[0] || all[0]), L = [['stand', pose.stand(0)], ['hold', pose.hold(0)], ['walk', pose.walk(1)], ['run', pose.run(2.2)], ['cheer', pose.cheer(0)], ['plead', pose.plead(0)], ['mourn', pose.mourn(0)], ['stab', pose.stab(1.5)], ['chop up', pose.chop(-1.5)], ['chop down', pose.chop(1.5)], ['lob', pose.lob(0)], ['dig', pose.dig(1.5)], ['carry', pose.carry(1)], ['push', pose.push(1)], ['kneel', pose.kneel(0)], ['shoot', pose.shoot(1.5)]];
   L.forEach(([n, a], i) => put(g, P, a, 180 + (i % 8) * 320, i < 8 ? 500 : 1040, .66, n)); }
-else { const L = keys.length ? keys : all, n = 9, rows = Math.ceil(L.length / n), g = bg(rows * 570 + 20); L.forEach((k, i) => { const P = CAST.actor(k); if (i % 3 !== 1) delete P.mouth; put(g, P, pose.stand(0, i % 3 === 1 ? { armF: -1.2, foreF: -.6 } : {}), 150 + (i % n) * 285, Math.floor(i / n) * 570 + 520, .66, k); }); }
+else if (m === 'faces') { const F = (q.get('f') || '').split(',').filter(Boolean), X = F.length ? F : Object.keys(PUP.EX).filter(k => k !== 'plain'), n = 7, R = Math.ceil(X.length / n), g = bg(keys.length * R * 350 + 30); let y = 0; keys.forEach(k => { const P = CAST.actor(k); X.forEach((e, i) => { const x = 190 + (i % n) * 370, gy = y + Math.floor(i / n) * 350 + 420, r = (PUP.EX[e].rot || 0); g.save(); g.beginPath(); g.rect(x - 180, gy - 410, 360, 340); g.clip(); PUP.draw2D(g, P, pose.stand(0, { face: e, head: r }), x, gy + 128, .78); g.restore(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2a2020'; g.font = '24px sans-serif'; g.textAlign = 'center'; g.fillText(e, x, gy - 68); }); y += R * 350; }); }
+else { const L = keys.length ? keys : all, n = 9, rows = Math.ceil(L.length / n), g = bg(rows * 570 + 20); L.forEach((k, i) => { const P = CAST.actor(k); put(g, P, pose.stand(0, i % 3 === 1 ? { armF: -1.2, foreF: -.6 } : {}), 150 + (i % n) * 285, Math.floor(i / n) * 570 + 520, .66, k); }); }
 window.DONE = 1;
 </script></body></html>

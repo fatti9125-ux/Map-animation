@@ -1,7 +1,7 @@
 // SET 'berlin': a Berlin street, August 1961. The street runs along x; the road is z -5.5 to 5.5 (cobbles), pavements beyond.
 // A coil of barbed wire on wooden trestles lies ACROSS the street at x = 0 (z -10.5 to 9), about 1.1 m high: East Berlin is x < 0, the West is x > 0.
 // Apartment houses (5 floors, 16-19 m) line the far side, front at z = -11. Measures: kerb 15 cm, coil ~1 m (photos of 13-15 Aug 1961).
-// Switches: S.ban[0] (GDR flag, east side; .position), S.wire2 (a second coil, off), S.flash (a white point light for the camera flash; .intensity). Air: S.dust
+// Switches: S.ban[0] (GDR flag, east side; .position), S.wireG (the wire and trestles; .visible, .position.y), S.wire2 (a second coil, off), S.flash (a white point light for the camera flash; .intensity). Air: S.dust
 (() => {
 const { T, hash, box, solid, puffs } = E, { M, strip, yOn, pole, treeAt, ridge, world, banner, f } = KIT;
 SETS.berlin = function berlinSet() {
@@ -26,9 +26,9 @@ SETS.berlin = function berlinSet() {
   const coil = [], R = .48, y0 = .62, z0 = -10.5, z1 = 9, turns = 58, seg = 9;
   let prev = null;
   for (let k = 0; k <= turns * seg; k++) { const a = k / seg * 2 * Math.PI, z = z0 + (z1 - z0) * k / (turns * seg), p = [R * Math.cos(a), y0 + R * Math.sin(a), z]; if (prev) coil.push(pole(prev, p, .03)); prev = p; }
-  S.add(solid(coil, 1, f('#5a5a60')));
+  S.wireG = new T.Group(); S.add(S.wireG); S.wireG.add(solid(coil, 1, f('#5a5a60')));
   const tr = []; for (let z = z0; z <= z1; z += 2.6) { tr.push(pole([-.8, .1, z], [.8, 1.25, z], .08), pole([.8, .1, z], [-.8, 1.25, z], .08)); }
-  tr.push(pole([0, 1.18, z0], [0, 1.18, z1], .07)); S.add(solid(tr, 1.5, M.wood));
+  tr.push(pole([0, 1.18, z0], [0, 1.18, z1], .07)); S.wireG.add(solid(tr, 1.5, M.wood));
   S.wire2 = solid(coil.map(g => g.clone().translate(0, .85, 0)), 1, f('#5a5a60')); S.wire2.visible = false; S.add(S.wire2);
   // lamps, two lime trees on the far pavement, far roofs
   const lamp = []; for (const lx of [-14, 15, -42, 44]) lamp.push(pole([lx, .15, -7.2], [lx, 6.2, -7.2], .14), pole([lx, 6.2, -7.2], [lx + .9, 6.3, -6.6], .1), box(lx + .6, 5.9, -6.9, lx + 1.3, 6.2, -6.3));
@@ -38,6 +38,6 @@ SETS.berlin = function berlinSet() {
   S.ban = [banner('#c0282d', 'gdr', 5.2)]; S.ban[0].position.set(-9, .15, -8.2); S.add(S.ban[0]);
   S.flash = new T.PointLight('#ffffff', 0, 30, 1.2); S.flash.position.set(9, 3, 4); S.add(S.flash);
   S.dust = puffs(60, 0); S.add(S.dust);
-  S.reset = () => { S.wire2.visible = false; S.flash.intensity = 0; S.ban[0].visible = true; S.ban[0].position.set(-9, .15, -8.2); };
+  S.reset = () => { S.wireG.visible = true; S.wireG.position.y = 0; S.wire2.visible = false; S.flash.intensity = 0; S.ban[0].visible = true; S.ban[0].position.set(-9, .15, -8.2); };
   return S; };
 })();

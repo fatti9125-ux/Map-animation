@@ -54,6 +54,9 @@ A switch has to be set in every shot that wants it, because `stage` undoes it: `
 - On sloping ground add the ground: `S.Y(x, z) + 1.7`.
 - A blow or a crash: add `shake(.12 * (1 - ss(0, .5, since('strikes'))))` to the eye.
 
+**Crash-in on a word:** `const b = crash(at('he jumps'), wide, close, [38, 30]); … draw(); rush(b);` holds the wide frame, rushes in over 6 blurred frames, then creeps. `rush` goes
+after `draw()` and before any `tag()`. Put the new expression about .1 s after the word, inside the blur.
+
 ## People
 
 **One person:** `actor(who, pose, x, z, options)`. `who` is a name from `cast.js`; `'h:name'` puts them on a horse. Options: `f` facing, `y` height (default: the ground), `s` size (1.05; a child .75), `tag: 'b'` for a second copy of the same person, `aim` (below), `fall: 0..1` tips the person over onto the back (minus: onto the face), `keep: 1` to stop the automatic turning, `fine: 1` to tell the check that a slide is meant (someone standing on a moving cart).
@@ -86,6 +89,8 @@ Every pose takes changes: `st({ armF: -1.4, head: .1 })`. Angles are in radians,
 Blend two poses over time by mixing numbers: `armF: lerp(-.3, -2.4, ss(0, .4, since('Open the gate')))`.
 
 `hide(actor(...), 'itemF')` empties a hand, for example after a letter was handed over.
+
+**Fright in a crowd:** `crowd('folkStand:shock', 12, jolt(place, s), t * 2)` makes everyone jump; s = seconds since the shock.
 
 ## Facing
 

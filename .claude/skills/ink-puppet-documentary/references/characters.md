@@ -66,6 +66,14 @@ const speaks = { GUARD: 'guard', RIDER: 'h:rider' };
 
 `'h:rider'` means mounted. If the same person speaks on foot and on horseback, use two names in the script.
 
+## Expressions (round-head cast)
+
+Every person has 22 faces (`engine/faces.js`): neutral, smile, happy, relief, smug, angry, determined, teeth, shout, worried, nervous, scared, shock, gasp, sad, awe,
+suspicious, confused, tired, strain, dizzy (and plain). See them all with `lineup.html?m=faces&k=guard,king`. In `cast.js`, `face: 'tired'` sets a resting face.
+In a shot: `actor('guard', st(), x, z, { f: 1, face: [['neutral'], [at('the word', .1), 'shock'], [at('later'), 'worried', [-1, 0]]] })`. The third entry turns the eyes
+(`[1, 0]` ahead, `[-1, 0]` back, `[0, -1]` up, `[0, 1]` down). Faces swap in one frame and hold; blinking is automatic; the mouth of a speaker still follows their recording.
+Animals: `beast: 'scared'` (eyes only). Crowds: `folkStand:shock`; moods are calm, worry, shock, joy, anger, stern, doubt, tired, sad, fear.
+
 ## Animals
 
 `PUP.pig({ col })` with `pose.pigWalk`, `PUP.horse({ col })` with `pose.horseStand` and `PUP.elephant({ cloth })` with `pose.elephantStand` / `elephantWalk` build a single animal: `const p = PUP.rig(PUP.pig()); S.add(p); p.pose(pose.pigWalk(t * 8)); p.at(x, y, z, 1)`. Make it once (`S.myPig = S.myPig || …`), set `p.visible = true` in the shot, and switch it off in every other shot that uses the set.

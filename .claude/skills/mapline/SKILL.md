@@ -103,6 +103,20 @@ clips 0008, 0015–0016, 0089, 0279, 0287, 0319):
 - **Model sheets first:** open `lineup.html` (everyone), `?m=poses&k=name` (16 poses) and `?m=animals&k=rider` and fix anatomy there before `check.js`.
 - Keep name tags off people: with these taller heads put `tag()` in the empty top corner (y ≈ 110–130), not across a body.
 
+#### Expressions (user, 24 Dec 2026: "give some expressions … analyze each little details … add maps, don't make it too slow")
+
+Full study: `docs/analysis/punic-expressions.md`. Code: `engine/faces.js`. Sheet: `lineup.html?m=faces&k=name`.
+- **Swap, pop, hold.** A face is a replacement drawing changed in one frame on a word, with a small head pop, then held still. No morphing, no constant bobbing.
+  `actor('guard', st(), x, z, { f: 1, face: [['neutral'], [at('he jumps', .1), 'shock'], [at('wire'), 'worried', [1, 1]]] })` (third entry = where the eyes look).
+- Moods: neutral smile happy relief smug · angry determined teeth shout · worried nervous scared shock gasp · sad awe · suspicious confused tired strain dizzy.
+- **Escalate** (calm → brow → teeth → red shout) instead of starting at the maximum. **One extreme face per picture**, neighbours plain.
+- **Crowds:** add a mood: `crowd('westStand:shock', …)` (calm worry shock joy anger stern doubt tired sad fear); wrap the placement in `jolt(fn, s)` to make them jump.
+- **Crash-in on the reaction:** `const b = crash(at('word'), wide, close, [38, 30]); …; draw(); rush(b);` The new face lands about .1 s into the blur.
+- Hands go to the face in a shock or when moved; hide the weapon (`hide(actor(…), 'itemF')`) so it does not cover the eyes.
+- **Pace:** something new every 1–2.5 s: a cut, a crash-in or a face. People shots 1.3–3.5 s.
+- **More maps:** never leave more than about 15 s of people without a map. Use 1.5–2.5 s cutaways that say one thing (where we are, a line that stops
+  people, one arrow over it, years running), and cut 1.5–2.5 s of faces *into* long map stretches.
+
 ### Sets: the INK PUPPET look (user's choice, Dec 2026 — replaces the flat 2D sets; its people are replaced by the round-head cast above)
 
 **The map keeps the cartoon atlas above.** Everything that is *not* a map (people, animals, places, close-ups) is

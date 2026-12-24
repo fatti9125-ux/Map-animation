@@ -47,24 +47,12 @@ function headArt(o, seed) { return g => {
   if (wrap) { const c = gear === 'coif' ? (o.metal || '#8f95a3') : cloth; inside(q => { q.beginPath(); poly([[-190, 190], [-60, 170], [-70, 70, -52, 0], [-30, -78, 50, -84], [110, -88, 160, -62], [190, -200], [-190, -200]])(q); q.fillStyle = c; q.fill(); if (gear === 'coif') { q.save(); q.clip(); mailTex(q, [-160, -160, 150, 150]); q.restore(); } ln(q, [[-60, 170], [-70, 70, -52, 0], [-30, -78, 50, -84], [110, -88, 160, -62]], 4.5, INK, 1); ln(q, [[-120, -60], [-60, -100, 0, -120]], 3, INK, .35); ln(q, [[-130, 0], [-100, 30, -104, 90]], 3, INK, .35); }); }
   // beard: hugs the jaw, rough edge
   if (o.beard) { const c = o.beard; inside(q => { q.beginPath(); poly(L ? [[-96, 30], [-60, 40, -44, 78], [20, 60, 60, 66], [104, 60, 134, 30], [170, 200], [-150, 200]] : [[-112, 20], [-84, 30, -66, 66], [-20, 66, 24, 58], [74, 44, 150, 50], [170, 190], [-150, 190]])(q); q.fillStyle = c; q.fill(); for (let i = 0; i < 60; i++) { const x = lerp(-90, 130, r()), y = lerp(56, 150, r()); ln(q, [[x, y], [x + 4, y + 20]], 3, r() < .5 ? shade(c, .22) : shade(c, -.35), .3); } }); }
-  // face
-  const lk = o.look || 0, brow = o.brow || '';
-  if (L) { // a lead: narrow white eyes under a heavy lid, a nose, an ear, a short mouth
-    const ey = -4, ex = [30 + lk, 96 + lk], old = o.old;
-    if (!HATS.includes(gear) || /stahl|peak|fedora|crown/.test(gear)) { shape(g, poly([[-84, -14], [-124, -34, -122, 10], [-116, 46, -84, 34]]), skin, [-124, -34, -80, 46], { sh: .3, lw: 4.5, open: [[[-84, -14], [-124, -34, -122, 10], [-116, 46, -86, 34]]] }); ln(g, [[-94, 0], [-110, -4, -106, 18]], 3, INK, .6); }
-    ex.forEach((x, i) => { const w = i ? 17 : 21; g.save(); g.beginPath(); g.moveTo(x - w, ey); g.quadraticCurveTo(x, ey - 9, x + w, ey + 1); g.quadraticCurveTo(x, ey + 13, x - w, ey); g.closePath(); g.fillStyle = '#fffdf6'; g.fill(); g.clip(); dot(g, x + 5, ey + 1, 6.5, 8); g.restore(); ln(g, [[x - w - 2, ey + 1], [x, ey - 10, x + w + 2, ey + 1]], 5, INK, 1); ln(g, [[x - w + 4, ey + 7], [x, ey + 13, x + w - 3, ey + 6]], 2, INK, .55);
-      const t = brow === 'angry' ? (i ? -9 : 9) : brow === 'worried' ? (i ? 8 : -9) : (i ? -2 : 3), bc = old ? shade(hc, -.25) : INK; g.fillStyle = bc; g.beginPath(); g.moveTo(x - w - 5, ey - 24 - t * .5); g.quadraticCurveTo(x, ey - 38, x + w + 4, ey - 23 + t * .5); g.quadraticCurveTo(x, ey - 27, x - w - 5, ey - 24 - t * .5); g.lineWidth = 4; g.strokeStyle = bc; g.lineJoin = 'round'; g.fill(); g.stroke(); });
-    ln(g, [[70, -2], [82, 26, 88, 42], [84, 56, 62, 52]], 4, INK, .9); if (old) { ln(g, [[16, 22], [30, 30, 44, 24]], 2.5, INK, .45); ln(g, [[40, 58], [30, 74, 32, 88]], 3, INK, .5); ln(g, [[20, -70], [60, -78, 100, -70]], 2.5, INK, .35); ln(g, [[30, -90], [64, -97, 96, -90]], 2.5, INK, .3); }
-    if (!o.beard) ln(g, [[48, 88], [66, 92, 84, 86]], 4, INK, .85);
-    if (o.glasses) for (const x of ex) { g.strokeStyle = '#2c2430'; g.lineWidth = 5; g.beginPath(); g.roundRect(x - 27, ey - 18, 54, 38, 12); g.stroke(); } if (o.glasses) { ln(g, [[57 + lk, ey - 4], [63 + lk, ey - 8, 69 + lk, ey - 4]], 5, '#2c2430', 1); ln(g, [[3 + lk, ey - 6], [-84, ey - 14]], 5, '#2c2430', 1); }
-  } else { // everyone else: bead eyes wide apart on the facing side, small hand-cut brows that sit close to them
-    const j = (r() - .5) * 8, ex = [46 + lk + j, 114 + lk + j], ey = [16, 10], th = 6 + 3 * r(), up = 20 + 5 * r(), til = brow === 'angry' ? 11 : brow === 'worried' ? -11 : (r() - .5) * 7;
-    ex.forEach((x, i) => { dot(g, x, ey[i], 8.5, 9.5); const t = i ? -til : til, w = i ? 15 : 18; g.fillStyle = INK; g.beginPath(); g.moveTo(x - w, ey[i] - up - t); g.quadraticCurveTo(x, ey[i] - up - th - 4, x + w, ey[i] - up + t); g.quadraticCurveTo(x + 2, ey[i] - up + th - 2, x - w, ey[i] - up - t); g.closePath(); g.fill(); g.strokeStyle = INK; g.lineWidth = 3.5; g.lineJoin = 'round'; g.stroke(); });
-    if (o.old) { ln(g, [[40, -40], [80, -48, 116, -40]], 2.2, INK, .3); ln(g, [[50, -58], [84, -64, 112, -57]], 2.2, INK, .25); ln(g, [[30, 36], [44, 42, 58, 36]], 2.2, INK, .35); }
-  }
-  if (o.mous) { const y = L ? 66 : 50, x = L ? 66 : 82; shape(g, poly([[x - 44, y + 18], [x - 26, y - 10, x, y], [x + 24, y - 10, x + 40, y + 14], [x + 18, y + 14, x, y + 10], [x - 20, y + 16, x - 44, y + 18]]), o.mous, [x - 44, y - 10, x + 40, y + 20], { lw: 3 }); }
-  hatArt(g, gear, o, seed, plume); g.restore();
+  // a lead's ear (the face itself is a separate, swappable layer: engine/faces.js)
+  if (L && (!HATS.includes(gear) || /stahl|peak|fedora|crown/.test(gear))) { shape(g, poly([[-84, -14], [-124, -34, -122, 10], [-116, 46, -84, 34]]), skin, [-124, -34, -80, 46], { sh: .3, lw: 4.5, open: [[[-84, -14], [-124, -34, -122, 10], [-116, 46, -86, 34]]] }); ln(g, [[-94, 0], [-110, -4, -106, 18]], 3, INK, .6); }
+  g.restore();
 }; }
+const contour = o => o.lead ? leadPath({ ...LEAD, ...(o.lead === 1 ? {} : o.lead) }) : circle;
+const hatLayer = (o, seed) => g => { g.save(); g.translate(0, CY); hatArt(g, o.gear || 'crop', o, seed, o.plume || '#b3202a'); g.restore(); };
 function mailTex(q, b) { q.save(); q.strokeStyle = '#20202a'; q.lineWidth = 2.2; q.globalAlpha = .5; for (let y = b[1], j = 0; y < b[3]; y += 11, j++) for (let x = b[0] + (j % 2) * 7; x < b[2]; x += 14) { q.beginPath(); q.arc(x, y, 6, .2, 2.9); q.stroke(); } q.restore(); }
 function hatArt(g, gear, o, seed, plume) {
   const B = [-R - 20, -200, R + 20, 20], bronze = o.metal || '#c2a052', steel = o.metal || '#8f95a3', shine = q => { ln(q, [[-60, -136], [0, -170, 66, -138]], 16, '#fff8e0', .26); ln(q, [[-128, -60], [-126, -100, -100, -124]], 10, '#fff8e0', .16); };
@@ -122,8 +110,9 @@ function toon(o = {}, seed = 1) {
   const item = it => ({ ...it, at: [0, AF], b: it.b.map(v => v * K), d: g => { g.scale(K, K); it.d(g); } });
   const P = {
     torso: { par: null, at: [0, 0], b: [-172, -70, 126, G + 8], z: 0, d: bodyArt(o, seed) },
-    head: { par: 'torso', at: [4, -50], b: [-215, -400, 225, 150], z: 1, d: headArt(o, seed + 20) },
-    ...(o.mouth && o.gear !== 'helm' ? { mouth: { par: 'head', at: o.lead ? [66, CY + 90] : [82, CY + 74], b: [-22, -22, 22, 22], z: 1.4, d: g => { dot(g, 0, 0, 18, 18, INK); dot(g, 0, 0, 13.5, 13.5, '#7a1f26'); g.save(); g.beginPath(); g.ellipse(0, 0, 13.5, 13.5, 0, 0, 7); g.clip(); dot(g, 1, 9, 10, 7, '#d8707a'); if (o.lead) { g.fillStyle = '#fffaf0'; g.fillRect(-12, -14, 24, 7); } g.restore(); } } } : {}),
+    head: { par: 'torso', at: [4, -50], b: [-215, -400, 225, 150], z: 1, res: 1.3, d: headArt(o, seed + 20) },
+    face: { par: 'head', at: [0, 0], b: [-215, -300, 235, 60], z: 1.1, res: 1.6, alt: 1, d: (g, a) => PUP.drawFace(g, o, seed + 29, a, contour(o)) },
+    hat: { par: 'head', at: [0, 0], b: [-215, -400, 225, 150], z: 1.2, res: 1.3, d: hatLayer(o, seed + 20) },
     armB: { par: 'torso', at: [-66, -8], b: box(AU), z: 2, d: arm(AU, -5, rim), off: .34 }, midB: { par: 'armB', at: [0, AU], b: box(AM), z: 2.02, d: arm(AM, -2, rim) }, foreB: { par: 'midB', at: [0, AM], b: box(AF), z: 2.04, d: arm(AF, -4, rim) },
     armF: { par: 'torso', at: [68, -8], b: box(AU), z: 2.1, d: arm(AU, -4, rim), off: -.1 }, midF: { par: 'armF', at: [0, AU], b: box(AM), z: 2.12, d: arm(AM, -2, rim) }, foreF: { par: 'midF', at: [0, AM], b: box(AF), z: 2.14, d: arm(AF, -3, rim) } };
   if (full.itemF) P.itemF = { ...item(full.itemF), par: 'foreF', z: /letter|wtab|babe|basket|bundle|grain/.test(o.itemF) ? 2.2 : 2.08 };
@@ -162,14 +151,13 @@ function toonHorse(o = {}, seed = 1) {
   leg('hF', [-216, 40], .4, hindUp(c), hindLo(c, o.socks), [-30, 206]); leg('fF', [150, 112], .4, foreUp(c), foreLo(c, o.socks), [0, 160]);
   P.neck = { par: 'body', at: [190, -90], b: [-190, -350, 160, 130], z: 1, d: g => { const t = []; let x = 62, y = -286; for (let i = 0; i < 5; i++) { const L = 58 + 40 * r(), dy = 34 + 22 * r(); t.push([x - L * .5, y - 6, x - L, y + dy]); x -= 20; y += 44; t.push([x - L * .35, y + 2, x - 4, y + 4]); } shape(g, poly([[70, -300], [40, -326, 16, -296], ...t, [-40, -40], [20, -120, 70, -300]]), mane, [-180, -330, 70, 10], { grain: seed + 4, n: 60, gx: -12 });
     limb(c, [[-104, -36], [-34, -86, -4, -180], [8, -250, 26, -286]], [[124, -262], [112, -180, 112, -110], [116, -40, 92, 60]], [-104, -290, 130, 64], { grain: seed + 5, n: 40 })(g); ln(g, [[74, -190], [60, -110, 30, -60]], 3, INK, .35); } };
+  P.eyes = { par: 'head', at: [0, 0], b: [-30, -90, 170, 60], z: 1.22, res: 1.4, alt: 1, d: (g, a) => PUP.beastEyes(g, [[104, -12, 24, 7, -3], [36, -4, 28, -5, 5]], a, c) };
   P.head = { par: 'neck', at: [74, -262], b: [-90, -190, 240, 190], z: 1.2, d: g => {
     shape(g, poly([[40, -60], [36, -130, 66, -150], [92, -110, 84, -54]]), D, [36, -150, 92, -54], { lw: 5 });
     const h = poly([[-34, -48], [6, -84, 60, -76], [104, -64, 112, -10], [142, 40, 178, 74], [204, 100, 190, 134], [168, 164, 128, 146], [104, 134, 88, 112], [40, 104, 2, 84], [-52, 40, -34, -48]]);
     shape(g, h, c, [-50, -84, 204, 160], { sh: 0, in: q => { if (o.blaze) { q.beginPath(); poly([[50, -84], [84, -84], [96, -20, 128, 34], [160, 70, 164, 92], [140, 88, 116, 56], [70, 0, 50, -84]])(q); q.fillStyle = 'rgba(255,250,240,.92)'; q.fill(); } q.beginPath(); q.ellipse(164, 122, 52, 38, .7, 0, 7); q.fillStyle = 'rgba(40,20,20,.24)'; q.fill(); } });
     shape(g, poly([[-20, -56], [-46, -118, -22, -156], [18, -122, 22, -66]]), c, [-46, -156, 22, -56], { sh: 0, lw: 5, in: q => ln(q, [[-6, -70], [-22, -104, -18, -134]], 9, shade(c, -.4), .6) });
     shape(g, poly([[-8, -86], [30, -130, 60, -92], [78, -74, 74, -40], [58, -62, 46, -58], [40, -30, 26, -34], [24, -62, -8, -86]]), mane, [-8, -130, 78, -30], { lw: 4, grain: seed + 6, n: 20 });
-    // the large offset white eyes, high on the head; the far one looks past the outline
-    for (const [x, y, px, py, rr] of [[104, -12, 7, -3, 24], [36, -4, -5, 5, 28]]) { dot(g, x, y, rr + 4.5, rr + 4.5, INK); dot(g, x, y, rr, rr, '#fffdf6'); dot(g, x + px, y + py, 7.5, 8.5); }
     dot(g, 176, 104, 6, 10, INK, -.5); dot(g, 150, 98, 5, 8, INK, -.5); ln(g, [[178, 142], [150, 138, 128, 116]], 4, INK, .9); ln(g, [[30, 78], [66, 70, 74, 44]], 3, INK, .4);
     if (o.bridle) { const k = '#6a2f22'; ln(g, [[-16, -60], [-22, 10, 14, 82]], 8, k, 1); ln(g, [[146, 40], [126, 74, 110, 122]], 8, k, 1); ln(g, [[10, 62], [70, 74, 124, 84]], 7, k, 1); dot(g, 122, 84, 8, 8, '#d8b048'); } } };
   Object.defineProperties(P, { round: { value: 1, writable: true }, k: { value: 1.25, writable: true } }); return P;
@@ -201,9 +189,9 @@ function toonElephant(o = {}, seed = 1) {
   const tusk = (x, y, k) => g => shape(g, poly([[x, y - 18], [x + 60 * k, y + 60 * k, x + 150 * k, y + 44 * k], [x + 210 * k, y + 28 * k, x + 238 * k, y - 26 * k], [x + 226 * k, y + 66 * k, x + 140 * k, y + 84 * k], [x + 40 * k, y + 92 * k, x - 12, y + 16]]), '#f4eedd', [x - 12, y - 30, x + 240 * k, y + 94], { lw: 4.5, sh: .5 });
   P.earB = { par: 'head', at: [92, -40], b: [-40, -190, 290, 220], z: .9, d: ear(D, -.86) };
   P.tuskB = { par: 'head', at: [0, 0], b: [80, 60, 330, 220], z: .95, d: tusk(118, 118, .74) };
+  P.eyes = { par: 'head', at: [0, 0], b: [-60, -90, 170, 40], z: 1.01, res: 1.4, alt: 1, d: (g, a) => PUP.beastEyes(g, [[112, -34, 17, 6, 3], [6, -26, 21, 7, 4]], a, c, .42) };
   P.head = { par: 'body', at: [300, -170], b: [-170, -230, 230, 260], z: 1, d: g => { shape(g, poly([[-130, -40], [-128, -160, -40, -186], [14, -206, 50, -178], [120, -186, 146, -110], [160, -40, 140, 40], [128, 100, 116, 160], [70, 190, 20, 160], [-10, 120, -60, 110], [-126, 80, -130, -40]]), c, [-130, -204, 160, 184], { sh: 0, grain: seed + 4, n: 30, open: [[[-60, -178], [-10, -206, 50, -178], [120, -186, 146, -110], [160, -40, 140, 40], [130, 90, 120, 130]], [[22, 150], [-4, 118, -60, 112]]], in: q => { ln(q, [[50, -176], [58, -140, 50, -110]], 3, INK, .35); ln(q, [[-20, 70], [10, 92, 30, 130]], 3, INK, .4); for (const y of [36, 60]) ln(q, [[40, y], [76, y + 9, 118, y - 2]], 3, INK, .3); } });
-    // small hooded white eyes under heavy, worried brows
-    for (const [x, y, w, s] of [[6, -26, 25, -1], [112, -34, 19, 1]]) { g.save(); g.beginPath(); g.moveTo(x - w, y + 2); g.quadraticCurveTo(x, y - 14, x + w, y + 2); g.quadraticCurveTo(x, y + 20, x - w, y + 2); g.fillStyle = '#fffdf6'; g.fill(); g.clip(); dot(g, x + 9, y + 3, 7, 9); g.restore(); ln(g, [[x - w, y + 3], [x, y + 19, x + w, y + 2]], 3, INK, .9); ln(g, [[x - w - 5, y + (s < 0 ? 6 : -10)], [x, y - 15, x + w + 5, y + (s < 0 ? -8 : 8)]], 8, INK, 1); ln(g, [[x - w + 2, y + 24], [x, y + 32, x + w - 2, y + 22]], 2.5, INK, .4); } } };
+    } };
   const seg = (L, w0, w1, bend) => g => { limb(c, [[-w0, -14], [-w0 + bend, L * .5, -w1, L]], [[w1, L], [w0 + bend, L * .5, w0, -14]], [-w0 - 10, -16, w0 + 14, L + 4], { sh: 0, in: q => { for (let y = 22; y < L; y += 27) ln(q, [[-w0, y], [0, y + 8, w0 + 6, y - 2]], 2.6, INK, .32); } })(g); };
   P.tr1 = { par: 'head', at: [72, 128], b: [-80, -30, 86, 190], z: 1.05, d: seg(160, 50, 38, 3) }; P.tr2 = { par: 'tr1', at: [0, 156], b: [-60, -30, 66, 190], z: 1.06, d: seg(156, 38, 27, 2) };
   P.tr3 = { par: 'tr2', at: [0, 152], b: [-50, -30, 60, 170], z: 1.07, d: g => { seg(118, 27, 21, 3)(g); shape(g, poly([[-21, 110], [-26, 140, -10, 146], [10, 136, 22, 148], [36, 132, 21, 108]]), c, [-26, 108, 36, 148], { sh: 0, open: [[[-21, 112], [-26, 140, -10, 146], [10, 136, 22, 148], [36, 132, 21, 110]]] }); dot(g, 4, 138, 6, 3.5); } };
@@ -219,13 +207,14 @@ function toonPig(o = {}, seed = 1) {
   for (const [n, at, z, k] of [['legB1', [-150, 100], -2, D], ['legB2', [140, 100], -2, D], ['legF1', [-186, 106], .4, c], ['legF2', [100, 106], .4, c]]) P[n] = { par: 'body', at, b: [-50, -50, 50, 124], z, d: lg(k) };
   P.tail = { par: 'body', at: [-262, -56], b: [-90, -70, 30, 50], z: -.5, d: g => { const t = [[14, 0], [-34, -8, -40, -32], [-44, -56, -22, -46], [-6, -28, -38, -14], [-60, -6, -74, -26]]; ln(g, t, 17, INK, 1); ln(g, t, 9, c, 1); } };
   P.body = { par: null, at: [0, 0], b: [-300, -190, 290, 180], z: 0, d: g => shape(g, poly([[-272, -30], [-270, -140, -130, -156], [20, -174, 140, -146], [250, -120, 256, -10], [250, 90, 140, 128], [0, 172, -130, 146], [-262, 120, -272, -30]]), c, [-272, -170, 256, 160], { sh: 0, grain: seed + 1, n: 40, in: q => { if (o.patch) for (const [x, y, a, b2] of [[-150, -80, 80, 60], [50, -110, 70, 50], [-20, 70, 50, 36]]) dot(q, x, y, a, b2, o.patch, .3); ln(q, [[-136, 130], [-110, 60, -150, 0]], 4, INK, .4); ln(q, [[68, 130], [50, 70, 70, 20]], 4, INK, .4); } }) };
+  P.eyes = { par: 'head', at: [0, 0], b: [0, -80, 130, 10], z: 1.01, res: 1.4, alt: 1, d: (g, a) => PUP.beastEyes(g, [[88, -40, 13, 4, 1], [42, -34, 16, 4, 1]], a, c) };
   P.head = { par: 'body', at: [206, -44], b: [-110, -160, 230, 130], z: 1, d: g => { shape(g, poly([[52, -84], [60, -140, 104, -128], [118, -96, 92, -58]]), D, [52, -140, 118, -58], { lw: 4.5 }); shape(g, poly([[-70, -60], [-20, -112, 50, -96], [100, -80, 118, -36], [150, -30, 176, -32], [186, 0, 178, 30], [140, 34, 112, 44], [80, 88, 10, 88], [-70, 60, -70, -60]]), c, [-70, -112, 186, 88], { sh: 0, open: [[[-40, -88], [0, -110, 50, -96], [100, -80, 118, -36], [150, -30, 176, -32]], [[178, 30], [140, 34, 112, 44], [80, 88, 10, 88], [-30, 86, -52, 62]]], in: q => { ln(q, [[136, 34], [104, 34, 84, 14]], 4, INK, .9); for (const x of [128, 144]) ln(q, [[x, -34], [x + 6, -20, x + 2, -10]], 3, INK, .4); } }); shape(g, q => q.ellipse(182, 0, 17, 34, 0, 0, 7), shade(c, .18), [165, -34, 199, 34], { lw: 5 }); dot(g, 184, -11, 5, 7); dot(g, 184, 12, 5, 7);
-    for (const [x, y, rr] of [[88, -40, 13], [42, -34, 16]]) { dot(g, x, y, rr + 4, rr + 4, INK); dot(g, x, y, rr, rr, '#fffdf6'); dot(g, x + 4, y + 1, 5.5, 6.5); } shape(g, poly([[-40, -86], [-20, -146, 32, -118], [44, -80, 14, -40], [-4, -34, -14, -58], [-30, -70, -40, -86]]), shade(c, -.08), [-40, -146, 44, -34], { lw: 5 }); } };
+    shape(g, poly([[-40, -86], [-20, -146, 32, -118], [44, -80, 14, -40], [-4, -34, -14, -58], [-30, -70, -40, -86]]), shade(c, -.08), [-40, -146, 44, -34], { lw: 5 }); } };
   Object.defineProperty(P, 'round', { value: 1, writable: true }); return P;
 }
 Object.assign(PUP.pose, {
   elephantStand: (t = 0, o = {}) => ({ y: 1.55, body: 0, head: .02 * Math.sin(t * .9), earF: .07 * Math.max(0, Math.sin(t * 1.7)), earB: -.07 * Math.max(0, Math.sin(t * 1.7)), tr1: -.05 + .05 * Math.sin(t * .9), tr2: -.06 + .07 * Math.sin(t * .9 + .7), tr3: -.2 + .1 * Math.sin(t * .9 + 1.4), tail: .1 * Math.sin(t * 1.3), hF: .04, fF: -.03, hB: -.05, fB: .05, armF: -.5, foreF: -1.1, itemF: 1.6, armB: -.75, foreB: -1.1, ...o }),
   // a heavy lateral walk: hind foot first, the front foot of the same side a quarter later
   elephantWalk: (p, o = {}) => { const s = Math.sin, k = q => .5 * Math.max(0, s(q)); return PUP.pose.elephantStand(p * .5, { go: 1, y: 1.55 + .012 * Math.abs(s(p)), body: .012 * s(p), hF: -.24 * s(p), hFl: k(p + 1.9), fF: -.22 * s(p - 1.5), fFl: k(p + .4), hB: -.24 * s(p + 3.14), hBl: k(p + 5), fB: -.22 * s(p + 1.6), fBl: k(p + 3.5), head: .03 * s(p + .5), tr1: .08 * s(p), tr2: .1 * s(p - .6), tr3: -.12 + .12 * s(p - 1.2), ...o }); } });
-Object.assign(PUP, { toon, toonHorse, toonRider, toonElephant, toonPig, adapt, elephant: toonElephant });
+Object.assign(PUP, { art: { ln, dot, shape }, toon, toonHorse, toonRider, toonElephant, toonPig, adapt, elephant: toonElephant });
 })();

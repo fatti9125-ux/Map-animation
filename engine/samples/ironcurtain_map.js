@@ -85,10 +85,10 @@ export async function create(canvas, W, H) {
   const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, ''), WS = TL.words.map(w => norm(w.w));
   const at = (ph, off = 0) => { const p = ph.split(/\s+/).map(norm); for (let i = 0; i < WS.length; i++) if (p.every((q, j) => WS[i + j] === q)) return TL.words[i].t0 + off; throw new Error('no phrase: ' + ph); };
   const T = {
-    A0: at('That wire is the start', -.2), wall: at('Berlin Wall'), small: at('just one small part'), bigger: at('much bigger'), cuts: at('A border that cuts'), baltic: at('Baltic Sea'), med: at('Mediterranean'),
+    A0: at('That wire is the start', -.24), wall: at('Berlin Wall'), small: at('just one small part'), bigger: at('much bigger'), cuts: at('A border that cuts'), baltic: at('Baltic Sea'), med: at('Mediterranean'),
     fences: at('Fences'), mines: at('mines'), towers: at('watchtowers'), guards: at('guards with orders'), title: at('The Iron Curtain'), y28: at('In 28 years'), over: at('get over the Berlin', -1.6),
     night: at('Then in a single night'), y89: at('1989'), tens: at('tens of thousands'), war: at('Not because of a war'), rev: at('not because of a revolution'), A1: at('because of one confused', -.25),
-    B0: at('So why was', -.3), q2: at('How did some'), q3: at('And how did it fall'), go: at('Lets go through'), layer: at('Every layer'), way: at('every way'), speech: at('It starts with'),
+    B0: at('So why was', -.34), q2: at('How did some'), q3: at('And how did it fall'), go: at('Lets go through'), layer: at('Every layer'), way: at('every way'), speech: at('It starts with'),
     d1946: at('On the 5th'), ww2: at('less than a year'), B1: at('Winston Churchill gives', -.25),
     C0: at('from Stettin', -.2), trieste: at('to Trieste'), curtain: at('an Iron Curtain has come'), across: at('across Europe'), westE: at('Western Europe', -1.2), other: at('Western Europe', 1.1),
     soviet: at('Soviet army'), one: at('One by one'), moscow: at('loyal to Moscow'), first: at('At first'), phrase: at('just a phrase'), divided: at('a way of describing'), C1: at('But within a few years', -.25) };
@@ -110,7 +110,7 @@ export async function create(canvas, W, H) {
   const onLine = (cam, f) => { const L = ARC[ARC.length - 1] * (1 - f); let i = ARC.findIndex(a => a >= L); i = Math.max(0, i); return toScreen(cam, W, H, LINE[i]); };
 
   const sfx = [];
-  const S_ = (t, n, ...a) => sfx.push([+t.toFixed(2), n, ...a]);
+  const S_ = (t, n, ...a) => sfx.push([+Math.max(0, t).toFixed(2), n, ...a]);
   S_(T.A0 + .2, 'pop'); S_(T.wall, 'draw'); S_(T.bigger - .05, 'whoosh', .8, .9); S_(T.cuts, 'draw'); S_(T.cuts + 1.6, 'draw'); S_(T.baltic, 'pop'); S_(T.med, 'pop');
   for (const q of [T.fences, T.mines, T.towers, T.guards]) S_(q, 'pop'); S_(T.title, 'stamp'); S_(T.y28, 'tick'); S_(T.y28 + 1.0, 'slide'); S_(T.over, 'patter'); S_(T.over + 1.5, 'type');
   S_(T.night, 'drop'); S_(T.y89, 'tick'); S_(T.tens, 'patter'); S_(T.tens + 1, 'patter'); S_(T.war, 'pop'); S_(T.war + .5, 'scratch'); S_(T.rev, 'pop'); S_(T.rev + .5, 'scratch');
@@ -251,11 +251,66 @@ export async function create(canvas, W, H) {
   }
   const lerp = (a, b, q) => a + (b - a) * q;
 
+  // ================================================================ PART D: short cutaways between the people scenes (1.5-2.6 s each)
+  // Berlin sector outline, hand-placed and simplified (lon, lat): the inner line north -> south, then round the outside of West Berlin
+  const INNER = [[13.36, 52.632], [13.375, 52.605], [13.398, 52.57], [13.402, 52.552], [13.391, 52.537], [13.368, 52.538], [13.374, 52.524], [13.3777, 52.5163], [13.376, 52.509], [13.39, 52.507], [13.414, 52.505], [13.445, 52.502], [13.457, 52.488], [13.474, 52.465], [13.488, 52.442], [13.53, 52.402]];
+  const OUTER = [[13.47, 52.398], [13.42, 52.376], [13.37, 52.389], [13.31, 52.4], [13.245, 52.406], [13.17, 52.396], [13.1, 52.402], [13.11, 52.45], [13.15, 52.485], [13.118, 52.52], [13.13, 52.585], [13.205, 52.6], [13.22, 52.63], [13.29, 52.66], [13.31, 52.63]];
+  const EASTB = [[13.53, 52.402], [13.6, 52.375], [13.7, 52.36], [13.735, 52.4], [13.66, 52.45], [13.655, 52.51], [13.6, 52.56], [13.53, 52.6], [13.5, 52.645], [13.42, 52.665], [13.36, 52.632]];
+  const SPREE = [[13.75, 52.4], [13.66, 52.435], [13.58, 52.45], [13.5, 52.485], [13.45, 52.5], [13.41, 52.513], [13.385, 52.521], [13.35, 52.52], [13.3, 52.52], [13.21, 52.535]], HAVEL = [[13.22, 52.68], [13.2, 52.6], [13.2, 52.54], [13.19, 52.49], [13.15, 52.44], [13.08, 52.4]];
+  // round the hand-placed corners and give the line a small natural wander, so it reads as a drawn border and not as a polygon
+  const soft = (pts, seed, amp = .0022) => { const r = rng(seed), out = [], n = 9; for (let i = 0; i < pts.length - 1; i++) { const a = pts[Math.max(0, i - 1)], b = pts[i], c = pts[i + 1], d = pts[Math.min(pts.length - 1, i + 2)]; for (let j = 0; j < n; j++) { const q = j / n, h = [0, 1].map(m => .5 * (2 * b[m] + (c[m] - a[m]) * q + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * q * q + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * q * q * q)); out.push(j ? [h[0] + (r() - .5) * amp * 2, h[1] + (r() - .5) * amp * 1.2] : b); } } out.push(pts[pts.length - 1]); return out; };
+  const INN = soft(INNER, 3), OUT = soft([INNER[INNER.length - 1], ...OUTER, INNER[0]], 5, .003), EAS = soft(EASTB, 8, .003), SPR = soft(SPREE, 11, .001), HAV = soft(HAVEL, 13, .001);
+  const span = d => W / (d * pxd), CITY = [...P(13.41, 52.517), span(1.06)];
+  const jumpP = [13.3935, 52.5415];
+  const D = [
+    [0, 1.5, dOpen], [at('He is supposed', -.2), at('He looks at the wire', -.25), dStop], [at('to escape over', -.35), at('A photographer', -.25), dEscape], [at('Over the next', -.1), at('hundreds of people', .15), dYears],
+    [T.C1, at('made of wire', -.45), dReal], [at('Not to keep enemies', -.15), at('to keep people in', -.12), dOut] ];
+  const line = (pts, cam) => { ctx.beginPath(); pts.forEach((q, i) => { const p = toScreen(cam, W, H, P(...q)); i ? ctx.lineTo(...p) : ctx.moveTo(...p); }); };
+  const along = (pts, f) => { const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], (pts[i][1] - pts[i - 1][1]) * 1.64)); const q = f * L[L.length - 1]; let i = 1; while (i < L.length - 1 && L[i] < q) i++; const k2 = (q - L[i - 1]) / (L[i] - L[i - 1]); return [lerp(pts[i - 1][0], pts[i][0], k2), lerp(pts[i - 1][1], pts[i][1], k2)]; };
+  /** the divided city: West Berlin blue, East Berlin and the land around it red, rivers, the wire growing along the line. wall: 0..1 */
+  function city(cam, wall = 1, o = {}) {
+    drawMap(ctx, M, cam, W, H, U, { sWide, fills: [{ layer: 'west', color: WEST }, { layer: 'east', color: '#7d3a30' }, { layer: 'ussr', color: USSR }] });
+    const poly = (pts, col) => { line(pts, cam); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 7 * U; ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round'; ctx.stroke(); };
+    ctx.save(); ctx.globalAlpha = .9; poly([...INN, ...EAS.slice(1, -1)], EAST); poly([...INN, ...OUT.slice(1, -1)], WEST); ctx.globalAlpha = 1; ctx.lineCap = ctx.lineJoin = 'round';
+    for (const [r, w] of [[HAV, 15], [SPR, 11]]) { line(r, cam); ctx.strokeStyle = NAVY; ctx.lineWidth = w * U; ctx.stroke(); }
+    if (wall > 0) { const n = Math.max(60, Math.round(2 * 1.06 * cam.s / CITY[2] * 40)), pts = []; for (let i = 0; i <= n * clamp(wall); i++) pts.push(along(INN, i / n)); if (pts.length > 1) { line(pts, cam); ctx.strokeStyle = 'rgba(10,4,20,.6)'; ctx.lineWidth = 20 * U; ctx.stroke(); ctx.strokeStyle = RED; ctx.lineWidth = 11 * U; ctx.shadowColor = '#ff3a2a'; ctx.shadowBlur = 18 * U; ctx.stroke(); ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; for (let i = 0; i < pts.length; i += 2) { const p = toScreen(cam, W, H, P(...pts[i])); ctx.save(); ctx.translate(...p); ctx.rotate(i); ctx.strokeStyle = '#ffe9dc'; ctx.lineWidth = 3.5 * U; ctx.beginPath(); for (const a of [0, 1.05, 2.1]) { ctx.moveTo(-9 * U * Math.cos(a), -9 * U * Math.sin(a)); ctx.lineTo(9 * U * Math.cos(a), 9 * U * Math.sin(a)); } ctx.stroke(); ctx.restore(); } } }
+    ctx.restore();
+  }
+  const push = (v, z, t0, t1) => [v[0], v[1], v[2] * (1 + z * clamp((t - t0) / (t1 - t0)))];
+  const camOf = v => ({ x: v[0], y: v[1], s: v[2], v: 0 });
+  const names = (cam, t0) => { const w = toScreen(cam, W, H, P(13.27, 52.45)), e = toScreen(cam, W, H, P(13.555, 52.545)); ftag(ctx, ['frg'], 'WEST BERLIN', w[0] - 150 * U, w[1] - 70 * U, t, t0, U, { size: 44 }); ftag(ctx, ['gdr'], 'EAST BERLIN', e[0] - 170 * U, e[1], t, t0 + .12, U, { size: 44 }); };
+  function dOpen(a, b) { // Europe -> crash into Berlin
+    const cam = camAt([k(a, [...P(14.5, 50.2), S(40)]), k(.55, [...P(14.5, 50.2), S(38)]), k(1.12, [...P(13.4, 52.3), S(5.2)]), k(b + .1, [...P(13.4, 52.3), S(5.0)])], t);
+    drawMap(ctx, M, cam, W, H, U, { sWide, fills: fillsCold() }); zoomBlur(ctx, canvas, W, H, cam.v * .9); const B = toScreen(cam, W, H, P(13.4, 52.52));
+    if (t > .95) { const q = pop(t, .95); ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 7 * U; ctx.beginPath(); ctx.arc(...B, 60 * U * q, 0, 7); ctx.stroke(); ctx.restore(); } cityPin(ctx, ...B, 'Berlin', t, .8, U, { size: 84, side: 'ur', r: 17 }); ftag(ctx, ['gdr'], 'EAST GERMANY', B[0] - 190 * U, B[1] + 200 * U, t, 1.0, U, { size: 54 }); }
+  function dStop(a, b) { // people try to go west, the line stops them
+    const cam = camOf(push(CITY, .06, a, b)); city(cam, eout((t - a) / .7)); names(cam, a + .1);
+    for (let i = 0; i < 6; i++) { const f = [.2, .36, .5, .62, .76, .9][i], q = along(INN, f), p = toScreen(cam, W, H, P(...q)), t0 = a + .55 + i * .11, g = clamp((t - t0) / .42), v = t - t0 - .42, back = v > 0 ? 46 * U * eout(v / .3) : 0, x = lerp(p[0] + 330 * U, p[0] + 42 * U, g * g) + back, hop = Math.abs(Math.sin((t - t0) * 13)) * 12 * U * (v < 0 ? 1 : 0);
+      if (g > 0) { token(ctx, x, p[1] + 26 * U - hop, 66 * U); if (v > 0) { const z = pop(t, t0 + .42, .2); ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineCap = 'round'; for (const [w, c2] of [[17, INK], [10, '#ffe066']]) { ctx.lineWidth = w * U; ctx.strokeStyle = c2; ctx.beginPath(); ctx.moveTo(p[0] - 15 * U * z, p[1] - 15 * U * z); ctx.lineTo(p[0] + 15 * U * z, p[1] + 15 * U * z); ctx.moveTo(p[0] + 15 * U * z, p[1] - 15 * U * z); ctx.lineTo(p[0] - 15 * U * z, p[1] + 15 * U * z); ctx.stroke(); } ctx.restore(); } } }
+    otext(ctx, 'NO CROSSING', W * .5, H * .968, { font: F.title, size: 84 * U, scale: pop(t, at('crossing', -.35)), fill: '#ffe066', lw: .11 }); }
+  function dEscape(a, b) { // crash to the jump and one bold arrow over the line
+    let jp = INN[0]; for (const q of INN) if (Math.hypot(q[0] - jumpP[0], q[1] - jumpP[1]) < Math.hypot(jp[0] - jumpP[0], jp[1] - jumpP[1])) jp = q; const J = P(...jp), near = [J[0], J[1], span(.2)], cam = camAt([k(a, CITY), k(a + .14, CITY), k(a + .55, near), k(b, [near[0], near[1], near[2] * 1.05])], t); city(cam, 1); zoomBlur(ctx, canvas, W, H, cam.v * .8); if (cam.v > .3) return;
+    const p = toScreen(cam, W, H, J), e = eout((t - a - .6) / .55), x0 = p[0] + 330 * U, x1 = p[0] - 330 * U, X = lerp(x0, x1, e), arc = q => p[1] - Math.sin(Math.PI * q) * 210 * U; ctx.save(); ctx.lineCap = 'round'; for (const [w, c2] of [[34, INK], [22, '#ffe066']]) { ctx.strokeStyle = c2; ctx.lineWidth = w * U; ctx.beginPath(); for (let i = 0; i <= 30 * e; i++) ctx.lineTo(lerp(x0, x1, i / 30), arc(i / 30)); ctx.stroke(); } ctx.restore(); token(ctx, X, arc(e) + 30 * U, 130 * U, '#8d9a78');
+    ftag(ctx, ['frg'], 'WEST', p[0] - 620 * U, p[1] + 210 * U, t, a + .55, U, { size: 58 }); ftag(ctx, ['gdr'], 'EAST', p[0] + 330 * U, p[1] + 210 * U, t, a + .62, U, { size: 58 }); if (t > a + 1.05) otext(ctx, '#1', p[0] - 520 * U, p[1] - 210 * U, { font: F.title, size: 150 * U, scale: pop(t, a + 1.05), fill: '#fff', lw: .1, rot: -.05 }); cityPin(ctx, ...p, 'Bernauer Straße', t, a + .7, U, { size: 46, side: 'dr' }); }
+  function dYears(a, b) { // the wall closes round West Berlin while 28 years run
+    const cam = camOf(push([...P(13.45, 52.517), span(1.12)], .05, a, b)), q = clamp((t - a - .1) / (b - a - .35)); city(cam, 1); const n = 120, pts = []; for (let i = 0; i <= n * eout(q * 1.3); i++) pts.push(along(OUT, i / n)); ctx.save(); ctx.lineJoin = ctx.lineCap = 'round'; line(pts, cam); ctx.strokeStyle = 'rgba(10,4,20,.6)'; ctx.lineWidth = 20 * U; ctx.stroke(); ctx.strokeStyle = RED; ctx.lineWidth = 11 * U; ctx.shadowColor = '#ff3a2a'; ctx.shadowBlur = 18 * U; ctx.stroke(); ctx.restore();
+    ftag(ctx, ['frg'], 'WEST BERLIN', ...toScreen(cam, W, H, P(13.2, 52.45)), t, a - 1, U, { size: 42 }); yearTiles(ctx, String(Math.round(lerp(1961, 1989, q))), '', W * .7, H * .1, t, a - 1, U, { h: 150 }); otext(ctx, '28 YEARS', W * .815, H * .38, { font: F.title, size: 84 * U, fill: '#ffe066', lw: .11, scale: pop(t, at('28 years') - .05) }); }
+  function dReal(a, b) { // the dashed phrase becomes a hard line, fence badges snap on
+    const cam = camAt([k(a, [...P(14, 49.6), S(34)]), k(a + .1, [...P(14, 49.6), S(34)]), k(a + .75, [...P(12.6, 50.6), S(19)]), k(b, [...P(12.6, 50.6), S(18)])], t); drawMap(ctx, M, cam, W, H, U, { sWide, fills: fillsCold() }); const q = eout((t - a - .75) / .8); curtainLine(cam, 1, { w: 1.6, dash: 1, glow: .5 }); if (q > 0) curtainLine(cam, q, { w: 3, glow: 1.6 }); zoomBlur(ctx, canvas, W, H, cam.v * .8); if (cam.v > .3) return;
+    ['fence', 'tower', 'mine'].forEach((kd, i) => { const p = onLine(cam, [.13, .25, .37][i]); badge(ctx, kd, p[0], p[1], 66 * U, t, a + .95 + i * .16); }); ftag(ctx, ['frg'], 'WEST', ...toScreen(cam, W, H, P(6.6, 51.2)), t, a + .8, U, { size: 56 }); ftag(ctx, ['gdr'], 'EAST', ...toScreen(cam, W, H, P(16.4, 51.9)), t, a + .86, U, { size: 56 }); }
+  function dOut(a, b) { // arrows from the west do not come; the arrows that hit the line come from inside
+    const cam = camOf(push([...P(13, 51.4), S(24)], .06, a, b)); drawMap(ctx, M, cam, W, H, U, { sWide, fills: fillsCold() }); curtainLine(cam, 1, { w: 3, glow: 1.4 });
+    [.08, .19, .3].forEach((f, i) => { const p = onLine(cam, f); blockArrow(ctx, p[0] - 430 * U, p[1] - 30 * U, p[0] - 60 * U, p[1], t, a + .2 + i * .1, U, { w: 30, col: '#5d7be8' }); const g = clamp((t - a - .75) / .25); if (g > 0) { ctx.save(); ctx.lineCap = 'round'; ctx.translate(p[0] - 250 * U, p[1] - 16 * U); for (const [w, c2] of [[26, INK], [16, '#ffe066']]) { ctx.lineWidth = w * U; ctx.strokeStyle = c2; ctx.beginPath(); ctx.moveTo(-42 * U, -42 * U); ctx.lineTo(-42 * U + 84 * U * g, -42 * U + 84 * U * g); ctx.moveTo(42 * U, -42 * U); ctx.lineTo(42 * U - 84 * U * g, -42 * U + 84 * U * g); ctx.stroke(); } ctx.restore(); } });
+    otext(ctx, 'KEEP ENEMIES OUT?', W * .5, H * .92, { font: F.title, size: 88 * U, lw: .11, scale: pop(t, a + .35), fill: '#fff' }); }
+  for (const [a, b, f] of D) { S_(a, f === dYears ? 'patter' : f === dOpen || f === dEscape || f === dReal ? 'whoosh' : 'slide', ...(f === dYears || f === dStop || f === dOut ? [] : [.8, .7])); if (f === dStop) for (let i = 0; i < 6; i++) S_(a + .97 + i * .11, 'pop'); if (f === dEscape) S_(a + 1.05, 'stamp'); if (f === dReal) for (let i = 0; i < 3; i++) S_(a + .95 + i * .16, 'pop'); if (f === dOut) S_(a + .75, 'scratch'); }
+
   return {
     duration: DURATION, sfx, music: true, silence: 999,
     render(tt) {
       t = tt; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none';
-      if (t >= T.A0 && t < T.A1) partA();
+      const d = D.find(q => t >= q[0] - .1 && t < q[1] + .1);
+      if (d) d[2](d[0], d[1]);
+      else if (t >= T.A0 && t < T.A1) partA();
       else if (t >= T.B0 && t < T.B1) partB();
       else if (t >= T.C0 && t < T.C1) partC();
       else { ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, H); }

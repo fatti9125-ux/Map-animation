@@ -195,9 +195,9 @@ function rider(ho = {}, hu = {}, seed = 1) {
 // ---- build: 3D rig (group per joint) and 2D bake for crowds
 function rig(P, scale = 1) {
   const root = new T.Group(), J = {}, mats = [];
-  for (const n in P) { const p = P[n], w = p.b[2] - p.b[0], h = p.b[3] - p.b[1]; const c = cv(Math.ceil(w * RES), Math.ceil(h * RES), g => { g.scale(RES, RES); g.translate(-p.b[0], -p.b[1]); p.d(g); });
-    const map = tex(c, false), m = new T.MeshBasicMaterial({ map, alphaTest: .5, alphaToCoverage: true, side: T.DoubleSide }), geo = new T.PlaneGeometry(w / S, h / S); geo.translate((p.b[0] + w / 2) / S, -(p.b[1] + h / 2) / S, 0);
-    const M = new T.Mesh(geo, m); M.layers.set(1); M.castShadow = true; M.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: .5, side: T.DoubleSide }); mats.push(m); const j = new T.Group(); j.add(M); M.position.z = p.z * .012; J[n] = j; }
+  for (const n in P) { const p = P[n], w = p.b[2] - p.b[0], h = p.b[3] - p.b[1]; const R = p.res || RES, art = a => tex(cv(Math.ceil(w * R), Math.ceil(h * R), g => { g.scale(R, R); g.translate(-p.b[0], -p.b[1]); p.d(g, a); }), false);
+    const map = art({}), m = new T.MeshBasicMaterial({ map, alphaTest: .5, alphaToCoverage: true, side: T.DoubleSide }), geo = new T.PlaneGeometry(w / S, h / S); geo.translate((p.b[0] + w / 2) / S, -(p.b[1] + h / 2) / S, 0);
+    const M = new T.Mesh(geo, m); M.layers.set(1); M.castShadow = true; M.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: .5, side: T.DoubleSide }); mats.push(m); const j = new T.Group(); j.add(M); M.position.z = p.z * .012; J[n] = j; if (p.alt) { M.castShadow = false; const bag = { '|0|0,0|0|0': map }; j.wear = (f = '', bl = 0, gz = [0, 0], tk = 0, ph = 0) => { const k = [f, bl ? 1 : 0, gz.join(), tk, ph].join('|'); m.map = bag[k] = bag[k] || art({ face: f, blink: bl, gaze: gz, talk: tk, ph }); }; } }
   for (const n in P) { const p = P[n]; (p.par ? J[p.par] : root).add(J[n]); J[n].position.set(p.at[0] / S, -p.at[1] / S, 0); }
   root.scale.setScalar(scale); root.J = J; root.base = P.body ? 'body' : 'torso';
   root.round = P.round; root.pose = a => { a = adapt(P, a); for (const n in J) if (a[n] !== undefined && typeof a[n] === 'number') J[n].rotation.z = -a[n]; const b = J[root.base]; b.position.y = (a.y || 0); b.position.x = a.x || 0; return root; };
@@ -207,8 +207,8 @@ function rig(P, scale = 1) {
 }
 function draw2D(g, P, a, x, y, s, pre) { a = adapt(P, a); // g: ctx, draws the posed puppet with its base joint at x,y; s px per puppet px
   const list = Object.keys(P).sort((p, q) => P[p].z - P[q].z);
-  const M = {}; const mat = n => { if (M[n]) return M[n]; const p = P[n], b = !p.par; const A = b ? (pre || new DOMMatrix()).translate(x, y - (a.y || 0) * S * s).scale(s) : mat(p.par).translate(p.at[0], p.at[1]); return M[n] = A.rotate((a[n] || 0) * 180 / PI); };
-  for (const n of list) { g.save(); g.setTransform(mat(n)); P[n].d(g); g.restore(); }
+  const M = {}; const mat = n => { if (M[n]) return M[n]; const p = P[n], b = !p.par; const A = b ? (pre || new DOMMatrix()).translate(x, y - (a.y || 0) * S * s).scale(s) : mat(p.par).translate(p.at[0], p.at[1]); return M[n] = A.rotate((typeof a[n] === "number" ? a[n] : 0) * 180 / PI); };
+  for (const n of list) { g.save(); g.setTransform(mat(n)); P[n].d(g, a); g.restore(); }
 }
 // poses (angles: + = clockwise for a right-facing puppet; limbs hang down at 0, forward = negative)
 const HIP = .775;
@@ -243,7 +243,7 @@ Object.assign(pose, {
 // ---- crowds: baked walk/stand atlas on instanced cards, one draw call
 const ATLAS = {};   // same atlas shared by every crowd with the same key
 // the box a puppet fills over a whole pose cycle, in puppet px, feet at y = 0 (so an atlas cell can be cut to fit any costume or prop)
-function bounds(defs, ps, F = 8) { let b = [1e9, 1e9, -1e9, -1e9]; for (const P of defs) for (let i = 0; i < F; i++) { const a = adapt(P, ps(i / F * 2 * PI, i % 2)), M = {}, mat = n => M[n] || (M[n] = (P[n].par ? mat(P[n].par).translate(P[n].at[0], P[n].at[1]) : new DOMMatrix().translate(0, -(a.y || 0) * S)).rotate((a[n] || 0) * 180 / PI)); for (const n in P) { const q = P[n].b, m = mat(n); for (const [x, y] of [[q[0], q[1]], [q[2], q[1]], [q[0], q[3]], [q[2], q[3]]]) { const p = m.transformPoint({ x, y }); b = [Math.min(b[0], p.x), Math.min(b[1], p.y), Math.max(b[2], p.x), Math.max(b[3], p.y)]; } } } return b; }
+function bounds(defs, ps, F = 8) { let b = [1e9, 1e9, -1e9, -1e9]; for (const P of defs) for (let i = 0; i < F; i++) { const a = adapt(P, ps(i / F * 2 * PI, i % 2)), M = {}, mat = n => M[n] || (M[n] = (P[n].par ? mat(P[n].par).translate(P[n].at[0], P[n].at[1]) : new DOMMatrix().translate(0, -(a.y || 0) * S)).rotate((typeof a[n] === "number" ? a[n] : 0) * 180 / PI)); for (const n in P) { const q = P[n].b, m = mat(n); for (const [x, y] of [[q[0], q[1]], [q[2], q[1]], [q[0], q[3]], [q[2], q[3]]]) { const p = m.transformPoint({ x, y }); b = [Math.min(b[0], p.x), Math.min(b[1], p.y), Math.max(b[2], p.x), Math.max(b[3], p.y)]; } } } return b; }
 function crowd(defs, n, o = {}) {
   if (!o.cw) { const b = bounds(defs, o.pose || pose.walk, o.frames || 8), res = Math.min(.3, 1010 / (b[2] - b[0])); o = { ...o, dx: (b[0] + b[2]) / 2, cw: Math.ceil((b[2] - b[0]) * res) + 6, ch: Math.ceil(-b[1] * res) + 12, tall: (Math.ceil(-b[1] * res) + 12) / res, fit: 1 }; }
   const F = o.frames || 8, cw = o.cw || 150, ch = o.ch || 260, s = ch / (o.tall || 1120), c = o.key && ATLAS[o.key] ? null : cv(cw * F, ch * defs.length, g => { defs.forEach((P, j) => { for (let i = 0; i < F; i++) { g.save(); g.beginPath(); g.rect(i * cw, j * ch, cw, ch); g.clip(); const back = i % 2, lay = o.lie && new DOMMatrix().translate(i * cw + cw * (back ? .54 : .46), j * ch + ch - (P.round ? 146 : back ? 74 : 60) * s - 6).rotate(back ? -90 : 90); const ps = (o.pose || pose.walk)(i / F * 2 * PI, back); if (lay) draw2D(g, P, { ...ps, y: 0 }, 0, 0, s, lay); else draw2D(g, P, ps, (i + .5) * cw - (o.dx || 0) * s, j * ch + ch - 6, s); g.restore(); } }); });

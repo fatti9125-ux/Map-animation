@@ -178,3 +178,6 @@ moves in short decisive jumps, not slow drifts. This fits our 3-second rule: the
 ## 6. Audio
 - The narrator dominates, with a light music bed. Pops sit on tag arrivals, whooshes only on crash zooms or whip-pans, and
   comic stings on reactions. Master to about −14/−15 LUFS (our pipeline already does this).
+
+
+Expressions (faces, timing, crash-ins): see `punic-expressions.md`.

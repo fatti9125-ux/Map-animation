@@ -19,7 +19,7 @@ SETS.hall = function hallSet() {
   S.press = new T.Group(); const tb = [box(3.0, S.STAGE + .72, -4.2, 3.9, S.STAGE + .8, 1.4)]; for (const z of [-4, 1.2]) for (const x of [3.1, 3.8]) tb.push(box(x - .04, S.STAGE, z - .04, x + .04, S.STAGE + .72, z + .04));
   S.press.add(solid(tb, 1.4, M.wood), solid([box(3.0, S.STAGE, -4.2, 3.08, S.STAGE + .72, 1.4)], 1.4, f('#5a3a3a')));
   const mic = []; for (const [z, a] of [[-.9, .3], [-.5, -.2], [-.1, .4], [.3, -.3], [-1.3, .1]]) mic.push(pole([3.5, S.STAGE + .8, z], [3.2 - .1 * a, S.STAGE + 1.12, z + .08 * a], .03), box(3.08 - .1 * a, S.STAGE + 1.08, z - .05 + .08 * a, 3.24 - .1 * a, S.STAGE + 1.2, z + .05 + .08 * a));
-  S.press.add(solid(mic, 1, M.iron)); S.gdr1 = banner('#c0282d', 'gdr', 3.6); S.gdr1.position.set(7.4, S.STAGE, -5.8); S.press.add(S.gdr1); S.add(S.press);
+  S.press.add(solid(mic, 1, f('#2f2d38'))); S.gdr1 = banner('#c0282d', 'gdr', 3.6); S.gdr1.position.set(7.4, S.STAGE, -5.8); S.press.add(S.gdr1); S.add(S.press);
   S.lamp = new T.PointLight('#ffe2b0', 22, 22, 1.3); S.lamp.position.set(3, 6, 3); S.add(S.lamp);
   S.set = k => { S.fulton.visible = k !== 'press'; S.press.visible = k === 'press'; };
   S.reset = () => S.set('fulton');
