@@ -106,8 +106,8 @@ def main(stem):
         x = x[:]; m = min(len(x), int(.012 * SR)); x[-m:] *= np.linspace(1, 0, m); put(fx, x, t, GAIN[kind] * vol * 1.5)
     ir = noise(.35) * np.exp(-T(.35) * 16); ir = lp(ir, 3600); ir /= np.sqrt((ir ** 2).sum()); fx = fx + .09 * fftconvolve(fx, ir)[:n]           # a hint of room, no tail
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-t', str(dur), '-i', J['vo'], '-af', 'highpass=f=70,loudnorm=I=-16:TP=-2:LRA=9', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
-    v = np.frombuffer(raw, np.float32).astype(float); lead = J.get('clean', {}).get('lead', 0); vo = np.zeros(n); put(vo, v, lead)
-    end = J.get('clean', {}).get('voice_end', dur); e = int(end * SR); vo[e:] *= np.clip(1 - np.arange(max(0, n - e)) / (.12 * SR), 0, 1)
+    v = np.frombuffer(raw, np.float32).astype(float); lead = J['clean']['lead']; vo = np.zeros(n); put(vo, v, lead)
+    end = J['clean'].get('voice_end', dur); e = int(end * SR); vo[e:] *= np.clip(1 - np.arange(max(0, n - e)) / (.12 * SR), 0, 1)
     env = np.sqrt(lp(vo ** 2, 6).clip(0)); duck = 1 - .44 * np.clip(env / .05, 0, 1); mix = vo + fx * duck * .8
     k = int(.8 * SR); mix[-k:] *= np.linspace(1, 0, k); fx[-k:] *= np.linspace(1, 0, k)
     import re

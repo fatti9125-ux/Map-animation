@@ -55,7 +55,7 @@ if (args.cues) {
   const out = path.resolve(args.out || `out/${sample}.mp4`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   const probe = await openPage();
-  const meta = await probe.evaluate(() => ({ duration: window.SCENE.duration, sfx: window.SCENE.sfx, silence: window.SCENE.silence, music: window.SCENE.music, vo: window.SCENE.vo }));
+  const meta = await probe.evaluate(() => ({ duration: window.SCENE.duration, sfx: window.SCENE.sfx, silence: window.SCENE.silence, music: window.SCENE.music, vo: window.SCENE.vo, clean: window.SCENE.clean }));
   await probe.close();
   fs.writeFileSync(out.replace(/\.mp4$/, '.sfx.json'), JSON.stringify(meta));
   const total = Math.round(meta.duration * FPS);
