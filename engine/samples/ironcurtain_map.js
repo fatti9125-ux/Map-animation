@@ -114,7 +114,7 @@ export async function create(canvas, W, H) {
   S_(T.A0 + .2, 'pop'); S_(T.wall, 'draw'); S_(T.bigger - .05, 'whoosh', .8, .9); S_(T.cuts, 'draw'); S_(T.cuts + 1.6, 'draw'); S_(T.baltic, 'pop'); S_(T.med, 'pop');
   for (const q of [T.fences, T.mines, T.towers, T.guards]) S_(q, 'pop'); S_(T.title, 'stamp'); S_(T.y28, 'tick'); S_(T.y28 + 1.0, 'slide'); S_(T.over, 'patter'); S_(T.over + 1.5, 'type');
   S_(T.night, 'drop'); S_(T.y89, 'tick'); S_(T.tens, 'patter'); S_(T.tens + 1, 'patter'); S_(T.war, 'pop'); S_(T.war + .5, 'scratch'); S_(T.rev, 'pop'); S_(T.rev + .5, 'scratch');
-  S_(T.B0, 'pop'); S_(T.q2, 'pop'); S_(T.q3, 'pop'); S_(T.go, 'slide'); for (let i = 0; i < 3; i++) S_(T.layer + .1 + i * .35, 'pop'); for (let i = 0; i < 3; i++) S_(T.way + .1 + i * .4, 'pop');
+  S_(T.B0, 'pop'); for (let i = 0; i < 4; i++) S_(T.B0 + 1.15 + i * .42, 'pop'); S_(T.q2, 'pop'); S_(T.q3, 'pop'); S_(T.go, 'slide'); for (let i = 0; i < 3; i++) S_(T.layer + .1 + i * .35, 'pop'); for (let i = 0; i < 3; i++) S_(T.way + .1 + i * .4, 'pop');
   S_(T.speech, 'wipe'); S_(T.speech + .3, 'pop'); S_(T.d1946, 'tick'); S_(T.d1946 + 1.4, 'slide'); S_(T.ww2, 'type'); S_(T.ww2 + 1.2, 'pop');
   S_(T.C0 + .2, 'pop'); S_(T.trieste, 'pop'); S_(T.curtain, 'draw'); S_(T.across, 'type'); S_(T.westE, 'slide'); S_(T.westE + .3, 'patter'); S_(T.other, 'patter'); S_(T.soviet, 'pop'); S_(T.soviet + .3, 'rumble');
   for (let i = 0; i < 6; i++) S_(T.one + .2 + i * .42, 'pop'); S_(T.moscow, 'draw'); S_(T.phrase, 'type'); S_(T.divided, 'slide'); S_(T.divided + .8, 'pop');
@@ -167,7 +167,7 @@ export async function create(canvas, W, H) {
           ctx.save(); ctx.globalAlpha = ba; ctx.fillStyle = 'rgba(10,8,30,.75)'; ctx.beginPath(); ctx.roundRect(bx, by, bw, 22 * U, 11 * U); ctx.fill(); ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.roundRect(bx, by, Math.max(22 * U, bw * pr), 22 * U, 11 * U); ctx.fill(); ctx.lineWidth = 3 * U; ctx.strokeStyle = INK; ctx.beginPath(); ctx.roundRect(bx, by, bw, 22 * U, 11 * U); ctx.stroke(); ctx.restore();
           otext(ctx, '1961', bx, by + 60 * U, { font: F.caps, size: 32 * U, lw: .14, alpha: ba, align: 'left' }); otext(ctx, String(1961 + Math.round(28 * pr)), bx + bw, by + 60 * U, { font: F.caps, size: 32 * U, lw: .14, alpha: ba * clamp(pr * 4), align: 'right' }); }
         if (t > T.y89 - .1) yearTiles(ctx, '1989', '', W * .06, H * .08, t, T.y89 - .1, U, { h: 96 });
-        if (t > T.tens + .3) { otext(ctx, 'TENS OF THOUSANDS', W * .77, H * .2, { font: F.title, size: 92 * U, fill: '#ffe066', lw: .11, scale: pop(t, T.tens + .3), rot: -.03 }); otext(ctx, 'IN ONE NIGHT', W * .77, H * .2 + 58 * U, { font: F.caps, size: 40 * U, lw: .14, alpha: fade(t, T.tens + .5, null) }); }
+        if (t > T.tens + .3) { otext(ctx, 'TENS OF THOUSANDS', W * .755, H * .2, { font: F.title, size: 92 * U, fill: '#ffe066', lw: .11, scale: pop(t, T.tens + .3), rot: -.03 }); otext(ctx, 'IN ONE NIGHT', W * .755, H * .2 + 58 * U, { font: F.caps, size: 40 * U, lw: .14, alpha: fade(t, T.tens + .5, null) }); }
         if (t > T.war) { badge(ctx, 'tank', W * .66, H * .7, 62 * U, t, T.war, { x2: clamp((t - T.war - .5) / .5) }); otext(ctx, 'A WAR', W * .66, H * .7 + 105 * U, { font: F.caps, size: 34 * U, lw: .14, alpha: fade(t, T.war + .1, null) }); }
         if (t > T.rev) { badge(ctx, 'fist', W * .82, H * .7, 62 * U, t, T.rev, { x2: clamp((t - T.rev - .5) / .5) }); otext(ctx, 'A REVOLUTION', W * .82, H * .7 + 105 * U, { font: F.caps, size: 34 * U, lw: .14, alpha: fade(t, T.rev + .1, null) }); }
       }
@@ -176,7 +176,7 @@ export async function create(canvas, W, H) {
       otext(ctx, 'BALTIC SEA', ...sp(18.6, 56.3), { font: F.hand, size: 44 * U, alpha: fade(t, T.baltic, null), lw: .1 });
       otext(ctx, 'MEDITERRANEAN', ...sp(17.5, 36.5), { font: F.hand, size: 44 * U, alpha: fade(t, T.med, null), lw: .1 });
       [[T.fences, 'fence', .1], [T.mines, 'mine', .36], [T.towers, 'tower', .6], [T.guards, 'guard', .84]].forEach(([q, kind, f]) => { const p = onLine(cam, f); badge(ctx, kind, p[0] - 90 * U, p[1], 52 * U, t, q); });
-      ftag(ctx, ['su'], 'SOVIET UNION', ...sp(28.5, 52.8), t, T.cuts + .6, U, { size: 36 });
+      ftag(ctx, ['su'], 'SOVIET UNION', ...sp(28.5, 52.8), t, T.cuts + .6, U, { size: 36, alpha: fade(t, T.cuts, T.y28 - .25, .1, .25) });
       if (t > T.title) { const kk = pop(t, T.title, .3); otext(ctx, 'THE IRON CURTAIN', W * .3, H * .87, { font: F.title, size: 108 * U, scale: kk, rot: -.03, lw: .11, fill: '#fff' }); }
       if (t > T.y28) { otext(ctx, '28 YEARS', W * .76, H * .2, { font: F.title, size: 84 * U, scale: pop(t, T.y28), fill: '#ffe066', lw: .11 }); otext(ctx, '1961 – 1989', W * .76, H * .2 + 54 * U, { font: F.caps, size: 38 * U, lw: .14, alpha: fade(t, T.y28 + .2, null) }); }
     }
@@ -190,6 +190,7 @@ export async function create(canvas, W, H) {
       const qa = 1 - clamp((t - T.go) / .4);
       if (qa > 0) { ctx.fillStyle = `rgba(6,6,30,${.45 * qa * clamp((t - T.B0) / .4)})`; ctx.fillRect(0, 0, W, H);
         const cw = 1060 * U; qcard(ctx, 1, 'WHY WAS IT ALMOST IMPOSSIBLE TO CROSS?', W / 2, H * .3, cw, t, T.B0 + .3, U, qa); qcard(ctx, 2, 'HOW DID SOME PEOPLE STILL GET THROUGH?', W / 2, H * .5, cw, t, T.q2, U, qa); qcard(ctx, 3, 'HOW DID IT FALL IN A SINGLE NIGHT?', W / 2, H * .7, cw, t, T.q3, U, qa); }
+      if (t < T.q2 - .05) ['fence', 'mine', 'tower', 'guard'].forEach((kind, i) => { ctx.save(); ctx.globalAlpha = 1 - clamp((t - T.q2 + .28) / .2); badge(ctx, kind, W * (.35 + i * .1), H * .56, 74 * U, t, T.B0 + 1.15 + i * .42); ctx.restore(); });   // the answer in pictures, one by one
       if (t > T.go + 1.2 && cam.v < .15) {
         ['fence', 'mine', 'tower'].forEach((kind, i) => { const p = onLine(cam, .12 + i * .2); badge(ctx, kind, p[0] - 95 * U, p[1], 44 * U, t, T.layer + .1 + i * .35); });
         otext(ctx, 'EVERY LAYER', W * .17, H * .9, { font: F.title, size: 64 * U, lw: .11, scale: pop(t, T.layer), fill: '#ffe066' });
@@ -245,7 +246,6 @@ export async function create(canvas, W, H) {
         if (t > T.moscow) { cityPin(ctx, ...Mo, 'Moscow', t, T.moscow, U, { size: 44, side: 'ul' }); }
         C.forEach(([cd, name, lo, la], i) => { const p = sp(lo, la); const t0 = T.one + .2 + i * .42; if (t > T.moscow) { const q = eout((t - T.moscow - i * .08) / .6); ctx.save(); ctx.strokeStyle = 'rgba(255,224,102,.75)'; ctx.lineWidth = 3 * U; ctx.setLineDash([8 * U, 7 * U]); ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(p[0] + (Mo[0] - p[0]) * q, p[1] + (Mo[1] - p[1]) * q); ctx.stroke(); ctx.restore(); } ftag(ctx, [cd], name, p[0] - 30 * U, p[1], t, t0, U, { size: 28 }); });
       }
-      if (t > T.phrase) otext(ctx, 'just a phrase...', ...sp(7.2, 54.7), { font: F.hand, size: 48 * U, alpha: fade(t, T.phrase, T.divided + .3), lw: .1, rot: -.06 });
       if (t > T.divided + .6) { otext(ctx, 'WEST', ...sp(2.5, 50.6), { font: F.title, size: 110 * U, scale: pop(t, T.divided + .6), lw: .1 }); otext(ctx, 'EAST', ...sp(33.5, 50.5), { font: F.title, size: 110 * U, scale: pop(t, T.divided + .9), lw: .1 }); }
     }
   }
@@ -278,14 +278,14 @@ export async function create(canvas, W, H) {
   }
   const push = (v, z, t0, t1) => [v[0], v[1], v[2] * (1 + z * clamp((t - t0) / (t1 - t0)))];
   const camOf = v => ({ x: v[0], y: v[1], s: v[2], v: 0 });
-  const names = (cam, t0) => { const w = toScreen(cam, W, H, P(13.27, 52.45)), e = toScreen(cam, W, H, P(13.555, 52.545)); ftag(ctx, ['frg'], 'WEST BERLIN', w[0] - 150 * U, w[1] - 70 * U, t, t0, U, { size: 44 }); ftag(ctx, ['gdr'], 'EAST BERLIN', e[0] - 170 * U, e[1], t, t0 + .12, U, { size: 44 }); };
+  const names = (cam, t0) => { const w = toScreen(cam, W, H, P(13.27, 52.45)), e = toScreen(cam, W, H, P(13.555, 52.545)); ftag(ctx, ['frg'], 'WEST BERLIN', w[0] - 150 * U, w[1] - 70 * U, t, t0, U, { size: 44 }); ftag(ctx, ['gdr'], 'EAST BERLIN', e[0] - 140 * U, e[1], t, t0 + .12, U, { size: 44 }); };
   function dOpen(a, b) { // Europe -> crash into Berlin
     const cam = camAt([k(a, [...P(14.5, 50.2), S(40)]), k(.55, [...P(14.5, 50.2), S(38)]), k(1.12, [...P(13.4, 52.3), S(5.2)]), k(b + .1, [...P(13.4, 52.3), S(5.0)])], t);
     drawMap(ctx, M, cam, W, H, U, { sWide, fills: fillsCold() }); zoomBlur(ctx, canvas, W, H, cam.v * .9); const B = toScreen(cam, W, H, P(13.4, 52.52));
     if (t > .95) { const q = pop(t, .95); ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 7 * U; ctx.beginPath(); ctx.arc(...B, 60 * U * q, 0, 7); ctx.stroke(); ctx.restore(); } cityPin(ctx, ...B, 'Berlin', t, .8, U, { size: 84, side: 'ur', r: 17 }); ftag(ctx, ['gdr'], 'EAST GERMANY', B[0] - 190 * U, B[1] + 200 * U, t, 1.0, U, { size: 54 }); }
   function dStop(a, b) { // people try to go west, the line stops them
     const cam = camOf(push(CITY, .06, a, b)); city(cam, eout((t - a) / .7)); names(cam, a + .1);
-    for (let i = 0; i < 6; i++) { const f = [.2, .36, .5, .62, .76, .9][i], q = along(INN, f), p = toScreen(cam, W, H, P(...q)), t0 = a + .55 + i * .11, g = clamp((t - t0) / .42), v = t - t0 - .42, back = v > 0 ? 46 * U * eout(v / .3) : 0, x = lerp(p[0] + 330 * U, p[0] + 42 * U, g * g) + back, hop = Math.abs(Math.sin((t - t0) * 13)) * 12 * U * (v < 0 ? 1 : 0);
+    for (let i = 0; i < 6; i++) { const f = [.2, .36, .5, .62, .76, .9][i], q = along(INN, f), p = toScreen(cam, W, H, P(...q)), t0 = a + .55 + i * .11, g = clamp((t - t0) / .42), v = t - t0 - .42, back = v > 0 ? 46 * U * eout(v / .3) : 0, x = lerp(p[0] + 118 * U, p[0] + 42 * U, g * g) + back, hop = Math.abs(Math.sin((t - t0) * 13)) * 12 * U * (v < 0 ? 1 : 0);
       if (g > 0) { token(ctx, x, p[1] + 26 * U - hop, 66 * U); if (v > 0) { const z = pop(t, t0 + .42, .2); ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineCap = 'round'; for (const [w, c2] of [[17, INK], [10, '#ffe066']]) { ctx.lineWidth = w * U; ctx.strokeStyle = c2; ctx.beginPath(); ctx.moveTo(p[0] - 15 * U * z, p[1] - 15 * U * z); ctx.lineTo(p[0] + 15 * U * z, p[1] + 15 * U * z); ctx.moveTo(p[0] + 15 * U * z, p[1] - 15 * U * z); ctx.lineTo(p[0] - 15 * U * z, p[1] + 15 * U * z); ctx.stroke(); } ctx.restore(); } } }
     otext(ctx, 'NO CROSSING', W * .5, H * .968, { font: F.title, size: 84 * U, scale: pop(t, at('crossing', -.35)), fill: '#ffe066', lw: .11 }); }
   function dEscape(a, b) { // crash to the jump and one bold arrow over the line

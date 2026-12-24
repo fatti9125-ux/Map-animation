@@ -116,6 +116,8 @@ Full study: `docs/analysis/punic-expressions.md`. Code: `engine/faces.js`. Sheet
 - **Pace:** something new every 1–2.5 s: a cut, a crash-in or a face. People shots 1.3–3.5 s.
 - **More maps:** never leave more than about 15 s of people without a map. Use 1.5–2.5 s cutaways that say one thing (where we are, a line that stops
   people, one arrow over it, years running), and cut 1.5–2.5 s of faces *into* long map stretches.
+- **Hybrid assembly:** name the map placeholders `map('…')` in `shots.js`; `scripts/assemble_ironcurtain.py maps` renders exactly those ranges, `… cut INK OUT` joins them.
+  Then `python3 scripts/pace_video.py OUT.mp4`: no wait for something new may be longer than 3 s.
 
 ### Sets: the INK PUPPET look (user's choice, Dec 2026 — replaces the flat 2D sets; its people are replaced by the round-head cast above)
 
