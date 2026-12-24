@@ -8,7 +8,7 @@ export const DURATION = 129.3;
 const INK = '#1c1714', RED = '#d42a2a', EAST = '#b63a28', USSR = '#8e2420', WEST = '#3c60cb';
 
 // ---------------------------------------------------------------- small original flags (simplified)
-function flag(c, code, x, y, h) {
+export function flag(c, code, x, y, h) {
   const w = h * 1.5; c.save(); c.translate(x - w / 2, y - h / 2);
   c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(h * .06, h * .08, w, h);
   const bands = (cols, vert) => cols.forEach((col, i) => { c.fillStyle = col; vert ? c.fillRect(i * w / cols.length, 0, w / cols.length + .5, h) : c.fillRect(0, i * h / cols.length, w, h / cols.length + .5); });
@@ -27,7 +27,7 @@ function flag(c, code, x, y, h) {
 }
 function star(c, x, y, R, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); }
 /** flag tile(s) + condensed caps name: the "flag at every faction mention" */
-function ftag(c, codes, name, x, y, t, t0, U, { size = 34, side = 'r', alpha = 1 } = {}) {
+export function ftag(c, codes, name, x, y, t, t0, U, { size = 34, side = 'r', alpha = 1 } = {}) {
   const k = pop(t, t0); if (k <= 0 || alpha <= 0) return; const h = size * 1.0 * U, w = h * 1.5, gap = 6 * U;
   c.save(); c.globalAlpha *= alpha; c.translate(x, y); c.scale(k, k);
   const tot = codes.length * w + (codes.length - 1) * gap, x0 = side === 'r' ? 0 : -tot;
@@ -36,7 +36,7 @@ function ftag(c, codes, name, x, y, t, t0, U, { size = 34, side = 'r', alpha = 1
   c.restore();
 }
 // white disc badge with a dark pictogram
-function badge(c, kind, x, y, r, t, t0, { x2 = 0 } = {}) {
+export function badge(c, kind, x, y, r, t, t0, { x2 = 0 } = {}) {
   const k = pop(t, t0); if (k <= 0) return; c.save(); c.translate(x, y); c.scale(k, k);
   c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(r * .08, r * .12, r, 0, 7); c.fill();
   c.fillStyle = '#f6f2e6'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.lineWidth = r * .1; c.strokeStyle = INK; c.stroke();
@@ -56,9 +56,9 @@ function badge(c, kind, x, y, r, t, t0, { x2 = 0 } = {}) {
   c.restore();
 }
 // a small white pictogram person (map token)
-function token(c, x, y, s, col = '#f6f2e6') { c.save(); c.translate(x, y); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(0, s * .05, s * .32, s * .1, 0, 0, 7); c.fill(); c.fillStyle = col; c.strokeStyle = INK; c.lineWidth = s * .08; c.beginPath(); c.arc(0, -s * .78, s * .2, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.roundRect(-s * .22, -s * .55, s * .44, s * .55, s * .16); c.fill(); c.stroke(); c.restore(); }
+export function token(c, x, y, s, col = '#f6f2e6') { c.save(); c.translate(x, y); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(0, s * .05, s * .32, s * .1, 0, 0, 7); c.fill(); c.fillStyle = col; c.strokeStyle = INK; c.lineWidth = s * .08; c.beginPath(); c.arc(0, -s * .78, s * .2, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.roundRect(-s * .22, -s * .55, s * .44, s * .55, s * .16); c.fill(); c.stroke(); c.restore(); }
 // a small Soviet soldier token: olive coat, steel helmet with a red star, rifle on the shoulder
-function soldier(c, x, y, s) { c.save(); c.translate(x, y); c.lineWidth = s * .07; c.strokeStyle = INK;
+export function soldier(c, x, y, s) { c.save(); c.translate(x, y); c.lineWidth = s * .07; c.strokeStyle = INK;
   c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(0, s * .05, s * .3, s * .09, 0, 0, 7); c.fill();
   c.beginPath(); c.moveTo(s * .2, -s * .45); c.lineTo(s * .38, -s * 1.05); c.stroke();
   c.fillStyle = '#5e6b3a'; c.beginPath(); c.roundRect(-s * .22, -s * .58, s * .44, s * .58, s * .14); c.fill(); c.stroke();
@@ -66,7 +66,7 @@ function soldier(c, x, y, s) { c.save(); c.translate(x, y); c.lineWidth = s * .0
   c.fillStyle = '#4c5a30'; c.beginPath(); c.arc(0, -s * .8, s * .2, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
   c.fillStyle = '#d8261c'; star(c, 0, -s * .87, s * .07, s * .03); c.restore(); }
 // dark slate card with a numbered gold ring (question cards; not paper)
-function qcard(c, n, text, x, y, w, t, t0, U, alpha = 1) {
+export function qcard(c, n, text, x, y, w, t, t0, U, alpha = 1) {
   const k = pop(t, t0, .32); if (k <= 0 || alpha <= 0) return; const h = 92 * U;
   c.save(); c.globalAlpha *= alpha; c.translate(x, y); c.scale(k, k);
   c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.roundRect(-w / 2 + 6 * U, -h / 2 + 8 * U, w, h, 14 * U); c.fill();
@@ -77,10 +77,10 @@ function qcard(c, n, text, x, y, w, t, t0, U, alpha = 1) {
   c.restore();
 }
 
-export async function create(canvas, W, H) {
+export async function create(canvas, W, H, opt = {}) {
   const ctx = canvas.getContext('2d');
   const U = H / 1080, S0 = W / 1920;
-  const [M, MA, TL] = await Promise.all([loadMap('../data/cartoon/ironcurtain'), loadMap('../data/cartoon/atlantic'), fetch('../films/IronCurtain/data/timeline.json').then(r => r.json())]);
+  const [M, MA, TL] = await Promise.all([loadMap('../data/cartoon/ironcurtain'), loadMap('../data/cartoon/atlantic'), fetch(opt.timeline || '../films/IronCurtain/data/timeline.json').then(r => r.json())]);
   // ---- word times (same rules as the ink film's at(): first match, punctuation ignored)
   const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, ''), WS = TL.words.map(w => norm(w.w));
   const at = (ph, off = 0) => { const p = ph.split(/\s+/).map(norm); for (let i = 0; i < WS.length; i++) if (p.every((q, j) => WS[i + j] === q)) return TL.words[i].t0 + off; throw new Error('no phrase: ' + ph); };
@@ -306,6 +306,7 @@ export async function create(canvas, W, H) {
 
   return {
     duration: DURATION, sfx, music: true, silence: 999,
+    kit: { M, P, U, S, sWide, TL, INN, OUT, CITY, LINE, along, line, curtainLine, onLine, fillsCold, city, names, span, camOf, push, k, setT: q => { t = q; } },
     render(tt) {
       t = tt; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none';
       const d = D.find(q => t >= q[0] - .1 && t < q[1] + .1);

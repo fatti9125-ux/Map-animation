@@ -1,4 +1,4 @@
-# Sources and rights — Iron Curtain, first two minutes
+# Sources and rights — Iron Curtain, first five minutes
 
 Question: why was it almost impossible to escape the Iron Curtain? (cold open: Conrad Schumann, 15 August 1961; the twist; Churchill at Fulton, 1946)
 
@@ -13,6 +13,13 @@ Narration: the channel's own script ("Why Was It Almost Impossible to Escape the
 - "the 5th of March 1946" (5 March 1946), less than a year after the end of the Second World War (in Europe 8 May 1945), Westminster College, Fulton, Missouri: Winston Churchill's "Sinews of Peace" speech: "From Stettin in the Baltic to Trieste in the Adriatic, an iron curtain has descended across the Continent."
 - Countries east of the line came under Soviet-backed communist governments (East Germany, Poland, Czechoslovakia, Hungary, Romania, Bulgaria).
 - The border became physical: wire, concrete, mines and SM-70 devices; inner German border fences 3.2-4 m, about 1.3 million mines by the 1980s, nearly 700 watchtowers.
+
+- After 1945 Germany was split into West Germany (allied with the United States) and East Germany (communist, backed by the Soviet Union). Up to 300,000 people a year ("hundreds of thousands every year") left the East before 1961; by 1961 about 3.5 million ("three and a half million"), about 20% of the population ("one in every five").
+- Leaving without permission was a crime, "Republikflucht" (desertion from the republic): prison, also for attempts, planning and helping others.
+- Inner German border: about 1,381 km ("almost 1400 kilometers"), fortified from May 1952, from the Baltic Sea to Czechoslovakia; major upgrade from 1967 ("over the next 30 years"). Cleared control strip, signal fence, patrol road, vehicle ditch, dog runs, minefields, metal mesh fence 3.2 to 4 m high.
+- About 1.3 million mines by the 1980s; nearly 700 watchtowers by 1989; up to 50,000 border troops; about 60,000 SM-70 devices on the fence from 1970 (removed by the end of 1984).
+- 1974 to November 1979: 4,956 people tried ("nearly 5,000"), 229 got across (4.6%, "fewer than 1 in 20").
+- West Berlin was an island about 160 km inside East Germany; the sector line in the city stayed open in the 1950s, until 13 August 1961, when soldiers and workers rolled out barbed wire overnight, blocked streets and cut train lines; concrete blocks and then a wall followed within days.
 
 ## Pictures (reconstructions)
 - Uniforms: East German Bereitschaftspolizei / border police in field-grey with the M56 steel helmet or peaked caps, PPSh-41 submachine gun (Schumann carries one in the 1961 photo). Simplified, not exact insignia.

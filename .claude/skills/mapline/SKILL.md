@@ -1,11 +1,34 @@
 ---
 name: mapline
-description: Make map-storytelling explainer videos (16:9 episodes and 9:16 shorts) with this repo's canvas engine. The house style (Dec 2026) is the cartoon atlas for maps (flat navy sea, satellite land, flat faction colours with white borders, emblem tags) combined with the ink-puppet-documentary look for characters and sets (jointed paper puppets in 3D ink-and-hatching sets). Use when the user asks for a map animation, a geography/history explainer short, a new sample/episode, or changes to the map style, characters, camera, captions, GFX or SFX.
+description: Make map-storytelling explainer videos (16:9 episodes and 9:16 shorts) with this repo's canvas engine. The house style (Dec 2026) is the cartoon atlas for maps (flat navy sea, satellite land, flat faction colours with white borders, emblem tags) cut with light, painted 2D scenes and a calm round-head cartoon cast with dot eyes and stick arms; sound is the voice plus single clean effects, no music. Use when the user asks for a map animation, a geography/history explainer short, a new sample/episode, or changes to the map style, characters, camera, captions, GFX or SFX.
 ---
 
 # mapline — map-explainer video skill
 
 The engine lives in this repo: `engine/src/core.js` (camera, tiles, fills, text, transitions), `engine/src/characters.js` (peg-dolls, googly eyes, glove arms, props), `engine/samples/*.js` (one file per video), `scripts/` (data, render, audio). The reference study is in `docs/STYLE_GUIDE.md`, `docs/CHARACTER_STYLE.md` and `docs/analysis/`. Read the relevant doc before changing style; **the numbers below were measured frame by frame and override intuition.**
+
+## CURRENT LOOK (Iron Curtain 5 min, Dec 2026) — read this first, it overrides every older rule below
+
+User's words: *"make sure not to add unnecessary expressions, or changing them fast, use them when necessary and remove noisy bg music add sfx
+instead, also map animation bg music also remove … keep the characters style same as shown in clips … bgs also"*.
+Working example: `engine/samples/ic5.js` (one sample = people scenes + maps), `ic5/ink.js` (shots), `ic5/maps5.js` (maps),
+`ic5/kit2d.js` (cast + paint), `ic5/sets2d.js` (backdrops + props), `scripts/sfx_mix.py` (sound).
+
+- **Faces rest.** Two dots, no brows, no mouth (`face: 'dots'`; lead characters `neutral`). A mood (`sad0`, `smile0`, `frown0`, `oh`) is small, on
+  one or two people, only when the line needs it, and **held for the whole shot**. One big reaction per film (here: the guard when Schumann is gone).
+  No blinking loops, no face change inside a shot unless an event causes it.
+- **Backdrops are flat painted 2D**, light and clean: pale plaster fronts, grey cobbles, bright sky, green field, wood floors, thin dark outline,
+  soft shading. No brown ink hatching, no 3D sets. `set('street'|'field'|'road'|'hall'|'press'|'office'|'cells'|'station'|'room'|'strip'|'mesh'|'gallery'|'tunnel', 'day'|'dusk'|'dawn'|'night')`.
+  Night stays readable: people keep their colours.
+- **West is left and East is right** in every scene, the same as on the maps.
+- **Camera in scenes:** nearly still, a slow 4–6 % push. Energy comes from cuts on the word, people walking (rock + hop) and things arriving.
+- **Pace:** 80 shots in 310 s. A scene shot is 1.2–4 s; a longer map keeps adding something at least every 3 s.
+- **Sound: the voice and single effects only.** Never `make_audio.py` for this look (it adds music). Use `python3 scripts/sfx_mix.py out/NAME`:
+  steps, boots, wire, stamp, cell door, blocks, engine, train, bark, alarm, shutter, counter ticks, soft pops. No pad, music, crowd or wind
+  bed; between two effects there is only the voice. Whole mix −15 LUFS. Effects dip 5 dB while the voice speaks.
+- **No harm shown:** a trip-wire shot shows the flash and the person already on the ground, frightened, never a wound.
+- **Checks before the render:** every `at('phrase')` must match the transcript once; stills of every shot at ~70 % of its length; heads off maps,
+  signs and flags; map titles in the empty corner, not over the city.
 
 ## HOUSE STYLE (Dec 2026): cartoon-atlas maps + ink-puppet 3D sets + round-head cartoon characters — read this first, it overrides older look rules
 
