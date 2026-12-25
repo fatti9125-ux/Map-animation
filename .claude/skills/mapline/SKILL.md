@@ -7,7 +7,7 @@ description: Make map-storytelling explainer videos (16:9 episodes and 9:16 shor
 
 The engine lives in this repo: `engine/src/core.js` (camera, tiles, fills, text, transitions), `engine/src/characters.js` (peg-dolls, googly eyes, glove arms, props), `engine/samples/*.js` (one file per video), `scripts/` (data, render, audio). The reference study is in `docs/STYLE_GUIDE.md`, `docs/CHARACTER_STYLE.md` and `docs/analysis/`. Read the relevant doc before changing style; **the numbers below were measured frame by frame and override intuition.**
 
-## CURRENT LOOK (Iron Curtain 5 min, Dec 2026) — read this first, it overrides every older rule below
+## CURRENT LOOK (Iron Curtain, 14:26, Dec 2026) — read this first, it overrides every older rule below
 
 User's words: *"make sure not to add unnecessary expressions, or changing them fast, use them when necessary and remove noisy bg music add sfx
 instead, also map animation bg music also remove … keep the characters style same as shown in clips … bgs also"*.
@@ -29,6 +29,13 @@ Working example: `engine/samples/ic5.js` (one sample = people scenes + maps), `i
 - **No harm shown:** a trip-wire shot shows the flash and the person already on the ground, frightened, never a wound.
 - **Checks before the render:** every `at('phrase')` must match the transcript once; stills of every shot at ~70 % of its length; heads off maps,
   signs and flags; map titles in the empty corner, not over the city.
+- **Long films:** one scene file per 5 min (`ink.js`, `ink6.js`, `ink7.js`; maps `maps5.js`, `maps6.js`), all driven by one word list of the
+  whole voice-over. `at()` in the later files starts searching at that file's first second, so repeated phrases resolve to the right place.
+- **A tool is drawn in the hand:** `handF(x, y, h, f, armF, foreF)` gives the front hand for a pose. Put the handle's grip there (shovel, hammer,
+  cutters). Look at tool shots at 1280 px or larger; on a contact sheet a hammer floating beside the hand is easy to miss.
+- **Dry run before a long render:** `node scripts/render.mjs --sample NAME --dry --w 640 --h 360` draws every frame (26,000 in under 2 min) and
+  lists frames that throw. Stills alone missed a map that failed only in its first 0.2 s.
+- **4K:** `setPlateScale(2)` and `keepSets(8)` when W > 2400, or painted backdrops look soft.
 
 ## HOUSE STYLE (Dec 2026): cartoon-atlas maps + ink-puppet 3D sets + round-head cartoon characters — read this first, it overrides older look rules
 

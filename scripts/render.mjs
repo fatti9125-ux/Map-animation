@@ -41,6 +41,10 @@ if (args.cues) {
   const page = await openPage();
   const T = await page.evaluate(() => ({ cues: window.SCENE.cues, shots: window.SCENE.shots }));
   console.log(JSON.stringify(T.shots)); console.log(Object.entries(T.cues).map(([k, v]) => `${k}=${(+v).toFixed(2)}`).join('  '));
+} else if (args.dry) { // draw every frame without saving it: finds a frame that throws before a long render does
+  const probe = await openPage(), total = Math.round((await probe.evaluate(() => window.SCENE.duration)) * FPS); await probe.close();
+  const bad = (await Promise.all(Array.from({ length: 4 }, async (_, w) => { const page = await openPage(); return page.evaluate(async ([w, n, fps]) => { const e = [], a = Math.floor(n * w / 4), b = Math.floor(n * (w + 1) / 4), x = document.getElementById('c').getContext('2d'); for (let f = a; f < b; f++) { try { window.SCENE.render(f / fps); } catch (q) { e.push([+(f / fps).toFixed(2), String(q.stack || q).split('\n').slice(0, 2).join(' ')]); } if (f % 20 === 0) { x.getImageData(0, 0, 1, 1); await new Promise((r) => setTimeout(r)); } } return e; }, [w, total, FPS]); }))).flat();
+  console.log(`${total} frames, ${bad.length} with an error`); const seen = new Set(); for (const [t, m] of bad) if (!seen.has(m)) { seen.add(m); console.log(t, m); }
 } else if (args.stills) {
   const outdir = path.resolve(args.outdir || 'out/stills');
   fs.mkdirSync(outdir, { recursive: true });
