@@ -14,6 +14,10 @@ export function flag(c, code, x, y, h) {
   const bands = (cols, vert) => cols.forEach((col, i) => { c.fillStyle = col; vert ? c.fillRect(i * w / cols.length, 0, w / cols.length + .5, h) : c.fillRect(0, i * h / cols.length, w, h / cols.length + .5); });
   if (code === 'su') { c.fillStyle = '#c4211e'; c.fillRect(0, 0, w, h); c.fillStyle = '#f2c230'; star(c, w * .18, h * .2, h * .1, h * .04); c.lineWidth = h * .06; c.strokeStyle = '#f2c230'; c.beginPath(); c.arc(w * .19, h * .46, h * .12, Math.PI * .1, Math.PI * 1.1); c.stroke(); c.beginPath(); c.moveTo(w * .12, h * .36); c.lineTo(w * .28, h * .58); c.stroke(); }
   else if (code === 'gdr' || code === 'frg') { bands(['#211c1e', '#c0282d', '#e8bb42']); if (code === 'gdr') { c.fillStyle = '#c0282d'; c.strokeStyle = '#e8bb42'; c.lineWidth = h * .05; c.beginPath(); c.arc(w / 2, h / 2, h * .2, 0, 7); c.fill(); c.stroke(); } }
+  else if (code === 'at') bands(['#c8303a', '#f2ece0', '#c8303a']);
+  else if (code === 'jp') { c.fillStyle = '#f6f2ea'; c.fillRect(0, 0, w, h); c.fillStyle = '#c8202e'; c.beginPath(); c.arc(w / 2, h / 2, h * .3, 0, 7); c.fill(); }
+  else if (code === 'fi') { c.fillStyle = '#f6f2ea'; c.fillRect(0, 0, w, h); c.fillStyle = '#1f4a96'; c.fillRect(w * .28, 0, w * .16, h); c.fillRect(0, h * .37, w, h * .26); }
+  else if (code === 'gr') { for (let i = 0; i < 9; i++) { c.fillStyle = i % 2 ? '#f6f2ea' : '#2a5ea8'; c.fillRect(0, i * h / 9, w, h / 9 + .5); } c.fillStyle = '#2a5ea8'; c.fillRect(0, 0, w * .37, h * .555); c.fillStyle = '#f6f2ea'; c.fillRect(w * .148, 0, w * .074, h * .555); c.fillRect(0, h * .222, w * .37, h * .111); }
   else if (code === 'pl') bands(['#f2ece0', '#d0283a']);
   else if (code === 'cs') { bands(['#f2ece0', '#d0283a']); c.fillStyle = '#1f4a96'; c.beginPath(); c.moveTo(0, 0); c.lineTo(w * .48, h / 2); c.lineTo(0, h); c.fill(); }
   else if (code === 'hu') bands(['#c8303a', '#f2ece0', '#3f8a4a']);

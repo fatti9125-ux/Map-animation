@@ -134,7 +134,8 @@ def main():
         if 'line' not in spec: continue
         a0 = fac[spec['line'][0]]['_g'].boundary
         other = unary_union([fac[n]['_g'] for n in spec['line'][1:]]).buffer(0.06)
-        seg = linemerge(a0.intersection(other))
+        inter = a0.intersection(other)
+        seg = inter if isinstance(inter, LineString) else linemerge(inter)
         segs = [seg] if isinstance(seg, LineString) else list(getattr(seg, 'geoms', []))
         out_l = []
         for L in segs:

@@ -1,0 +1,3 @@
+{"hun":{"parts":[{"c":["HUN"]}]},"aut":{"parts":[{"c":["AUT"]}]},"gdr":{"parts":[{"a1":"DEU","names":["Mecklenburg-Vorpommern","Brandenburg","Berlin","Sachsen-Anhalt","Sachsen","Thüringen"]}]},"frg":{"parts":[{"a1":"DEU","minus":true,"names":["Mecklenburg-Vorpommern","Brandenburg","Berlin","Sachsen-Anhalt","Sachsen","Thüringen"]}]},
+"bloc":{"parts":[{"c":["POL","CZE","SVK","ROU","BGR"]}]},"ussr":{"parts":[{"c":["RUS","LTU","LVA","BLR","UKR","MDA"]}]},"west":{"parts":[{"c":["FRA","BEL","NLD","LUX","DNK","ITA"]}]},"yug":{"parts":[{"c":["SVN","HRV","BIH","SRB","MNE","KOS","MKD","CHE","ALB"]}]},
+"ha":{"line":["hun","aut"]}}

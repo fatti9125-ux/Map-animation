@@ -1,0 +1,2 @@
+{"ussr":{"parts":[{"c":["RUS","LTU","LVA","EST","BLR","UKR","MDA","GEO","ARM","AZE","KAZ","UZB","TKM","KGZ","TJK"]}]},"east":{"parts":[{"c":["POL","CZE","SVK","HUN","ROU","BGR"]},{"a1":"DEU","names":["Mecklenburg-Vorpommern","Brandenburg","Berlin","Sachsen-Anhalt","Sachsen","Thüringen"]}]},"jpn":{"parts":[{"c":["JPN"]}]},
+"west":{"parts":[{"c":["FRA","GBR","BEL","NLD","LUX","DNK","NOR","ITA","GRC","TUR","ESP"]},{"a1":"DEU","minus":true,"names":["Mecklenburg-Vorpommern","Brandenburg","Berlin","Sachsen-Anhalt","Sachsen","Thüringen"]}]}}

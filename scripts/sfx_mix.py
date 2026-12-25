@@ -92,8 +92,18 @@ def train(d):
 def blast(): d = 1.1; return norm(low(d, 54, 6.5) + .8 * lp(noise(d), 1500) * dec(d, 13) + .3 * lp(noise(d), 380) * dec(d, 4.5))
 def crack(): o = np.zeros(int(SR * .6)); [put(o, norm(bp(noise(.05), 900, 5200) * dec(.05, 90)), t, g) for t, g in ((0, 1), (.05, .6), (.12, .45), (.2, .25))]; put(o, low(.3, 70, 16), 0, .7); return norm(o)
 def rise(d=.6): return norm(sweep(d, 350, 2100, .5) * np.linspace(0, 1, int(SR * d)) ** 1.5 * np.minimum(1, (d - T(d)) / .05))
-LEN = {'steps': 1, 'boots': .9, 'grass': 1, 'clap': 1, 'count': 1.2, 'tickroll': .8, 'engine': 1.6, 'train': 1.8}
-GAIN = {'whoosh': .30, 'pop': .22, 'stamp': .62, 'thud': .6, 'slide': .24, 'draw': .2, 'wire': .42, 'gate': .5, 'cell': .6, 'block': .55, 'shovel': .4, 'rake': .3, 'grass': .24, 'shutter': .55, 'paper': .3, 'clap': .3, 'leap': .42, 'land': .7, 'count': .2, 'tickroll': .16, 'patter': .24, 'ding': .26, 'bell': .28, 'tink': .3, 'alarm': .28, 'engine': .42, 'bark': .42, 'train': .42, 'blast': .8, 'crack': .5, 'rise': .26, 'steps': .4, 'boots': .42}
+def splash(): d = .7; return norm(sweep(d, 2600, 500, .8) * dec(d, 6.5) * np.minimum(1, T(d) / .015) + .35 * low(d, 90, 14))
+def burner(d): x = lp(noise(d), 900) + .35 * bp(noise(d), 900, 2600); return norm(x * (1 + .18 * np.sin(T(d) * 61)) * np.minimum(1, T(d) / .08) * np.minimum(1, (d - T(d)) / .3))
+def jet(d): return norm((sweep(d, 420, 1500, .8) + .8 * lp(noise(d), 300)) * swell(d, .38))
+def sew(d):
+    o = np.zeros(int(SR * (d + .1)))
+    for t in np.arange(0, d, .085): put(o, norm(bp(noise(.03), 1100, 4200) * dec(.03, 120) + .4 * low(.03, 170, 60)), t, .75 + .25 * R.random())
+    return norm(o)
+def cutter(): o = np.zeros(int(SR * .5)); put(o, norm(sweep(.12, 1800, 4200, .4) * swell(.12, .7)), 0, .35); put(o, norm(ring([1240, 2210, 3480], .3, 20) + .8 * bp(noise(.3), 1200, 6000) * dec(.3, 80)), .11); return norm(o)
+def hammer(): d = .24; return norm(ring([980, 2140, 3310], d, 32) * .5 + .8 * bp(noise(d), 500, 3200) * dec(d, 48) + .5 * low(d, 120, 34))
+def bikebell(): o = np.zeros(int(SR * .9)); [put(o, norm(ring([2350, 3520, 5270], .6, 8)), t, g) for t, g in ((0, 1), (.09, .7), (.3, .9), (.39, .6))]; return norm(o)
+LEN = {'burner': 1, 'jet': 1.4, 'sew': 1, 'steps': 1, 'boots': .9, 'grass': 1, 'clap': 1, 'count': 1.2, 'tickroll': .8, 'engine': 1.6, 'train': 1.8}
+GAIN = {'splash': .45, 'burner': .3, 'jet': .42, 'sew': .24, 'cutter': .45, 'hammer': .42, 'bikebell': .2, 'whoosh': .30, 'pop': .22, 'stamp': .62, 'thud': .6, 'slide': .24, 'draw': .2, 'wire': .42, 'gate': .5, 'cell': .6, 'block': .55, 'shovel': .4, 'rake': .3, 'grass': .24, 'shutter': .55, 'paper': .3, 'clap': .3, 'leap': .42, 'land': .7, 'count': .2, 'tickroll': .16, 'patter': .24, 'ding': .26, 'bell': .28, 'tink': .3, 'alarm': .28, 'engine': .42, 'bark': .42, 'train': .42, 'blast': .8, 'crack': .5, 'rise': .26, 'steps': .4, 'boots': .42}
 
 def main(stem):
     J = json.load(open(stem + '.sfx.json')); dur = J['duration']; n = int(dur * SR); fx = np.zeros(n)

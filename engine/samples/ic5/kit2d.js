@@ -27,6 +27,17 @@ export async function loadCast() {
   p.youngw = { col: '#c9953a', long: 1, sleeve: '#c9953a', belt: '#7a5420', shoe: '#2a2020', gear: 'braid', hair: '#5a3420', skin: S[0] };
   p.granny = { col: '#6a5a78', long: 1, sleeve: '#6a5a78', belt: '#4a3e58', shoe: '#2a2020', gear: 'kerchief', scarf: '#d8d0c0', skin: S[1] };
   p.minister = { lead: { dw: 124, top: -150, cheek: 126, jaw: 104, chin: 146, cw: 56 }, old: 1, col: '#4c5160', sleeve: '#4c5160', leg: '#4c5160', belt: '#4c5160', shoe: '#1c1a1c', tie: '#8a2c2c', gear: 'receding', hair: '#c2bcae', skin: S[0], glasses: 1 };
+  // people of the second half
+  const cl = (col, leg = '#3a3a44') => ({ col, sleeve: col, leg, belt: '#3a2a20', shoe: '#2a2020' });
+  Object.assign(p, { fire: { ...cl('#3a4256', '#2c3242'), belt: '#d8b23a', gear: 'stahl', metal: '#c23a30', hair: '#3a2a1c', skin: S[0], buttons: 1 }, litfin: { ...cl('#e4e0d4', '#4a5060'), gear: 'crop', hair: '#2c2018', skin: S[2] }, fechter: { ...cl('#5a7a9a', '#3a3a44'), gear: 'crop', hair: '#7a5230', skin: S[2] },
+    furrer: { ...cl('#5b8a6a'), gear: 'crop', hair: '#6a4424', skin: S[0] }, digger: { ...cl('#8a7a5e', '#4a4a42'), gear: 'crop', hair: '#4a3424', skin: S[1], itemF: 'pick' }, digger2: { ...cl('#6e8494', '#4a4a42'), gear: 'linen', skin: S[2], itemF: 'pick' }, schultz: { ...p.vopo1, itemF: undefined, hair: '#a07a40', skin: S[2] },
+    peter: { ...cl('#a5553a', '#4a4a52'), gear: 'crop', hair: '#4a3424', mous: '#4a3424', skin: S[0] }, guenter: { ...cl('#4f7a86', '#3f4450'), gear: 'crop', hair: '#c09a58', skin: S[2] }, doris: { ...cl('#c98a3a'), long: 1, gear: 'modern', hair: '#6a3e22', skin: S[2] }, petra: { ...cl('#7a5a8a'), long: 1, gear: 'braid', hair: '#c9a050', skin: S[0] }, kid1: { ...cl('#4f8a5a'), gear: 'crop', hair: '#4a3424', skin: S[2] }, kid2: { ...cl('#c25a4a'), gear: 'crop', hair: '#c9a060', skin: S[0] }, kid3: { ...cl('#5a7ab0'), gear: 'crop', hair: '#8a5a30', skin: S[2] }, kid4: { ...cl('#d0a83e'), gear: 'crop', hair: '#6a4424', skin: S[1] },
+    astro: { col: '#eef0f2', sleeve: '#eef0f2', leg: '#eef0f2', belt: '#c8342a', shoe: '#c8ccd0', gear: 'crop', hair: '#6a4424', skin: S[0] }, stasi1: { ...cl('#7a7468', '#4a463e'), belt: '#5a5448', gear: 'fedora', hat: '#5a5448', skin: S[1] }, stasi2: { ...cl('#55585c', '#3a3c40'), belt: '#3e4044', gear: 'fedora', hat: '#3e4044', mous: '#3a2a20', skin: S[0] },
+    pilot: { lead: { dw: 124, cheek: 118, jaw: 80, chin: 142, cw: 40 }, ...cl('#7c8a6a', '#6c785c'), belt: '#4a4a3a', gear: 'stahl', metal: '#e9e6dc', hair: '#5a3a20', skin: S[2], buttons: 1 }, expert1: { ...cl('#5f6f8a', '#3e4658'), tie: '#7a3030', gear: 'crop', hair: '#7a5230', glasses: 1, skin: S[2] }, expert2: { ...cl('#f0efe8', '#4a5060'), long: 1, gear: 'receding', hair: '#8a7a60', skin: S[0] }, usoff: { lead: { dw: 124, top: -150, cheek: 122, jaw: 98, chin: 146, cw: 54 }, old: 1, ...cl('#33456a', '#33456a'), belt: '#33456a', tie: '#a03030', gear: 'crop', hair: '#a8a296', skin: S[0] },
+    chris: { ...cl('#4a5a78', '#33384a'), gear: 'crop', hair: '#8a5a30', skin: S[2] }, gorby: { lead: { dw: 124, top: -150, cheek: 130, jaw: 106, chin: 146, cw: 56 }, old: 1, ...cl('#3c4358', '#3c4358'), belt: '#3c4358', tie: '#9a2f34', gear: 'receding', hair: '#d8d2c6', skin: S[0] }, horn: { ...cl('#6a665c', '#6a665c'), belt: '#6a665c', tie: '#5a2a30', gear: 'receding', hair: '#c8c0b0', skin: S[1] }, mock: { ...cl('#3a4a60', '#3a4a60'), belt: '#3a4a60', tie: '#9a3034', gear: 'crop', hair: '#5a4a3c', glasses: 1, skin: S[0] },
+    hung: { ...cl('#8a7f56', '#6a6242'), gear: 'peak', hat: '#7a7048', band: '#5a6a3a', hair: '#4a3424', skin: S[1], buttons: 1 }, hungc: { ...cl('#7c724a', '#5e5638'), gear: 'peak', hat: '#6c623e', band: '#8a2f2a', hair: '#6a5a48', mous: '#5a4a3a', skin: S[0], buttons: 1 }, hungw: { ...cl('#8a7f56', '#6a6242'), gear: 'peak', hat: '#7a7048', band: '#5a6a3a', hair: '#2c2018', skin: S[0], buttons: 1, itemF: undefined },
+    jaeger: { lead: { dw: 126, top: -140, cheek: 126, jaw: 100, chin: 144, cw: 54 }, ...p.vopo1, itemF: undefined, col: '#6a7068', sleeve: '#6a7068', gear: 'peak', hat: '#6a7068', band: '#3f7a4a', hair: '#7a6a58', skin: S[0] },
+    punk: { ...cl('#c04a5a', '#3a4a70'), gear: 'crop', hair: '#d9b04a', skin: S[2] }, denim: { ...cl('#5f86b4', '#4a6a94'), gear: 'modern', hair: '#5a3420', skin: S[0] }, denimm: { ...cl('#6f94bc', '#4a6a94'), gear: 'crop', hair: '#7a4a28', mous: '#6a4020', skin: S[1] }, biker1: { ...cl('#e0703a', '#2f4a6a'), gear: 'crop', hair: '#5a3a20', skin: S[2] }, biker2: { ...cl('#3f9a8a', '#33415c'), gear: 'modern', hair: '#a8642c', skin: S[0] }, biker3: { ...cl('#d8b23a', '#3a4a5a'), gear: 'crop', hair: '#2c1c18', skin: '#a8744c' }, guardsad: { ...p.vopo2 } });
   p.colonel = { ...p.vopo1, col: '#6d7460', sleeve: '#6d7460', gear: 'peak', mous: '#5a4a3a', skin: S[1] };
 }
 const { PI } = Math, POSE = () => PUP.pose;
@@ -35,14 +46,15 @@ export const pose = {
   up: () => ({ armF: -2.6, foreF: -.4, armB: -2.5, foreB: -.4 }), wave: q => ({ armF: -2.5, foreF: -.5 + .5 * Math.sin(q), armB: .1, foreB: -.3 }), carry: () => ({ armF: -.05, foreF: -.05, armB: .12, foreB: -.1 }), chin: () => ({ armF: -1.5, foreF: -1.5, armB: -.2, foreB: -1.3 }),
   rifle: () => ({ armF: -.55, foreF: -1.1, itemF: 1.62, armB: -.5, foreB: -.9 }), cam: () => ({ armF: -1.2, foreF: -1.1, armB: -1.1, foreB: -1.1, itemF: 1.5 }), hold: () => ({ armF: -1.1, foreF: -.6, armB: -1, foreB: -.5 }), head: () => ({ armF: -1.95, foreF: -1.15, armB: -1.9, foreB: -1.2 }), reach: () => ({ armF: -1.75, foreF: -.25, armB: -1.6, foreB: -.3 }) };
 let ZOOM = 1; export const setZoom = z => { ZOOM = z; };
+let PX = 0;
 const FIG = {}, SPR = new Map(), H0 = 730;   // puppet px from the sole to the crown of a bare head
 const fig = k => FIG[k] || (FIG[k] = CAST.actor(k));
 /** a cached sprite: { c, ox, oy, s } drawn so that the sole centre is at ox, oy */
 function sprite(who, ps, face, gaze, h) {
-  const hz = h * ZOOM, q = hz > 560 ? 1000 : hz > 250 ? 560 : 260, k = who + '|' + face + '|' + gaze + '|' + q + '|' + JSON.stringify(ps, (a, b) => typeof b === 'number' ? Math.round(b * 12) : b);
+  const hz = h * ZOOM, q = hz > 1080 ? 1600 : hz > 560 ? 1000 : hz > 250 ? 560 : 260, k = who + '|' + face + '|' + gaze + '|' + q + '|' + JSON.stringify(ps, (a, b) => typeof b === 'number' ? Math.round(b * 12) : b);
   let r = SPR.get(k); if (r) { SPR.delete(k); SPR.set(k, r); return r; }
   const s = q / H0, w = Math.round(1080 * s), hh = Math.round(1130 * s), c = document.createElement('canvas'); c.width = w; c.height = hh; const g = c.getContext('2d'), P = fig(who), oy = hh - 40 * s;
-  PUP.draw2D(g, P, POSE().stand(0, { torso: 0, head: 0, ...ps, y: PUP.HIP, face, gaze }), w / 2, oy, s); r = { c, ox: w / 2, oy, s }; SPR.set(k, r); if (SPR.size > 260) SPR.delete(SPR.keys().next().value); return r;
+  PUP.draw2D(g, P, POSE().stand(0, { torso: 0, head: 0, ...ps, y: PUP.HIP, face, gaze }), w / 2, oy, s); r = { c, ox: w / 2, oy, s }; SPR.set(k, r); PX += w * hh; while (PX > 1.1e8 && SPR.size > 40) { const a = SPR.keys().next().value, b = SPR.get(a); PX -= b.c.width * b.c.height; b.c.width = 0; SPR.delete(a); } return r;
 }
 /** draw one person. x, y: the feet; h: height without a hat; f: 1 faces right, -1 left; go: walk phase (body rocks and hops, as in the clips); t: time for a slow breath */
 export function person(g, who, x, y, h, o = {}) {
@@ -52,12 +64,14 @@ export function person(g, who, x, y, h, o = {}) {
   if (sh) { g.save(); g.globalAlpha = .26 * a * sh * clamp(1 - up / (h * .9)); g.fillStyle = '#17131c'; g.beginPath(); g.ellipse(x, y, h * .2, h * .035, 0, 0, 7); g.fill(); g.restore(); }
   g.save(); g.globalAlpha *= a; g.translate(x, y - up); g.rotate(rot); g.scale(f * k, k * br * sq); g.drawImage(S.c, -S.ox, -S.oy); g.restore();
 }
+/** where the front hand is for a pose (armF, foreF), so a tool can be drawn in it */
+export const handF = (x, y, h, f, a, b) => [x + f * h * (.055 + .139 * (Math.sin(-a) + Math.sin(-a - b))), y + h * (-.46 + .139 * (Math.cos(a) + Math.cos(a + b)))];
 export const handAt = (x, y, h, f = 1, side = 1) => [x + f * side * h * .125, y - h * .19];   // where the 'carry' hand hangs
 /** many people: list of [who, x, y, h, o]; painted back to front */
 export const people = (g, L) => L.filter(Boolean).sort((a, b) => a[2] - b[2]).forEach(q => person(g, ...q));
 
 // ---------------------------------------------------------------- paint helpers for backdrops
-export const X0 = -160, Y0 = -90, PW = 2240, PH = 1260, PS = 1.3;
+export const X0 = -160, Y0 = -90, PW = 2240, PH = 1260; let PS = 1.3; export const setPlateScale = v => { PS = v; };
 export function plate(fn, w = PW, h = PH, x0 = X0, y0 = Y0, s = PS) { const c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); const g = c.getContext('2d'); g.setTransform(s, 0, 0, s, -x0 * s, -y0 * s); g.lineJoin = g.lineCap = 'round'; fn(g); return { c, x0, y0, w, h }; }
 export const put = (g, P) => g.drawImage(P.c, P.x0, P.y0, P.w, P.h);
 export const vg = (g, y0, y1, ...cs) => { const q = g.createLinearGradient(0, y0, 0, y1); cs.forEach((c, i) => q.addColorStop(cs.length > 1 ? i / (cs.length - 1) : 0, c)); return q; };

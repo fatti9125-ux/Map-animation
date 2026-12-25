@@ -260,4 +260,5 @@ export function scenes({ g, at, shot, fx, map, W, H }) {
   for (let i = 0; i < 5; i++) fx(tcb + .1 + i * .26, 'block', .6);
   shot('The Wall', twl, (t, u, k) => { cam([960, 620, 1.12], [960, 580, 1.0], clamp(u / 2.6)); put(g, set('street')); S.blockWall(g, -160, 2080, 860, 190 + 190 * eout(u / .7), 1, { rows: 6 }); if (u > .5) S.wireRow(g, -160, 2080, 482, 30, eout((u - .5) / .7)); people(g, [['vopoG', 1500, 965, 400, { f: -1, t, p: P.rifle() }], ['vopo2', 1680, 975, 400, { f: -1, t }], ['ewoman', 700, 985, 400, { f: -1, t, gaze: [0, -1] }], ['echild', 850, 995, 285, { f: -1, t, gaze: [0, -1] }], ['eman', 540, 980, 410, { f: 1, t, gaze: [0, -1] }]]); T('THE BERLIN WALL', 960, 220, 140, t, twl + .55); });
   fx(twl, 'block', .9); fx(twl + .25, 'block', .8); fx(twl + .55, 'stamp', .9);
+  return { cam, still, flat, T, Tag, arrow, dust, nightOn, rows, small, wire, west, east, mapBoard, G, WC, EC, wallShot: null };
 }
