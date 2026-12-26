@@ -51,7 +51,7 @@ const FIG = {}, SPR = new Map(), H0 = 730;   // puppet px from the sole to the c
 const fig = k => FIG[k] || (FIG[k] = CAST.actor(k));
 /** a cached sprite: { c, ox, oy, s } drawn so that the sole centre is at ox, oy */
 function sprite(who, ps, face, gaze, h) {
-  const hz = h * ZOOM, q = hz > 1080 ? 1600 : hz > 560 ? 1000 : hz > 250 ? 560 : 260, k = who + '|' + face + '|' + gaze + '|' + q + '|' + JSON.stringify(ps, (a, b) => typeof b === 'number' ? Math.round(b * 12) : b);
+  const hz = h * ZOOM, q = hz > 2100 ? 2600 : hz > 1080 ? 1600 : hz > 560 ? 1000 : hz > 250 ? 560 : 260, k = who + '|' + face + '|' + gaze + '|' + q + '|' + JSON.stringify(ps, (a, b) => typeof b === 'number' ? Math.round(b * 12) : b);
   let r = SPR.get(k); if (r) { SPR.delete(k); SPR.set(k, r); return r; }
   const s = q / H0, w = Math.round(1080 * s), hh = Math.round(1130 * s), c = document.createElement('canvas'); c.width = w; c.height = hh; const g = c.getContext('2d'), P = fig(who), oy = hh - 40 * s;
   PUP.draw2D(g, P, POSE().stand(0, { torso: 0, head: 0, ...ps, y: PUP.HIP, face, gaze }), w / 2, oy, s); r = { c, ox: w / 2, oy, s }; SPR.set(k, r); PX += w * hh; while (PX > 1.1e8 && SPR.size > 40) { const a = SPR.keys().next().value, b = SPR.get(a); PX -= b.c.width * b.c.height; b.c.width = 0; SPR.delete(a); } return r;

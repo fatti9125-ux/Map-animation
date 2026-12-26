@@ -37,6 +37,18 @@ Working example: `engine/samples/ic5.js` (one sample = people scenes + maps), `i
   lists frames that throw. Stills alone missed a map that failed only in its first 0.2 s.
 - **4K:** `setPlateScale(2)` and `keepSets(8)` when W > 2400, or painted backdrops look soft.
 
+### Vertical shorts in the CURRENT LOOK (9:16; working example `engine/samples/ic_short_wall.js` + `ic5/setsv.js`)
+
+"Resize it, the characters and everything": **re-stage every scene for the tall frame; never crop or shrink the 16:9 film.**
+
+- **Story:** one complete arc cut from the user's own voice-over with `scripts/splice_ranges.py` (up to ~2 min). Transcribe the finished cut again to prove that no word is clipped.
+- **Design units 1080 x 1920.** Bands: titles y 170-430, picture 440-1360, captions at y 1490; below ~1560 only floor or map, because the app puts its buttons there.
+- **Sets:** `vset(name, kind)` in `setsv.js` (street, meadow, strip, press, room, check, gallery, dawn): 1400 x 2150 plates with high houses and deep perspective, so the height is used. Build new ones the same way with `tall(g => …)`.
+- **People are bigger than in 16:9:** leads 700-850 units high, close-ups 1100-1350, front crowd row about 640, back rows 520 and 430. Two or three people in front, the rest in depth. Heads stay under the title band.
+- **Maps** run north-south: Europe about 24 degrees wide, Germany 9.6, Berlin 0.72. Line and label scale is 1.5 x U. Put place tags beside the shape, never under the captions.
+- **Captions:** at most 3 words, each phrase split evenly, Lilita One 92, the spoken word in gold. Titles auto-fit to 980 wide.
+- **Pace:** 45-50 pictures in 2 min; cut inside a shot when it passes 3 s. The first title is on screen at frame 0.
+
 ## HOUSE STYLE (Dec 2026): cartoon-atlas maps + ink-puppet 3D sets + round-head cartoon characters — read this first, it overrides older look rules
 
 The user changed the map animation style to match their supplied *Second Punic War Part 3* reference. Full measurements
