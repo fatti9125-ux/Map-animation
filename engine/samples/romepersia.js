@@ -14,7 +14,7 @@ export async function create(canvas, W, H) {
   /** time of a phrase; from: search after this time */
   const at = (phr, off = 0, from = 0) => { const p = phr.split(/\s+/).map(norm); for (let i = 0; i < WS.length; i++) if (tl.words[i].t0 >= from - .3 && p.every((q, j) => WS[i + j] === q)) return tl.words[i].t0 + off; throw new Error('no phrase: ' + phr); };
   const sfx = [], fx = (t, kind, vol = .5, dur) => sfx.push([+Math.max(0, t).toFixed(3), kind, vol, ...(dur ? [dur] : [])]);
-  if (W > 2400) { setPlateScale(2); keepSets(8); }
+  if (W > 2400) { setPlateScale(2); keepSets(3); }
   await loadRP();
   const shots = [], shot = (name, t0, draw) => shots.push({ name, t0, draw }), map = (name, t0) => shots.push({ name, t0, map: 1 });
   const { D } = await maps({ canvas, ctx, W, H, at, fx }), A = { g: ctx, at, shot, fx, map, W, H }; A.X = tools(A); part1(A); part2(A);
