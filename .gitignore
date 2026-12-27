@@ -26,3 +26,6 @@ films/IronCurtain/voice/
 films/reports/Map-animation/IronCurtain/
 films/reports/Map-animation/channel_ledger.json
 films/*/node_modules
+
+# Rome and Persia: the user's unpublished voice-over and its transcript stay local
+data/romepersia/

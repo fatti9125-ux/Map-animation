@@ -80,17 +80,18 @@ def main():
         by[f['properties']['ADM0_A3']] = g.intersection(bb).buffer(0)
     land = unary_union(list(by.values()))
 
-    def to_px(geom, tol, smooth=2, minarea=0):
+    def to_px(geom, tol, smooth=2, minarea=0, holes=False):
         polys = [geom] if isinstance(geom, Polygon) else list(getattr(geom, 'geoms', []))
         res = []
+        polys = [q for q in polys if isinstance(q, Polygon) and not q.is_empty]
+        polys += [Polygon(r) for q in polys for r in q.interiors] if holes else []   # inland seas (the Caspian) are holes in the land
         for p in polys:
-            if p.is_empty or not isinstance(p, Polygon): continue
-            ring = [P(*c) for c in p.exterior.coords]
+            ring = [P(*c) for c in p.exterior.segmentize(.5).coords]
             pp = Polygon(ring)
             if pp.area < minarea: continue
             pp = pp.simplify(tol)
             if pp.is_empty or not isinstance(pp, Polygon): continue
-            pts = list(pp.exterior.coords)[:-1]
+            pts = list(pp.exterior.segmentize(tol * 14).coords)[:-1]
             if len(pts) < 3: continue
             res.append([[round(x, 1), round(y, 1)] for x, y in chaikin(pts, smooth)])
         return res
@@ -99,6 +100,8 @@ def main():
     m = Image.new('L', (W * 2, H * 2), 0); d = ImageDraw.Draw(m)
     for poly in to_px(land, 0.6, 1):
         d.polygon([(x * 2, y * 2) for x, y in poly], fill=255)
+    for q in (land.geoms if hasattr(land, 'geoms') else [land]):
+        for r in q.interiors: d.polygon([(x * 2, y * 2) for x, y in (P(*c) for c in r.coords)], fill=0)
     m = m.resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.6))
     a = np.asarray(plate).astype(np.float32)
     # gentle grade: a touch more saturation/contrast on land
@@ -109,13 +112,15 @@ def main():
     Image.fromarray(a.astype(np.uint8)).save(out / 'plate.jpg', quality=90)
 
     tol = W * 0.0006
-    layers = {'coast': to_px(land, tol, 2, minarea=(W * 0.0012) ** 2)}
+    layers = {'coast': to_px(land, tol, 2, minarea=(W * 0.0012) ** 2, holes=True)}
     A1 = None
     for name, spec in fac.items():
-        if 'line' in spec: continue
+        if 'line' in spec or 'pts' in spec: continue
         pieces = []
         for part in spec['parts']:
-            g = unary_union([by[c] for c in part.get('c', []) if c in by])
+            g = unary_union([by[c] for c in part.get('c', []) if c in by]) if 'c' in part or 'a1' in part else land
+            if 'poly' in part: g = g.intersection(Polygon(part['poly']).buffer(0))   # a historical area drawn by hand, lon/lat
+            for c in part.get('cutpoly', []): g = g.difference(Polygon(c).buffer(0))
             if 'a1' in part:   # admin-1 regions of one country, e.g. {"a1": "DEU", "names": [...], "minus": true}
                 if A1 is None: A1 = json.load(open(ROOT / 'data/raw/admin1.geojson'))['features']
                 sub = unary_union([shape(f['geometry']) for f in A1 if f['properties'].get('adm0_a3') == part['a1'] and f['properties'].get('name') in part['names']]).buffer(0)
@@ -125,12 +130,13 @@ def main():
             pieces.append(g)
         spec['_g'] = unary_union(pieces).buffer(0)
     for name, spec in fac.items():
-        if 'line' in spec: continue
+        if 'line' in spec or 'pts' in spec: continue
         layers[name] = to_px(spec['_g'], tol, 2, minarea=(W * 0.002) ** 2)
     from shapely.ops import linemerge
     from shapely.geometry import LineString, MultiLineString
     lines = {}
     for name, spec in fac.items():   # {"line": ["east", "west", "neutral"]}: the border between the first faction and the others
+        if 'pts' in spec: lines[name] = [[[round(P(x, y)[0], 1), round(P(x, y)[1], 1), round(y, 3)] for x, y in L] for L in spec['pts']]   # rivers, frontiers, routes
         if 'line' not in spec: continue
         a0 = fac[spec['line'][0]]['_g'].boundary
         other = unary_union([fac[n]['_g'] for n in spec['line'][1:]]).buffer(0.06)

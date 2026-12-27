@@ -37,6 +37,17 @@ Working example: `engine/samples/ic5.js` (one sample = people scenes + maps), `i
   lists frames that throw. Stills alone missed a map that failed only in its first 0.2 s.
 - **4K:** `setPlateScale(2)` and `keepSets(8)` when W > 2400, or painted backdrops look soft.
 
+### Ancient wars in the CURRENT LOOK (working example `engine/samples/romepersia.js` + `rp/`)
+
+- `rp/kit.js`: the cast (legionaries, Parthian archers, cataphracts, kings) and `mount()` for riders: `go` stand/walk/trot/gallop, `arms` rein/aim/loose/couch/up/point,
+  `turn: 1` shoots back over the horse's tail. `kneel()`, camels with arrow packs. `rp/sets.js`: backdrops, siege machines, eagles, fire, arrows, flags.
+- `rp/tools.js`: `legion()` block, `riders()` line, `square()` hollow square, `circle()` archers riding round it, `shots()` arrows. Use these before drawing a new crowd.
+- Big formations need the `field` backdrop (horizon near the top). On `plain`, riders behind the square end up in the sky.
+- `rp/maps.js`: `front(t, k, off)` draws the glowing frontier, `slide(off)` recolours the land when it moves; `score()` is the Rome : Persia board. Keep little armies on land, and year tiles away from them.
+- Losses are told with a helmet, a sword in the ground, an empty hill or a face. Never show wounds or a body.
+- Whisper splits "30,000" into "30" + ",000": join the two before writing the timeline, or `at('around 30000')` finds nothing.
+- Titles say only what the voice says at that moment.
+
 ### Vertical shorts in the CURRENT LOOK (9:16; working example `engine/samples/ic_short_wall.js` + `ic5/setsv.js`)
 
 "Resize it, the characters and everything": **re-stage every scene for the tall frame; never crop or shrink the 16:9 film.**
