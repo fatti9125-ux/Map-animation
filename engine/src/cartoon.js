@@ -103,6 +103,12 @@ export function drawMap(ctx, M, cam, W, H, U, { sWide, fills = [] }) {
     ctx.save(); ctx.clip(M.paths[f.over || f.layer]); ctx.beginPath(); ctx.arc(f.grow.at[0], f.grow.at[1], f.grow.r, 0, Math.PI * 2);
     ctx.strokeStyle = '#fff'; ctx.lineWidth = lw * 0.9; ctx.stroke(); ctx.restore();
   }
+  // border line where a grown area meets another fill for good (edge: plate px points, null = new line), shown as far as the growth has reached
+  for (const f of fills) if (f.edge && f.grow && f.grow.r > 0) {
+    ctx.save(); ctx.beginPath(); ctx.arc(f.grow.at[0], f.grow.at[1], f.grow.r, 0, Math.PI * 2); ctx.clip(); ctx.clip(M.paths[f.edgeIn || f.layer]);
+    for (const [st, w] of [['rgba(4,3,20,0.35)', lw * 2.1], ['#fff', lw]]) { ctx.beginPath(); f.edge.forEach((p, i) => p && (f.edge[i - 1] ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.strokeStyle = st; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.stroke(); }
+    ctx.restore();
+  }
   ctx.restore();
   // faint corner vignette
   const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 1.05);

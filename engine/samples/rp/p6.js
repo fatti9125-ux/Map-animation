@@ -3,13 +3,14 @@ import * as K from './kit.js';
 import * as S0 from './sets.js';
 import * as V3 from './sets3.js';
 import { crownFallen } from './p5.js';
+import { levantGrow, egyptGrow } from './maps.js';
 import { qcard } from '../ironcurtain_map.js';
 const { lerp, clamp, hash, line, poly, box, blob } = K, Y = '#ffe066', RD = '#ff7a5a', BLU = '#8fe0ff', GRN = '#8ff0b0', AR = ['arab1', 'arab2', 'arab3', 'arab4'];
 export function part6({ g, X, at, fx }, { S, M, P, R, block, legion, Mp }) {
   const { riders, eout, ease } = X, { VA, VB, V, k, base, fl, at2, tag, arrow, troop, pin, year, route, head, A: MA, B: MB, RED, GOLD, OLIVE, GREEN } = Mp, U = Mp.U, BL = ['bleg1', 'bleg2'], GOL = ['cata', 'par1', 'cata2', 'par3'], PF = ['pguard', 'par2', 'par1'];
   const gr = (layer, lo, la, r, q) => ({ layer, color: GREEN, grow: { at: MA.ll(lo, la), r: Math.max(.1, MA.pxd * r * clamp(q)) } });
   /** the 630s: s = how far the green has gone in Syria, i in Iraq, p in all Persia, e in Egypt (0..1) */
-  const cal = ({ s = 0, i = 0, p = 0, e = 0, a = 1 } = {}) => [{ layer: 'west', color: '#8a5f86' }, { layer: 'romeE', color: RED }, { layer: 'armenia', color: OLIVE }, { layer: 'persia', color: GOLD }, a >= 1 ? { layer: 'arabia', color: GREEN } : gr('arabia', 42, 23, 24, a), i || p ? gr('persia', 44, 29.5, 30, Math.max(p, i * .19)) : 0, s ? gr('levant', 38, 30, 12, s) : 0, e ? gr('egypt', 35, 29, 14, e) : 0].filter(Boolean);
+  const cal = ({ s = 0, i = 0, p = 0, e = 0, a = 1 } = {}) => [{ layer: 'west', color: '#8a5f86' }, { layer: 'romeE', color: RED }, { layer: 'armenia', color: OLIVE }, { layer: 'persia', color: GOLD }, a >= 1 ? { layer: 'arabia', color: GREEN } : gr('arabia', 42, 23, 24, a), i || p ? gr('persia', 44, 29.5, 30, Math.max(p, i * .19)) : 0, s ? levantGrow(MA, GREEN, 38, 30, Math.max(.1, MA.pxd * 12 * clamp(s)), !e) : 0, e ? egyptGrow(MA, GREEN, 35, 29, Math.max(.1, MA.pxd * 14 * clamp(e))) : 0].filter(Boolean);
   const pole = (x, y, h, t, s = 90) => { line(g, [[x, y], [x, y - h]], 13); line(g, [[x, y], [x, y - h]], 7, '#8a5a34'); g.save(); g.translate(x, y - h + s * .62); g.transform(1, .04 * Math.sin(t * 3), 0, 1, 0, 0); S0.flagRP(g, 'arab', s * .82, 0, s); g.restore(); };
   const burn = (t, L) => { for (const [x, y, s] of L) { S0.smoke(g, x, y - 30, s * .9, t, '#43384a', .55, 7, .5); S0.fire(g, x, y, s, t, x); } };
   const card = (n, text, w, t, t0, y = 135) => { X.flat(); g.save(); g.translate(960, y); g.scale(1.75, 1.75); qcard(g, n, text, 0, 0, w, t, t0, 1); g.restore(); };
