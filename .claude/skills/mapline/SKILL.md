@@ -60,6 +60,18 @@ Working example: `engine/samples/ic5.js` (one sample = people scenes + maps), `i
 - Small armies on maps act too: `troop(..., { to: [dx, dy, start, seconds], mood, do })` marches them.
 - Check with a model sheet (`--sample rp/test3`), two stills per shot (0.3 s after the cut and near the end), and motion strips 0.1 s apart.
 
+#### Long films: write shots with the short scene language (`engine/samples/rp/scene.js`, examples `rp/p3.js` … `p6.js`)
+
+- `S('spoken phrase', 'set:light', camA, camB, (u, t) => [...], {...})` is one acted shot that starts on a spoken phrase. `m: ['later phrase']` makes marks `a`, `b`, `c`, and faces, arms,
+  titles and sounds all hang on the same marks: `P('trajan', x, y, h, 'worried a:shock a+.6:sad', 'idle a:recoil')`, `T: [['TOO OLD', 960, 160, 110, 'a']]`, `s: [['a', 'pop', .5]]`.
+- `R()` is a rider, `block()` a crowd of any people, `legion()` Romans with standards, `M()` a map shot (`Mp.base`, `tag`, `arrow`, `troop`, `route`, `pin`, `year`). `crash`, `jolt`, `whip`, `dust`, `score` are options.
+- About 10 shots a minute per 10-15 lines of code; one new picture for every sentence, a map every 3-5 shots.
+- People: `rp/cast.js` + `rp/cast2.js`; places and props: `rp/sets.js`, `rp/sets2.js`, `rp/sets3.js`. Look at `--sample rp/test4` before drawing a new one.
+- Maps: draw one clip for all circles of the same colour, or faint seams show. Put big titles at the bottom of a map (y 985) and keep place names away from the arrows.
+- Sacred or revered people (here Khalid ibn al-Walid and Sa'd ibn Abi Waqqas): calm, dignified, no comic faces, no crash zoom. Tell the user how they are shown and offer riders without faces instead.
+- Death is only suggested: a cloak and a crown on the floor, a fallen helmet, faces that react. No wounds.
+- 4K: render pieces of 28 s (`--from --to`) with 3 workers, then join with `-c copy`. Finished pieces can be reused when only the end of a film is new (the joint must fall on a piece edge).
+
 ### Vertical shorts in the CURRENT LOOK (9:16; working example `engine/samples/ic_short_wall.js` + `ic5/setsv.js`)
 
 "Resize it, the characters and everything": **re-stage every scene for the tall frame; never crop or shrink the 16:9 film.**
