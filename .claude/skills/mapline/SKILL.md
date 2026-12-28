@@ -48,6 +48,18 @@ Working example: `engine/samples/ic5.js` (one sample = people scenes + maps), `i
 - Whisper splits "30,000" into "30" + ",000": join the two before writing the timeline, or `at('around 30000')` finds nothing.
 - Titles say only what the voice says at that moment.
 
+#### Acting (user, 28 Dec 2026: "characters showing no expression, and not properly animated") — required in every people scene
+- **Never leave a figure standing with a neutral face.** Each person needs a feeling that fits the sentence and a gesture that shows it. Calm-only casts were rejected.
+- Use the acting layer `engine/samples/rp/act.js` (through `rp/kit.js` `person` / `mount` and `rp/tools.js` `legion` / `riders` / `square`):
+  - `face: [[0, 'smug'], [1.1, 'shock']]` and `do: [[0, 'folded'], [1.1, 'scared']]`, in seconds since the shot began. Put the change **on the word**. One or two changes per shot, then hold.
+  - Crowds: `mood` (calm stern war fear terror sad joy tired smug mean doubt hit) gives each member another face; `do` with `some: 3` lets every third one act.
+  - Speaker: `say: [[t0, t1]]` moves the mouth and `do: 'talk'` the hand. Listeners react a little later.
+  - Riders: `arms` = rein up couch charge aim shoot loose order raise laugh point wave.
+- Camera for reactions: `crash(u, t0, A, B)` (crash-in), `jolt(u, t0)` (impact shake), shot options `{ whip: 1 }`, `{ dive: 1 }`, `{ crash: t0 }` (adds the whoosh).
+- **Shields must not hide faces.** Keep the shield row below the eyes. Keep titles off heads and bodies: use the sky band or the empty side.
+- Small armies on maps act too: `troop(..., { to: [dx, dy, start, seconds], mood, do })` marches them.
+- Check with a model sheet (`--sample rp/test3`), two stills per shot (0.3 s after the cut and near the end), and motion strips 0.1 s apart.
+
 ### Vertical shorts in the CURRENT LOOK (9:16; working example `engine/samples/ic_short_wall.js` + `ic5/setsv.js`)
 
 "Resize it, the characters and everything": **re-stage every scene for the tall frame; never crop or shrink the 16:9 film.**

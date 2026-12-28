@@ -1,6 +1,8 @@
 // Rome and Persia: the cast (Romans in red, Persians in gold, purple and teal) and mounted / animal sprites, on top of the flat 2D scene kit of ic5/kit2d.js.
 export * from '../ic5/kit2d.js';
-import { loadCast, setZoom as zoom0, clamp, hash, person } from '../ic5/kit2d.js';
+import { loadCast, setZoom as zoom0, clamp, hash, person as person0 } from '../ic5/kit2d.js';
+import { actPerson, actMount } from './act.js';
+export { clock, CLK, MOODS, mood } from './act.js';
 let Z = 1; export const setZoom = z => { Z = z; zoom0(z); };
 const SK = ['#f3cfb0', '#eec09a', '#e7b48a', '#dba577'];
 export async function loadRP() {
@@ -11,7 +13,7 @@ export async function loadRP() {
     // ---- Rome
     leg1: { ...p.legionary, ...rom, skin: SK[0], shirt: 1, gear: 'galea', plume: '#b3202a' }, leg2: { ...p.legionary, ...rom, skin: SK[1], leg: SK[1], shirt: 1, plume: '#b3202a', beard: '#5a3a24' }, leg3: { ...p.legionary, ...rom, skin: SK[2], leg: SK[2], shirt: 1, plume: '#b3202a' },
     legS: { ...p.legionary, ...rom, skin: SK[0], shirt: 1, itemF: 'gladius' }, legE: { ...rom, skin: SK[1], leg: SK[1], shirt: 1, gear: 'galea' }, legE2: { ...rom, skin: SK[0], shirt: 1, gear: 'crop', hair: '#4a3424' }, legE3: { ...rom, skin: SK[2], leg: SK[2], shirt: 1, gear: 'crop', hair: '#8a5a30', beard: '#8a5a30' },
-    cent: { ...p.centurion, ...rom, skin: SK[1], leg: SK[1], shirt: '#8f2a24', itemB: undefined }, eagle: { ...rom, skin: SK[0], shirt: 1, gear: 'galea', itemF: 'aquila' }, signum: { ...rom, skin: SK[2], leg: SK[2], shirt: 1, gear: 'galea', itemF: 'signum' },
+    cent: { ...p.centurion, ...rom, skin: SK[1], leg: SK[1], shirt: '#8f2a24', itemB: undefined, itemF: undefined }, eagle: { ...rom, skin: SK[0], shirt: 1, gear: 'galea', itemF: 'aquila' }, signum: { ...rom, skin: SK[2], leg: SK[2], shirt: 1, gear: 'galea', itemF: 'signum' },
     archerR: { col: '#8a7a4a', sleeve: '#8a7a4a', leg: SK[1], shoe: '#5a3520', belt: '#5a3520', gear: 'crop', hair: '#3a2a20', skin: SK[1], itemB: 'bow' },
     cavR: { ...rom, skin: SK[1], shirt: 1, gear: 'galea', itemF: 'spear', itemB: 'rshield', shC: '#b0392c', shD: '#e0b440', horse: { col: '#8a4f2c', saddle: '#b3202a' } },
     valerian: { lead: L({ jaw: 98, chin: 150 }), old: 1, col: '#f1e6cf', sleeve: '#f1e6cf', leg: SK[0], shoe: '#6a2a4a', cuirass: '#d0a043', strip: '#6a2f6a', cloak: '#7a2f86', gear: 'laurel', metal: '#dcb23c', hairG: 'receding', hair: '#c9c2b4', beard: '#cfc8ba', skin: SK[0] },
@@ -37,20 +39,23 @@ export async function loadRP() {
     arab1: { col: '#f0ead8', long: 1, sleeve: '#f0ead8', belt: '#2f7a4a', shoe: '#5a3520', mantle: '#2f8a5a', gear: 'turban', hat: '#f4efe2', hair: '#2c1c18', beard: '#2c1c18', skin: SK[2], itemF: 'spear', horse: { col: '#efe8da', mane: '#b8ac98', saddle: '#2f7a4a' } }, arab2: { col: '#d9cdb0', long: 1, sleeve: '#d9cdb0', belt: '#8a5a2a', shoe: '#5a3520', mantle: '#3f6f4a', gear: 'turban', hat: '#2f7a4a', hair: '#2c1c18', beard: '#2c1c18', skin: SK[3], itemF: 'sword', horse: { col: '#6a3f28', mane: '#1a1214', saddle: '#c9973f' } } });
 }
 // ---------------------------------------------------------------- riders and animals. Units: puppet px; a person is 730 tall, a rider's crown is at 1215
+/** a person who acts: see act.js for o.face, o.do, o.say, o.go, o.run, o.in, o.mood */
+export const person = (g, who, x, y, h, o = {}) => { const q = actPerson(who, x, y, h, o, h * Z); if (q) person0(g, ...q); };
 const FIG = {}, SPR = new Map(); let PX = 0;
 const POSE = { stand: (ph, o) => PUP.pose.mount(ph, o), walk: (ph, o) => PUP.pose.trot(ph, { body: 0, ...o }), trot: (ph, o) => PUP.pose.trot(ph, o), gallop: (ph, o) => PUP.pose.gallop(ph, o) };
 const ARMS = { rein: { armF: -.7, foreF: -.95, armB: -.75, foreB: -.6 }, aim: { armB: -1.62, foreB: -.02, itemB: 1.64, armF: -1.05, foreF: -2 }, loose: { armB: -1.62, foreB: -.02, itemB: 1.64, armF: -1.5, foreF: -.6 }, couch: { armF: -.75, foreF: -.75, itemF: 2.78, armB: -.95, foreB: -.5 }, up: { armF: -.7, foreF: -.95, itemF: 1.6, armB: -.75, foreB: -.6 }, point: { armF: -1.5, foreF: -.1, armB: -.7, foreB: -.6 }, charge: { armF: -1.3, foreF: -.5, itemF: 3.2, armB: -.7, foreB: -.7 }, raise: { armF: -2.5, foreF: -.3, itemF: 2.8, armB: -.75, foreB: -.6 } };
 const make = who => FIG[who] || (FIG[who] = who[0] === '@' ? (who.startsWith('@camel') ? PUP.toonCamel({ pack: who.includes('p'), col: who.endsWith('2') ? '#b5834c' : who.endsWith('3') ? '#d8b07a' : '#c89a5e', cloth: who.endsWith('2') ? '#2f7a78' : who.endsWith('3') ? '#7a3f8a' : '#a8322a' }, 3) : PUP.toonHorse({ '@horse': { col: '#8a5a34', bridle: 1 }, '@horse2': { col: '#4a3228', mane: '#1a1214', bridle: 1, saddle: '#7a3a2a' }, '@horseR': { col: '#e4dccc', mane: '#a89c88', bridle: 1, saddle: '#b3202a' }, '@mule': { col: '#8d7d6a', mane: '#4a4038', bridle: 1 } }[who], 5)) : CAST.rider(who));
 /** a rider or an animal. y: the hooves; h: the height a standing person would have here. go: stand | walk | trot | gallop; ph: leg phase; arms: a key of ARMS or an object; turn: 1 = the rider looks back over the tail */
 export function mount(g, who, x, y, h, o = {}) {
-  const { f = 1, go = 'stand', ph = 0, arms = 'rein', turn = 0, face = 'dots', gaze = [0, 0], a = 1, sh = 1, rot = 0, head = null } = o, N = go === 'stand' ? 1 : 10, i = go === 'stand' ? 0 : ((Math.round(ph / (2 * Math.PI) * N) % N) + N) % N, lead = CAST.people[who]?.lead;
-  const fc = lead && face === 'dots' ? 'neutral' : face, hz = h * Z, q = hz > 900 ? 1300 : hz > 520 ? 760 : hz > 260 ? 440 : hz > 130 ? 230 : 120, key = [who, go, i, typeof arms === 'string' ? arms : JSON.stringify(arms), turn, fc, gaze, q, head].join('|'), k = who.startsWith('cata') ? 1.35 : 1;
+  if (who[0] !== '@') o = actMount(who, x, y, h, o, h * Z);
+  const { dy = 0, xo = 0, f = 1, go = 'stand', ph = 0, arms = 'rein', turn = 0, face = 'dots', gaze = [0, 0], a = 1, sh = 1, rot = 0, head = null } = o, N = go === 'stand' ? 1 : 10, i = go === 'stand' ? 0 : ((Math.round(ph / (2 * Math.PI) * N) % N) + N) % N, lead = CAST.people[who]?.lead;
+  const fc = lead && face === 'dots' ? 'neutral' : face, hz = h * Z, q = hz > 900 ? 1300 : hz > 520 ? 760 : hz > 260 ? 440 : hz > 130 ? 230 : 120, key = [who, go, i, typeof arms === 'string' ? arms : JSON.stringify(arms, (z, v) => typeof v === 'number' ? Math.round(v * 11) : v), turn, fc, gaze, q, head].join('|'), k = who.startsWith('cata') ? 1.35 : 1;
   let S = SPR.get(key); if (S) { SPR.delete(key); SPR.set(key, S); } else {
     const s = q / 730, X = 860 * k, top = 1720, w = Math.ceil(2 * X * s), hh = Math.ceil((top + 60) * s), c = document.createElement('canvas'); c.width = w; c.height = hh; const cg = c.getContext('2d');
     const ps = POSE[go](i / N * 2 * Math.PI, { ...(typeof arms === 'string' ? ARMS[arms] : arms), ...(head != null ? { neck: head, head: .3 + head } : {}), turn, face: fc, gaze }); PUP.draw2D(cg, make(who), ps, w / 2, top * s, s); S = { c, ox: w / 2, oy: top * s, s }; SPR.set(key, S); PX += w * hh;
     while (PX > 9e7 && SPR.size > 30) { const a0 = SPR.keys().next().value, b = SPR.get(a0); PX -= b.c.width * b.c.height; b.c.width = 0; SPR.delete(a0); } }
   const m = h / (730 * S.s); if (sh) { g.save(); g.globalAlpha = .26 * a * sh; g.fillStyle = '#17131c'; g.beginPath(); g.ellipse(x, y, h * .46, h * .05, 0, 0, 7); g.fill(); g.restore(); }
-  g.save(); g.globalAlpha *= a; g.translate(x, y); if (rot) g.rotate(rot); g.scale(f * m, m); g.drawImage(S.c, -S.ox, -S.oy); g.restore();
+  g.save(); g.globalAlpha *= a; g.translate(x + xo, y - dy); if (rot) g.rotate(rot); g.scale(f * m, m); g.drawImage(S.c, -S.ox, -S.oy); g.restore();
 }
 /** people and riders in one list, back to front: [who, x, y, h, o]; o.m = 1 for a rider or an animal */
 export const crowd = (g, L) => L.filter(Boolean).sort((a, b) => a[2] - b[2]).forEach(q => (q[4] && q[4].m || q[0][0] === '@' ? mount : person)(g, ...q));

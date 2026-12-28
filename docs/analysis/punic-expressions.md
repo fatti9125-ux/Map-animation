@@ -30,3 +30,20 @@ expression changes (clips 0028, 0030, 0095, 0096, 0269; 854×480, 29.97 fps). We
 22 moods for people *and* leads, on their own layer between head and hat; eyes-only moods for horse, elephant and pig. On a change:
 one closed-eye frame → new drawing + a head pop that settles in about 0.3 s → hold. People blink on their own. Tremble, sweat, tears and
 clattering teeth run on 4 small in-between drawings at 9 a second. `crash()` + `rush()` give the 6-frame blurred crash-in.
+
+## Second study: how the bodies act (Rome and Persia v2, 28 Dec 2026)
+The first version of that film had calm faces on standing figures; the user's answer was "characters showing no expression, and not properly
+animated". The clips showed what was missing:
+
+| What moves | Clips | How |
+|---|---|---|
+| Body | all | one stiff paper piece: it rocks, hops, leans and squashes **from the feet**; it never bends |
+| Walking crowd | 0017, 0293 | everyone glides, each on another beat of a left-right tilt with a small hop |
+| Panic | 0166, 0232 | both arms up and waving, mouths open, bodies leaning away |
+| Joy | 0028 | arms in a V, hopping, open red mouths |
+| Talking | 0095, 0298 | the speaker moves a hand and the head; the listener stays plain |
+| Anger in steps | 0269 | still → clenched teeth → leans forward with a red face, held |
+| Battle faces | 0293 | almost every soldier has angry brows; captors laugh while the prisoner rages (0273) |
+| Camera helps | 0166, 0028, 0264 | crash-in with 2–3 blurred frames onto the shock face; whip-pan between places; fade out of white after a map pin |
+
+Built as `engine/samples/rp/act.js`: `face`, `do` and `gaze` tracks per actor, moods for crowds, and automatic blink, glance, breath, pop and tremble.
