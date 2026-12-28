@@ -30,10 +30,10 @@ const url = `http://127.0.0.1:${server.address().port}/engine/index.html?sample=
 const browser = await chromium.launch({ args: ['--disable-web-security'] });
 async function openPage() {
   const page = await browser.newPage({ viewport: { width: W, height: H } });
-  page.on('pageerror', (e) => console.error('pageerror:', e.message));
+  page.on('pageerror', (e) => { console.error('pageerror:', e.message); if (!page.ready) process.exit(1); });
   page.on('console', (m) => { if (m.type() === 'error') console.error('console:', m.text()); });
   await page.goto(url);
-  await page.waitForFunction(() => window.READY === true, null, { timeout: 120000 });
+  await page.waitForFunction(() => window.READY === true, null, { timeout: 120000 }); page.ready = 1;
   return page;
 }
 

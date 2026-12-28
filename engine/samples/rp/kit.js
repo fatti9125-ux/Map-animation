@@ -1,6 +1,7 @@
 // Rome and Persia: the cast (Romans in red, Persians in gold, purple and teal) and mounted / animal sprites, on top of the flat 2D scene kit of ic5/kit2d.js.
 export * from '../ic5/kit2d.js';
 import { loadCast, setZoom as zoom0, clamp, hash, person as person0 } from '../ic5/kit2d.js';
+import { addCast2 } from './cast2.js';
 import { actPerson, actMount } from './act.js';
 export { clock, CLK, MOODS, mood } from './act.js';
 let Z = 1; export const setZoom = z => { Z = z; zoom0(z); };
@@ -37,6 +38,7 @@ export async function loadRP() {
     pking: { lead: L({ cheek: 120, jaw: 88 }), old: 1, col: '#c2392c', long: 1, sleeve: '#c2392c', shoe: '#5a3520', belt: '#e0b440', vband: '#e6b83e', trim: '#e6b83e', cloak: '#3f5fa0', gear: 'band', hairB: 1, hair: '#4a3a30', curl: '#5a463a', skin: SK[2], torque: 1 }, driver: { col: '#a8683a', long: 1, sleeve: '#a8683a', belt: '#5a3520', shoe: '#5a3520', gear: 'pcap', hat: '#e0c080', hair: '#2c1c18', beard: '#2c1c18', skin: SK[3], itemF: 'staff' },
     // ---- the third army
     arab1: { col: '#f0ead8', long: 1, sleeve: '#f0ead8', belt: '#2f7a4a', shoe: '#5a3520', mantle: '#2f8a5a', gear: 'turban', hat: '#f4efe2', hair: '#2c1c18', beard: '#2c1c18', skin: SK[2], itemF: 'spear', horse: { col: '#efe8da', mane: '#b8ac98', saddle: '#2f7a4a' } }, arab2: { col: '#d9cdb0', long: 1, sleeve: '#d9cdb0', belt: '#8a5a2a', shoe: '#5a3520', mantle: '#3f6f4a', gear: 'turban', hat: '#2f7a4a', hair: '#2c1c18', beard: '#2c1c18', skin: SK[3], itemF: 'sword', horse: { col: '#6a3f28', mane: '#1a1214', saddle: '#c9973f' } } });
+  addCast2(p);
 }
 // ---------------------------------------------------------------- riders and animals. Units: puppet px; a person is 730 tall, a rider's crown is at 1215
 /** a person who acts: see act.js for o.face, o.do, o.say, o.go, o.run, o.in, o.mood */

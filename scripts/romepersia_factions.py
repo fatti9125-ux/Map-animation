@@ -49,4 +49,10 @@ P = [{'poly': pers}]; A = [{'poly': armenia}]; E = [{'c': ['EGY']}]
 F = {'romeA': {'parts': core0}, 'romeB': {'parts': core0 + east64}, 'romeC': {'parts': full}, 'armenia': {'parts': A}, 'persia': {'parts': P}, 'iran': {'parts': [{'poly': iran}]},
      'levant': {'parts': levant}, 'egypt': {'parts': E}, 'arabia': {'parts': arab}, 'caliph': {'parts': arab + P + A + levant + E + [{'c': ['LBY'], 'clip': [19.6, 30.2, 25.2, 34]}]},
      'romeT': {'parts': full + A + [{'poly': pers, 'cutpoly': [iran]}]}, 'euphrates': {'pts': [EU]}, 'tigris': {'pts': [TI]}, 'nile': {'pts': [NI]}, 'front': {'pts': [front]}}
+# the split empire: the east ruled from Constantinople, the lost west, the east without the lands Persia took by 620 (romeS), and the lost provinces together (occ)
+balk = [{'c': ['GRC', 'ALB', 'MKD', 'BGR', 'KOS', 'MNE', 'CYP', 'CYN']}, {'c': ['SRB'], 'clip': [18, 41, 24, 44.9]}, {'c': ['TUR'], 'clip': [25, 35.7, 30.8, 42.4]}]
+cil = [35.6, 35.7, 38.3, 37.2]
+F['romeE'] = {'parts': balk + [{'c': ['TUR', 'SYR', 'LBN', 'ISR', 'PSX', 'JOR'], 'poly': rome_e}, {'c': ['EGY'], 'clip': [24, 23.8, 38, 33]}, {'c': ['LBY'], 'clip': [19.6, 30.2, 25.2, 34]}]}
+F['romeS'] = {'parts': balk + [{'c': ['TUR'], 'poly': rome_e, 'cut': [cil]}]}
+F['west'] = {'parts': [{'c': ['ITA', 'SVN', 'HRV', 'BIH', 'ESP', 'PRT', 'TUN', 'SMR', 'VAT', 'MLT', 'FRA', 'BEL', 'LUX', 'CHE', 'AUT']}, {'c': ['MAR'], 'clip': [-10, 32.6, 0, 36]}, {'c': ['DZA'], 'clip': [-3, 35, 9, 38]}, {'c': ['LBY'], 'clip': [9, 31, 19.6, 34]}, {'c': ['HUN'], 'clip': [15, 45.5, 19, 48.5]}, {'c': ['DEU'], 'clip': [5, 47, 13, 48.8]}]}
 json.dump(F, open(sys.argv[1], 'w'))
